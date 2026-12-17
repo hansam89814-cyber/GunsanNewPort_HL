@@ -94,6 +94,7 @@
     msds: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v3h6V3"/><path d="M9 11h6M9 15h6M9 18.5h3"/>',
     warn: '<path d="M12 2.8 21.2 12 12 21.2 2.8 12z"/><path d="M12 8v5M12 16.2v.1"/>',
     edu: '<path d="m2.5 9 9.5-4.8L21.5 9 12 13.8z"/><path d="M6.5 11v5c3 2.6 8 2.6 11 0v-5M21.5 9v5.5"/>',
+    env: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><path d="M3 20.5h18"/>',
     rules: '<path d="M4.5 4.2a2 2 0 0 1 2-2H20v16.6H6.5a2 2 0 0 0-2 2z"/><path d="M4.5 20.8a2 2 0 0 0 2 1.2H20v-3.2"/><path d="M8.5 7h7.5M8.5 11h7.5"/>'
   };
   var MENU = W.SITE_MENU = [
@@ -111,12 +112,13 @@
       ['msds.html', 'MSDS 관리대장', 'msds', 'MSDS 등록·관리대장 출력'],
       ['warning.html', '경고표지 · 관리요령', 'warn', 'GHS 경고표지·작업공정별 관리요령'],
       ['edu.html', 'MSDS 교육일지', 'edu', '물질별 교육일지 작성·출력']] },
+    { g: '작업환경', items: [['workenv.html', '작업환경측정', 'env', '결과표 첨부·초과 판정·다음 측정일']] },
     { g: '자료', items: [['rules.html', '보건기준 핵심정리', 'rules', '산업보건기준 요약']] }
   ];
   var svg = W.siteIcon = function (n, sz) {
     return '<svg aria-hidden="true" width="' + (sz || 19) + '" height="' + (sz || 19) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + (I[n] || I.rules) + '</svg>';
   };
-  var SHORT = W.SITE_SHORT = {"index.html": "대시보드", "aftercare.html": "건강상담·사후관리", "cardio.html": "뇌심혈관 위험평가", "stress.html": "직무스트레스 평가", "health.html": "보건일지", "risk.html": "보건 위험성평가", "charm.html": "화학물질 위험성평가", "msds.html": "MSDS 관리대장", "warning.html": "경고표지·관리요령", "edu.html": "MSDS 교육일지", "rules.html": "보건기준 핵심정리"};
+  var SHORT = W.SITE_SHORT = {"index.html": "대시보드", "aftercare.html": "건강상담·사후관리", "cardio.html": "뇌심혈관 위험평가", "stress.html": "직무스트레스 평가", "health.html": "보건일지", "risk.html": "보건 위험성평가", "charm.html": "화학물질 위험성평가", "msds.html": "MSDS 관리대장", "warning.html": "경고표지·관리요령", "edu.html": "MSDS 교육일지", "rules.html": "보건기준 핵심정리", "workenv.html": "작업환경측정", "workers.html": "근로자 이력관리"};
   W.siteNav = function () {
     if (D.getElementById('snTop') || D.getElementById('madeBy') || !D.body) return;
     var mb = D.createElement('div'); mb.id = 'madeBy'; mb.className = 'made-by'; mb.textContent = 'Made by 한샘';
