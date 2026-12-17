@@ -896,7 +896,7 @@ const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage
 const D = new C.Dictionary(JSON.parse(document.getElementById('dictjson').textContent), LS('label_user_dict') || undefined);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const $ = id => document.getElementById(id);
-const site = $('site'); site.value = LS('label_site') || ''; site.oninput = () => { LS('label_site', site.value); if (A) keepScroll(render); };
+const site = $('site'); site.value = LS('label_site') || ((window.SITE&&SITE.name)||''); site.oninput = () => { LS('label_site', site.value); if (A) keepScroll(render); };
 let LANGS = LS('label_langs') || ['en'], allowPartial = false;
 function renderLangs() {
   $('langs').innerHTML = C.FOREIGN.map(k => `<label class="${LANGS.includes(k) ? 'on' : ''}" title="신뢰도: ${esc(D.meta.reliability[k] || '')}"><input type="checkbox" data-lang="${k}" ${LANGS.includes(k) ? 'checked' : ''}>${C.LANG_NAMES[k]}</label>`).join('');

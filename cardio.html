@@ -558,7 +558,7 @@ document.querySelector('.ctabs').onclick=e=>{const b=e.target.closest('button');
  if(b.dataset.tab==='table')renderTable();if(b.dataset.tab==='print'){if(!picked.size)W.forEach(w=>picked.add(w.id));renderPrint()}};
 function init(){if(inited)return;inited=true;
  try{W=JSON.parse(ls.get(KEY)||'[]')}catch(e){W=[]}if(!Array.isArray(W)||!W.length)W=[blank()];
- try{const g=JSON.parse(ls.get(GKEY)||'{}');$('gSite').value=g.site||'';$('gCoun').value=g.coun||''}catch(e){}
+ try{const g=JSON.parse(ls.get(GKEY)||'{}');$('gSite').value=g.site||((window.SITE&&SITE.name)||'');$('gCoun').value=g.coun||''}catch(e){$('gSite').value=((window.SITE&&SITE.name)||'')}
  loadForm();renderList()}
 init();
 }

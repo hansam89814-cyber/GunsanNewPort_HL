@@ -902,7 +902,7 @@ async function startScanner(video, onText){
 /* =====================================================================
    상단 바 · 탭 · 하단 고지
    ===================================================================== */
-function hdrGet(){ try{ return JSON.parse(localStorage.getItem("koss_hdr") || "{}"); }catch(e){ return {}; } }
+function hdrGet(){ let o={}; try{ o=JSON.parse(localStorage.getItem("koss_hdr") || "{}")||{}; }catch(e){} if(!o.site) o.site=((window.SITE&&SITE.name)||''); return o; }
 function hdrSet(o){ try{ localStorage.setItem("koss_hdr", JSON.stringify({...hdrGet(), ...o})); }catch(e){} }
 function chrome(mode){ // "worker" | "manager"
   document.getElementById("hdr").style.display = "block";
