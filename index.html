@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="site.css"><script src="site.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>현장 보건관리 | 새만금항 신항 방파제(연장) 축조공사</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#1b2127;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;font-size:15px;line-height:1.55;word-break:keep-all;letter-spacing:-.2px}
+button,input{font:inherit}
+.wrap{max-width:1440px;margin:0 auto;padding:24px 28px 50px}
+.hero{position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;color:#fff;border-radius:18px;padding:30px 34px;min-height:250px;background:var(--c1);box-shadow:0 6px 22px rgba(0,0,0,.08)}
+.hero .ph{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat;opacity:0;animation:fade 16s infinite}
+.hero .ph1{background-image:url(site-photo.jpg);background-position:60% 55%}
+.hero .ph2{background-image:url(site-photo2.jpg);background-position:60% 40%;animation-delay:8s}
+@keyframes fade{0%{opacity:0}6%{opacity:1}50%{opacity:1}56%{opacity:0}100%{opacity:0}}
+.hero .ov{position:absolute;inset:0;background:linear-gradient(100deg,var(--c1) 0%,var(--c1) 6%,transparent 52%),linear-gradient(0deg,rgba(0,0,0,.42),rgba(0,0,0,0) 55%)}
+.hero>div:not(.ph):not(.ov){position:relative}
+.hero h1,.hero .today b{text-shadow:0 1px 10px rgba(0,0,0,.25)}
+.hero .cap{position:absolute;z-index:2;right:16px;top:14px;font-size:11px;color:rgba(255,255,255,.8);background:rgba(0,0,0,.25);border-radius:99px;padding:3px 10px;letter-spacing:0}
+@media (max-width:700px){.hero .cap{display:none}section.hero .en{display:none}.hero{min-height:210px;padding:22px 20px}.hero .ov{background:linear-gradient(0deg,var(--c1) 6%,transparent 80%)}}
+.hero .en{font-family:Montserrat,sans-serif;font-size:12px;font-weight:600;letter-spacing:2.5px;color:var(--c2)}
+.hero h1{margin:6px 0 4px;font-size:27px;font-weight:800;letter-spacing:-.8px;line-height:1.3}
+.hero .place{color:rgba(255,255,255,.82);font-size:13.5px;display:flex;align-items:center;gap:5px}
+.today{font-size:14px;color:rgba(255,255,255,.85);font-weight:500;text-align:right}
+.today b{display:block;font-size:22px;color:#fff;font-weight:800;letter-spacing:-.5px}
+.card{background:#fff;border:1px solid #e6e8eb;border-radius:16px;padding:22px 24px}
+.card h2{margin:0;font-size:16.5px;font-weight:800;color:var(--c1d);display:flex;align-items:center;gap:8px}
+.card h2 .ic{color:var(--c1);display:flex}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.muted{color:#7a838c;font-size:12.5px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #dfe3e6;background:#fff;border-radius:9px;padding:7px 12px;cursor:pointer;font-size:13px;font-weight:600;color:#3c454e}
+.btn:hover{border-color:var(--c1);color:var(--c1)}
+.bk .btn{background:var(--c1);border-color:var(--c1);color:#fff}.bk .btn:hover{background:var(--c1d);color:#fff}
+/* 기상 */
+.wx{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.now{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.now .wi{width:74px;height:74px;border-radius:20px;background:var(--c1);color:#fff;display:grid;place-items:center;flex:none}
+.now .t{font-size:52px;font-weight:800;letter-spacing:-2px;line-height:1}
+.now .t small{font-size:22px;font-weight:600;color:#6b747d;margin-left:2px}
+.now .d{font-size:15px;font-weight:700;margin-top:6px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.kv div{background:var(--c1l);border-radius:11px;padding:10px 12px}
+.kv span{display:block;font-size:12px;color:var(--c1d);opacity:.8}
+.kv b{font-size:18px;font-weight:800;color:var(--c1d)}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.bd{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700}
+.b-ok{background:#e9f6ee;color:#23744a}.b-info{background:var(--c1l);color:var(--c1d)}.b-warn{background:#fdf3d8;color:#8a5d00}.b-hi{background:#fde8e4;color:#b3311d}.b-gray{background:#f0f2f4;color:#6b747d}
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.day{border:1px solid #eef0f2;border-radius:13px;padding:14px 10px;text-align:center}
+.day .n{font-size:13px;font-weight:700;color:#4a535c}
+.day .i{color:var(--c1);margin:8px 0 4px;display:flex;justify-content:center}
+.day .tt{font-size:15px;font-weight:800}.day .tt span{color:#5b8fd6}.day .tt em{font-style:normal;color:#d9573c}
+.day .pp{font-size:12px;color:#7a838c;margin-top:2px}
+.air{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.air div{border-radius:11px;padding:10px 12px;background:var(--c1l);display:flex;justify-content:space-between;align-items:center}
+.air span{font-size:12.5px;color:#6b747d}.air b{font-size:15px}
+/* 바로가기 */
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-height:178px;padding:22px 20px 20px;border:1px solid #e6e8eb;border-radius:18px;background:#fff;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s,border-color .15s}
+.tile:hover{transform:translateY(-3px);border-color:var(--c1);box-shadow:0 10px 24px rgba(0,0,0,.08)}
+.tile .ic{width:58px;height:58px;border-radius:16px;background:var(--c1);color:#fff;display:grid;place-items:center}
+.tile .tg{position:absolute;right:16px;top:18px;font-size:11.5px;font-weight:700;color:var(--c1d);background:var(--c1l);border-radius:99px;padding:3px 9px}
+.tile b{display:block;font-size:18px;font-weight:800;letter-spacing:-.5px;margin-top:auto}
+.tile small{display:block;font-size:13px;color:#6b747d;line-height:1.45}
+@media (max-width:1200px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{min-height:150px;padding:16px 14px}.tile .ic{width:46px;height:46px}.tile b{font-size:15.5px}.tile .tg{display:none}}
+/* 설정 */
+.set{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.sw{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.sw button{border:2px solid transparent;border-radius:12px;background:#f6f7f8;padding:9px 6px 8px;cursor:pointer;font-size:12px;font-weight:600;color:#4a535c;display:flex;flex-direction:column;align-items:center;gap:6px}
+.sw button i{display:flex;width:44px;height:18px;border-radius:6px;overflow:hidden}
+.sw button i s{flex:1}
+.sw button.on{border-color:var(--c1);background:#fff;color:var(--c1d)}
+.bk{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.note{font-size:12px;color:#7a838c;margin:16px 2px 0;line-height:1.7}
+@media (max-width:980px){.wx,.set{grid-template-columns:1fr}}
+@media (max-width:560px){.wrap{padding:20px 14px 40px}.hero h1{font-size:22px}.kv{grid-template-columns:repeat(3,1fr);gap:6px}.kv b{font-size:15px}.sw{grid-template-columns:repeat(5,1fr)}.sw button i{width:30px}.today{text-align:left}}
+</style>
+</head>
+<body><script>siteNav()</script>
+<main class="wrap">
+  <section class="hero"><div class="ph ph1"></div><div class="ph ph2"></div><div class="ov"></div><span class="cap">현장 전경</span>
+    <div>
+      <div class="en">CONSTRUCTION SITE HEALTH MANAGEMENT</div>
+      <h1 id="siteName"></h1>
+      <div class="place"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="sitePlace"></span></div>
+    </div>
+    <div class="today"><b id="tDate"></b><span id="tDay"></span></div>
+  </section>
+
+  <section class="card" style="margin-bottom:18px">
+    <div class="card-h"><h2>바로가기</h2><span class="muted">카드를 누르면 해당 화면으로 이동합니다</span></div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="wx">
+    <div class="card">
+      <div class="card-h"><h2><span class="ic" id="hIcon"></span>현장 기상 모니터</h2><button class="btn" id="wxRe" type="button">↻ 새로고침</button></div>
+      <div class="now">
+        <div class="wi" id="nowIcon"></div>
+        <div><div class="t" id="nowT">--<small>℃</small></div><div class="d" id="nowD">불러오는 중…</div></div>
+      </div>
+      <div class="kv">
+        <div><span>체감온도</span><b id="kFeel">-</b></div>
+        <div><span>습도</span><b id="kHum">-</b></div>
+        <div><span>바람</span><b id="kWind">-</b></div>
+      </div>
+      <div class="badges" id="badges"></div>
+      <div class="muted" id="wxTime" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>3일 예보</h2></div>
+      <div class="days" id="days"></div>
+      <div class="air" id="air"></div>
+    </div>
+  </section>
+
+
+  <section class="set">
+    <div class="card">
+      <div class="card-h"><h2>화면 색상</h2><span class="muted" id="thName"></span></div>
+      <div class="sw" id="sw"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>자료 백업</h2></div>
+      <div class="muted">모든 메뉴의 자료를 파일 하나(JSON)로 저장하거나, 그 파일로 되돌립니다. 한 달에 한 번쯤 받아 두세요.</div>
+      <div class="bk" style="margin-top:12px">
+        <button class="btn" id="fullBackup" type="button">⬇ 전체 백업</button>
+        <label class="btn" style="cursor:pointer">⬆ 백업 불러오기<input type="file" id="fullRestore" accept=".json,application/json" hidden></label>
+      </div>
+    </div>
+  </section>
+
+  <p class="note">· 기상은 Open-Meteo 예보값(요죽5길 부근 격자)으로 현장 계측값이 아닙니다. 폭염 단계는 고용노동부 폭염 단계(체감온도 31·33·35·38℃), 한파는 기상청 한파특보 기준(아침 최저기온 −12℃·−15℃)을 참고해 표시합니다.<br>· 자료는 이 컴퓨터의 브라우저에 저장되며 다른 PC와 자동으로 공유되지 않습니다. 브라우저 기록을 지우면 사라질 수 있으니 ‘전체 백업’으로 보관해 주세요. (MSDS 원본 PDF 파일은 백업 파일에 포함되지 않습니다)</p>
+</main>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const S=window.SITE;
+$('siteName').textContent=S.name; $('sitePlace').textContent=S.place;
+const now=new Date(), DOW='일월화수목금토';
+$('tDate').textContent=`${now.getFullYear()}. ${now.getMonth()+1}. ${now.getDate()}.`;
+$('tDay').textContent=DOW[now.getDay()]+'요일';
+
+/* ---------- 바로가기 ---------- */
+$('tiles').innerHTML=SITE_MENU.filter(g=>g.g).flatMap(g=>g.items.map(it=>
+  `<a class="tile" href="${it[0]}"><span class="ic">${siteIcon(it[2],28)}</span><span class="tg">${g.g}</span><span><b>${it[1]}</b><small>${it[3]||''}</small></span></a>`)).join('');
+
+/* ---------- 색상 ---------- */
+function drawSw(){
+  const cur=document.documentElement.getAttribute('data-theme');
+  $('sw').innerHTML=SITE_THEMES.map(t=>`<button type="button" data-t="${t.id}" class="${t.id===cur?'on':''}"><i><s style="background:${t.c1}"></s><s style="background:${t.c2}"></s><s style="background:${t.c1l}"></s></i>${t.name}</button>`).join('');
+  $('thName').textContent='현재: '+(SITE_THEMES.find(t=>t.id===cur)||{}).name;
+  $('sw').querySelectorAll('button').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.t,true);drawSw();});
+}
+drawSw();
+
+/* ---------- 기상 ---------- */
+const ICON={
+  sun:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
+  part:'<path d="M8 3v1.6M3.3 8H5M4.7 4.7l1.1 1.1M11.3 4.7l-1.1 1.1"/><path d="M5.6 10.6A3.6 3.6 0 0 1 11.7 7"/><path d="M8.5 20h9a4 4 0 0 0 .4-8 5.2 5.2 0 0 0-9.9 1.2A3.4 3.4 0 0 0 8.5 20z"/>',
+  cloud:'<path d="M7 19h10.5a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.6 1.6A3.8 3.8 0 0 0 7 19z"/>',
+  fog:'<path d="M6 10.5h12M4 14.5h16M7 18.5h10"/><path d="M7.5 7a5 5 0 0 1 9.4 0"/>',
+  rain:'<path d="M7 15h10.5a4.5 4.5 0 0 0 .5-9A6 6 0 0 0 6.4 7.6 3.8 3.8 0 0 0 7 15z"/><path d="M8.5 18l-1 2.5M12.5 18l-1 2.5M16.5 18l-1 2.5"/>',
+  snow:'<path d="M7 14.5h10.5a4.5 4.5 0 0 0 .5-9A6 6 0 0 0 6.4 7.1 3.8 3.8 0 0 0 7 14.5z"/><path d="M8.5 18.3h.01M12 20h.01M15.5 18.3h.01M10.2 21.5h.01M13.8 21.5h.01"/>',
+  storm:'<path d="M7 14.5h10.5a4.5 4.5 0 0 0 .5-9A6 6 0 0 0 6.4 7.1 3.8 3.8 0 0 0 7 14.5z"/><path d="m12.5 14-2.5 4h3.5l-2 3.5"/>'
+};
+const ic=(k,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+$('hIcon').innerHTML=ic('part',19);
+function wcode(c){
+  if(c===0)return['맑음','sun']; if(c<=2)return['구름 조금','part']; if(c===3)return['흐림','cloud'];
+  if(c===45||c===48)return['안개','fog']; if(c>=51&&c<=67)return[c>=61?'비':'이슬비','rain'];
+  if(c>=71&&c<=77)return['눈','snow']; if(c>=80&&c<=82)return['소나기','rain']; if(c===85||c===86)return['눈 소나기','snow'];
+  if(c>=95)return['뇌우','storm']; return['-','cloud'];
+}
+const r1=v=>v==null||isNaN(v)?'-':Math.round(v);
+function heat(f){ if(f>=38)return['b-hi','폭염 위험 단계']; if(f>=35)return['b-hi','폭염 경고 단계']; if(f>=33)return['b-warn','폭염 주의 단계']; if(f>=31)return['b-warn','폭염 관심 단계']; return null; }
+function cold(min,feel){ if(min<=-15)return['b-hi','한파경보 수준']; if(min<=-12)return['b-warn','한파주의보 수준']; if(feel<=0)return['b-info','한랭 유의 (체감 0℃ 이하)']; return null; }
+function pmG(v,kind){ if(v==null||isNaN(v))return['b-gray','-']; const t=kind==='10'?[30,80,150]:[15,35,75];
+  return v<=t[0]?['b-ok','좋음']:v<=t[1]?['b-info','보통']:v<=t[2]?['b-warn','나쁨']:['b-hi','매우 나쁨']; }
+async function loadWx(){
+  $('nowD').textContent='불러오는 중…';
+  const q=`latitude=${S.lat}&longitude=${S.lon}&timezone=Asia%2FSeoul`;
+  try{
+    const w=await (await fetch(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=3&wind_speed_unit=ms`)).json();
+    const c=w.current, d=w.daily, [txt,k]=wcode(c.weather_code);
+    $('nowIcon').innerHTML=ic(k,40); $('nowT').innerHTML=`${r1(c.temperature_2m)}<small>℃</small>`; $('nowD').textContent=txt;
+    $('kFeel').textContent=r1(c.apparent_temperature)+'℃'; $('kHum').textContent=r1(c.relative_humidity_2m)+'%'; $('kWind').textContent=(Math.round(c.wind_speed_10m*10)/10)+' m/s';
+    const b=[heat(c.apparent_temperature),cold(d.temperature_2m_min[0],c.apparent_temperature)].filter(Boolean);
+    if(c.wind_speed_10m>=10)b.push(['b-warn','강풍 유의 (10 m/s 이상)']);
+    if(!b.length)b.push(['b-ok','특이 기상 없음']);
+    $('badges').innerHTML=b.map(x=>`<span class="bd ${x[0]}">${x[1]}</span>`).join('');
+    $('days').innerHTML=d.time.map((t,i)=>{const [tx,kk]=wcode(d.weather_code[i]);const dt=new Date(t+'T00:00');
+      return `<div class="day"><div class="n">${['오늘','내일','모레'][i]} <span class="muted">${dt.getMonth()+1}/${dt.getDate()}</span></div><div class="i">${ic(kk,30)}</div><div class="tt"><span>${r1(d.temperature_2m_min[i])}°</span> / <em>${r1(d.temperature_2m_max[i])}°</em></div><div class="pp">${tx} · 강수 ${d.precipitation_probability_max[i]??'-'}%</div></div>`;}).join('');
+    $('wxTime').textContent='예보 기준 '+String(c.time).replace('T',' ');
+  }catch(e){ $('nowD').textContent='기상 정보를 불러오지 못했습니다'; $('wxTime').textContent='인터넷 연결을 확인한 뒤 새로고침을 눌러 주세요.'; }
+  try{
+    const a=await (await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&current=pm10,pm2_5`)).json();
+    const p10=a.current.pm10,p25=a.current.pm2_5,g10=pmG(p10,'10'),g25=pmG(p25,'25');
+    $('air').innerHTML=`<div><span>미세먼지 PM10</span><b>${r1(p10)} <span class="bd ${g10[0]}" style="padding:2px 9px;font-size:12px">${g10[1]}</span></b></div><div><span>초미세먼지 PM2.5</span><b>${r1(p25)} <span class="bd ${g25[0]}" style="padding:2px 9px;font-size:12px">${g25[1]}</span></b></div>`;
+  }catch(e){ $('air').innerHTML=''; }
+}
+$('wxRe').onclick=loadWx; loadWx(); setInterval(loadWx,30*60*1000);
+
+/* ---------- 전체 백업·복원 ---------- */
+const APP='saemangeum-health-backup';
+const SKIP=k=>!k||/^site_/.test(k)||/api_?key/i.test(k);
+$('fullBackup').onclick=()=>{
+  const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!SKIP(k))data[k]=localStorage.getItem(k)}
+  const n=Object.keys(data).length;if(!n){alert('백업할 자료가 없습니다.');return}
+  const d=new Date(),p=v=>String(v).padStart(2,'0');
+  const blob=new Blob([JSON.stringify({app:APP,version:1,savedAt:d.toISOString(),count:n,data},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`새만금보건관리_전체백업_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.json`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+};
+$('fullRestore').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let b;try{b=JSON.parse(await f.text())}catch{alert('파일을 읽을 수 없습니다.');return}
+  if(!b||b.app!==APP||!b.data){alert('이 사이트의 ‘전체 백업’ 파일이 아닙니다.');return}
+  const keys=Object.keys(b.data).filter(k=>!SKIP(k)&&typeof b.data[k]==='string');
+  if(!confirm(`백업 시점: ${new Date(b.savedAt).toLocaleString('ko-KR')}\n항목 ${keys.length}개를 불러옵니다. 같은 항목은 백업 내용으로 바뀝니다. 계속할까요?`))return;
+  keys.forEach(k=>localStorage.setItem(k,b.data[k])); alert('백업을 불러왔습니다.'); location.reload();
+};
+})();
+</script>
+</body>
+</html>

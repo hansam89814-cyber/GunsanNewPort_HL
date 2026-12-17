@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="site.css"><script src="site.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>직무스트레스 평가</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Montserrat:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:var(--bg,#f4f6f5); --card:#fff; --ink:#15201d; --sub:#5d6b66; --line:#e3e7e5;
+  --navy:var(--c1,#147285); --navy-2:var(--c1d,#0f5a69);
+  --main:var(--c1,#147285); --main-d:var(--c1d,#0f5a69); --main-l:var(--c1l,#e6f5f8);
+  --ok:#2e8b57; --ok-l:#e6f4ec; --warn:#c98a00; --warn-l:#fdf4dc; --hi:#c8442f; --hi-l:#fbe9e5;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",-apple-system,"Malgun Gothic","Noto Sans Sinhala","Iskoola Pota","Noto Sans Devanagari","Nirmala UI",sans-serif;font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--main)}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+.narrow{max-width:560px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:14px}
+h1{font-size:22px;margin:0 0 6px;letter-spacing:-.3px}
+h2{font-size:18px;margin:0 0 12px;letter-spacing:-.2px}
+h3{font-size:15px;margin:0 0 8px}
+.muted{color:var(--sub);font-size:14px}
+.small{font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600;font-size:15px;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:#c5d0cd}
+.btn.pri{background:var(--main);border-color:var(--main);color:#fff}
+.btn.pri:hover{background:var(--main-d)}
+.btn.big{width:100%;padding:15px;font-size:17px;border-radius:12px}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn.danger{color:var(--hi);border-color:#efc7bf}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+label.f{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input.in,select.in,textarea.in{width:100%;padding:12px;border:1px solid #cfd9d6;border-radius:10px;background:#fff;font-size:16px}
+textarea.in{min-height:80px;resize:vertical}
+input.in:focus,select.in:focus,textarea.in:focus{outline:2px solid var(--main-l);border-color:var(--main)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--main);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
+.madeby{font-size:12px;color:var(--sub);text-align:center;margin-top:18px}
+.notice{background:#fff8ec;border:1px solid #f0dcb4;color:#6b5320;border-radius:10px;padding:12px 14px;font-size:13px}
+.err{color:var(--hi);font-size:14px;margin-top:8px;min-height:1em}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.p-ok{background:var(--ok-l);color:var(--ok)} .p-warn{background:var(--warn-l);color:#9a6a00} .p-hi{background:var(--hi-l);color:var(--hi)} .p-gray{background:#eef1f0;color:var(--sub)}
+.demo-bar{background:#eef2f9;color:#3a4a66;border-bottom:1px solid var(--line);font-size:13px;text-align:center;padding:7px 10px}
+/* header / footer */
+.hdr{background:var(--c1,#147285);color:#fff}
+.hdr-in{max-width:1500px;margin:0 auto;padding:22px max(3vw,14px) 22px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 24px}
+.hdr .tl{flex:1 1 380px;min-width:0}
+.hdr .back{color:var(--c2,#7fcde0);text-decoration:none;font-size:14px;font-weight:500}
+.hdr .ttl{margin:10px 0 2px;font-size:28px;font-weight:800;letter-spacing:-.6px;line-height:1.25;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hdr .ttl small{font-size:13px;font-weight:700;color:var(--c1d,#0f5a69);background:var(--c1l,#e6f5f8);border-radius:99px;padding:2px 10px;letter-spacing:0}
+.hdr .en{font-family:Montserrat,sans-serif;font-size:13px;letter-spacing:2px;color:var(--c2,#7fcde0)}
+.hdr .desc{margin:10px 0 0;font-size:13.5px;color:var(--c1t,#d4eff5)}
+.hdr .fields{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hdr label{font-size:13px;color:var(--c1t,#d4eff5);white-space:nowrap}
+.hdr input{background:rgba(255,255,255,.12);border:1px solid #5fa9b8;color:#fff;border-radius:8px;padding:8px 10px;font-size:14px;width:220px}
+.hdr input::placeholder{color:#a9d6e0}
+.hdr input:focus{outline:2px solid var(--c2,#7fcde0);border-color:var(--c2,#7fcde0)}
+html.wk .mgr-only{display:none!important}
+html.wk .hdr-in{padding:14px 16px;max-width:560px}
+html.wk .hdr .ttl{font-size:20px;margin:0}
+html.wk body{padding-left:0!important;padding-top:0!important}
+html.wk .sh-top,html.wk .sh-side,html.wk .sh-dim{display:none!important}
+.ftr{border-top:1px solid var(--line);background:#fff;margin-top:30px}
+.ftr-in{max-width:1280px;margin:0 auto;padding:22px 24px 30px;font-size:13px;color:#4a5466}
+.ftr b{display:block;font-size:14px;color:var(--ink);margin-bottom:8px}
+.ftr ul{margin:0;padding-left:20px}.ftr li{margin:3px 0}
+@media (max-width:760px){ .hdr .ttl{font-size:22px} .hdr .fields{width:100%} .hdr input{width:auto;flex:1;min-width:0} .hdr label{display:none} }
+/* scanner */
+.scan-wrap{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:1/1;max-height:60vh;margin:0 auto}
+.scan-wrap video{width:100%;height:100%;object-fit:cover;display:block}
+.scan-frame{position:absolute;inset:12%;border:3px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.28)}
+.scan-flash{position:absolute;inset:0;background:rgba(46,139,87,.5);opacity:0;transition:opacity .25s;pointer-events:none}
+.scan-flash.on{opacity:1}
+.scan-msg{margin-top:10px;padding:12px;border-radius:10px;font-weight:700;text-align:center;min-height:48px;background:#f2f5fa}
+.scan-msg.ok{background:var(--ok-l);color:var(--ok)} .scan-msg.warn{background:var(--warn-l);color:#8a6200} .scan-msg.bad{background:var(--hi-l);color:var(--hi)}
+/* 언어 선택 */
+.langs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lg{border:2px solid var(--line);background:#fff;border-radius:10px;padding:11px 6px;font-size:16px;font-weight:700;cursor:pointer;min-height:46px}
+.lg.on{border-color:var(--main);background:var(--main-l);color:var(--main-d)}
+.lg:first-child{grid-column:1/-1}
+.lgsel{border:1px solid #cfd9d6;border-radius:8px;padding:5px 8px;font-size:14px;background:#fff;max-width:130px}
+.qko{font-size:14px;color:var(--sub);margin:0 0 20px;padding:8px 10px;background:#f6f8fb;border-radius:8px}
+/* worker survey */
+.prog{height:8px;background:#e3e9e7;border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.prog>i{display:block;height:100%;background:var(--main);transition:width .25s}
+.qnum{font-size:14px;color:var(--main);font-weight:700}
+.qtext{font-size:21px;font-weight:700;line-height:1.45;margin:10px 0 22px;letter-spacing:-.3px;min-height:92px}
+.opts{display:grid;gap:10px}
+.opt{border:2px solid var(--line);background:#fff;border-radius:12px;padding:16px;font-size:18px;font-weight:600;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px}
+.opt .dot{width:22px;height:22px;border-radius:50%;border:2px solid #b9c6c2;flex:none}
+.opt.on{border-color:var(--main);background:var(--main-l)}
+.opt.on .dot{border:7px solid var(--main)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:10px;padding:11px 16px;font-size:16px;font-weight:600;cursor:pointer}
+.chip.on{border-color:var(--main);background:var(--main-l);color:var(--main-d)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fafcfb}
+.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--main)}
+/* result */
+.score-big{font-size:46px;font-weight:800;letter-spacing:-1px;line-height:1}
+.dom{display:grid;grid-template-columns:96px 1fr 62px;gap:8px;align-items:center;margin:9px 0;font-size:14px}
+.bar{height:12px;background:#edf1f0;border-radius:99px;position:relative;overflow:visible}
+.bar>i{display:block;height:100%;border-radius:99px}
+.bar>b{position:absolute;top:-3px;width:2px;height:18px;background:#33413e;opacity:.55}
+.tip{border-left:3px solid var(--main);padding:4px 0 4px 12px;margin:10px 0;font-size:15px}
+/* dashboard */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.kpi .v{font-size:28px;font-weight:800;letter-spacing:-.5px}
+.kpi .l{font-size:13px;color:var(--sub)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+table.t td b{white-space:nowrap}
+table.t th{font-size:12.5px;color:var(--sub);font-weight:600;background:#f8faf9;white-space:nowrap}
+table.t tr.click{cursor:pointer} table.t tr.click:hover td{background:#f6faf9}
+.num{text-align:right!important;font-variant-numeric:tabular-nums}
+.tscroll{overflow-x:auto}
+.hbar{display:grid;grid-template-columns:92px 1fr 104px;gap:10px;align-items:center;margin:10px 0;font-size:14px}
+.stack{display:flex;height:16px;border-radius:5px;overflow:hidden;background:#edf1f0}
+.stack i{display:block;height:100%}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--sub);flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.tab{padding:10px 14px;border:none;background:none;cursor:pointer;font-weight:600;color:var(--sub);border-bottom:3px solid transparent;white-space:nowrap}
+.tab.on{color:var(--main-d);border-bottom-color:var(--main)}
+.modal-bg{position:fixed;inset:0;background:rgba(20,30,28,.45);display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;overflow-y:auto;z-index:50}
+.modal{background:#fff;border-radius:16px;max-width:620px;width:100%;padding:22px}
+.qr-box{display:flex;justify-content:center;padding:14px;background:#fff}
+.sitecard{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;cursor:pointer;background:#fff}
+.sitecard:hover{border-color:var(--main)}
+.empty{text-align:center;color:var(--sub);padding:30px 10px}
+.print-only{display:none}
+@media (max-width:760px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .grid2{grid-template-columns:1fr}
+  .hbar{grid-template-columns:78px 1fr 88px;font-size:13px}
+  .qtext{font-size:19px}
+}
+/* ===== 관리자 화면 (뇌심혈관 프로그램과 같은 구성) ===== */
+:root{--acc:var(--c2,#7fcde0)}
+nav.tabsbar{display:flex;gap:4px;padding:0 max(3vw,14px);background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;z-index:15}
+nav.tabsbar button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:13px 14px;font-weight:700;color:var(--sub);flex:none;cursor:pointer;font-size:15px}
+nav.tabsbar button.on{color:var(--c1,#147285);border-bottom-color:var(--acc)}
+.mgr{padding:16px max(3vw,14px) 40px;max-width:1500px;margin:0 auto}
+.lay{display:grid;grid-template-columns:250px minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:820px){.lay{grid-template-columns:1fr}}
+.roster h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.roster ol{list-style:none;margin:0 0 10px;padding:0;max-height:52vh;overflow:auto}
+.roster li button{width:100%;text-align:left;display:flex;gap:8px;align-items:center;border:0;border-radius:8px;padding:9px 8px;background:none;cursor:pointer}
+.roster li button.on{background:var(--main-l)}
+.roster .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:14px}
+.roster .sub{display:block;font-weight:400;font-size:12px;color:var(--sub)}
+.sdot{width:10px;height:10px;border-radius:50%;flex:none;background:#2e8b57}
+.sdot.off{background:#b6bcc6}
+.rbtn{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rbtn .btn{font-size:13px;padding:8px 6px}
+.btn.dark{background:var(--navy);border-color:var(--navy);color:#fff}
+.sum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sum div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-width:96px}
+.sum span{font-size:12px;font-weight:700}
+.sum b{font-size:24px;display:block}
+.bar2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.tw table.t th{position:sticky;top:0}
+.tw table.t td{white-space:nowrap}
+.sc{font-variant-numeric:tabular-nums;text-align:right!important;white-space:nowrap}
+.sc.l1{color:#a26f00;font-weight:700}.sc.l2{color:var(--hi);font-weight:800}
+.act{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+@media (max-width:900px){.act{grid-template-columns:1fr}}
+.act button{background:#fff;border:2px solid var(--line);border-radius:14px;padding:18px;text-align:left;cursor:pointer}
+.act button:hover{border-color:var(--main)}
+.act button.on{border-color:var(--main);background:var(--main-l)}
+.act b{display:block;font-size:17px;margin:6px 0 2px}
+.act span{font-size:13px;color:var(--sub)}
+.act i{font-style:normal;font-size:28px}
+.qrbig{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.qrbig .q{background:#fff;padding:12px;border:1px solid var(--line);border-radius:12px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:14px;margin:0}
+.kv dt{color:var(--sub)}.kv dd{margin:0;font-weight:600}
+.steps{margin:0;padding-left:20px}.steps li{margin:6px 0}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.pick label{background:#fff;border:1px solid var(--line);border-radius:20px;padding:5px 12px;font-size:13px;display:flex;gap:6px;align-items:center;cursor:pointer}
+.pick input{width:16px;height:16px}
+.pbar{position:sticky;top:104px;background:var(--bg);padding:8px 0 12px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg2{display:inline-flex;border:1px solid #cfd3da;border-radius:9px;overflow:hidden;background:#fff}
+.seg2 button{border:0;background:none;padding:9px 14px;font-weight:700;cursor:pointer;color:var(--sub)}
+.seg2 button.on{background:var(--navy);color:#fff}
+/* A4 결과지 */
+#pages{display:flex;flex-direction:column;align-items:center;gap:18px}
+.rp{width:210mm;min-height:297mm;background:#fff;padding:11mm 13mm 14mm;box-shadow:0 2px 14px rgba(0,0,0,.13);color:#222;font-size:10pt;line-height:1.4;position:relative}
+.rp h1{text-align:center;font-size:18pt;margin:0 0 2mm;letter-spacing:-.3px}
+.rp .sub{text-align:center;color:#555;font-size:9.5pt;margin-bottom:3mm}
+.rp h2{font-size:11pt;margin:4mm 0 1.8mm;padding-bottom:1mm;border-bottom:1.5px solid #16284d;color:#16284d}
+.rp table{width:100%;border-collapse:collapse;font-size:9.5pt}
+.rp th,.rp td{border:1px solid #bbb;padding:1.2mm 2mm;text-align:center}
+.rp th{background:#eef1f6;font-weight:700}
+.rp td.l{text-align:left}
+.rp .lv0{color:#2e8b57;font-weight:700}.rp .lv1{color:#a26f00;font-weight:700}.rp .lv2{color:#c8442f;font-weight:800}
+.rp .box{border:1px solid #bbb;border-radius:2mm;padding:3mm 4mm}
+.rp .score{font-size:26pt;font-weight:800;line-height:1}
+.rp .foot{position:absolute;left:14mm;right:14mm;bottom:7mm;font-size:8pt;color:#888;display:flex;justify-content:space-between}
+.rp,.rp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rp .rbar{height:3.2mm;background:#eceff3;border-radius:2mm;position:relative}
+.rp .rbar i{position:absolute;left:0;top:0;bottom:0;border-radius:2mm}
+.rp .rbar b{position:absolute;top:-1mm;bottom:-1mm;width:.5mm;background:#333}
+.rp .memo td{height:16mm;vertical-align:top;text-align:left}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  body.printing > *:not(#app){display:none!important}
+  body.printing #app > *:not(.mgr){display:none!important}
+  body.printing .mgr{padding:0;max-width:none}
+  body.printing .lay{display:block}
+  body.printing .roster,body.printing .pbar,body.printing .no-print{display:none!important}
+  body.printing #pages{gap:0}
+  body.printing .rp{box-shadow:none;break-after:page;width:210mm;min-height:296mm}
+  body:not(.printing) .no-print{display:none!important}
+}
+@media print{ body.printing #pane > *:not(#pages){display:none!important} }
+
+.hide{display:none!important}
+
+/* 휴대폰 화면 */
+html,body{overflow-x:hidden}
+.lay > *,.mgr,.grid2 > *{min-width:0}
+@media (max-width:820px){
+  .mgr{padding:12px 10px 30px}
+  .roster ol{max-height:140px}
+  .roster li button{padding:7px 8px}
+  .act{gap:8px}
+  .act button{display:grid;grid-template-columns:40px 1fr;align-items:center;column-gap:10px;padding:12px 14px}
+  .act i{grid-row:span 2;font-size:26px}
+  .act b{margin:0;font-size:16px}
+  .hdr-in{padding:16px 14px;gap:8px}
+  nav.tabsbar{top:auto;position:relative}
+  .pbar{top:0}
+  .sum div{min-width:0;flex:1 1 30%;padding:8px 10px}
+  .sum b{font-size:20px}
+}
+
+</style>
+
+
+
+</head>
+<body><script>siteNav()</script>
+
+<header class="hdr no-print" id="hdr" style="display:none"><div class="hdr-in">
+  <div class="tl">
+    <a class="back mgr-only" href="index.html">← 처음으로</a>
+    <h1 class="ttl">직무스트레스 평가 <small id="hdrTool">KOSS-SF1 방식</small></h1>
+    <div class="en mgr-only">JOB STRESS ASSESSMENT</div>
+    <p class="desc mgr-only">근로자가 QR로 설문에 답하고 결과 QR을 보여주면, 보건관리자가 휴대폰·PC로 모아 KOSS 단축형 기준으로 판정하고 결과표·결과지를 출력합니다.</p>
+  </div>
+  <div class="fields mgr-only" id="hdrFields" style="display:none">
+    <label for="hSite">현장명</label><input id="hSite" placeholder="현장명 입력" autocomplete="off">
+    <label for="hEval">평가자명</label><input id="hEval" placeholder="평가자 성명" autocomplete="off">
+  </div>
+</div></header>
+<nav class="tabsbar no-print" id="nav" style="display:none"></nav>
+<div id="app"></div>
+<footer class="ftr no-print" id="ftr" style="display:none"><div class="ftr-in">
+  <b>이용 안내</b>
+  <ul>
+    <li>평가 결과는 한국인 직무스트레스 요인 평가도구(KOSHA GUIDE E-G-2-2025) 참고치에 따른 상대적 평가로, 의학적 진단을 대신하지 않습니다.</li>
+    <li>근로자 설문 응답은 서버로 전송되지 않고, 근로자 휴대폰에 나온 결과 QR로만 보건관리자에게 전달됩니다.</li>
+    <li>보건관리자가 모은 결과는 다른 메뉴와 같이 로그인한 계정의 클라우드에 자동 저장됩니다. 개인정보 보호법에 따라 안전하게 관리해 주세요.</li>
+  </ul>
+</div></footer>
+<div id="modalRoot"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const SERVERLESS = true;
+
+/* =====================================================================
+   KOSS 단축형 — KOSHA GUIDE E-G-2-2025 <부록1> 별표3·4·5
+   SF1(26문항, 8영역, 기본값) / SF2(24문항, 7영역: 물리적 환경 제외)
+   문항 번호는 별표3 기준 1~26으로 저장합니다.
+   ===================================================================== */
+const ALL_DOMS = [
+  {key:"physical",name:"물리적 환경",items:[1,2]},
+  {key:"demand",  name:"직무요구",   items:[3,4,5,6]},
+  {key:"control", name:"직무자율",   items:[7,8,9,10]},
+  {key:"conflict",name:"관계갈등",   items:[11,12,13]},
+  {key:"insecure",name:"직무불안정", items:[14,15]},
+  {key:"system",  name:"조직체계",   items:[16,17,18,19]},
+  {key:"reward",  name:"보상부적절", items:[20,21,22]},
+  {key:"culture", name:"직장문화",   items:[23,24,25,26]},
+];
+const TOOLS = {
+  SF1:{label:"KOSS 단축형1 (26문항)", short:"SF1 26문항", n:26, domains:ALL_DOMS},
+  SF2:{label:"KOSS 단축형2 (24문항)", short:"SF2 24문항", n:24, domains:ALL_DOMS.slice(1)},
+};
+function toolOf(site){ return site && TOOLS[site.tool] ? site.tool : "SF1"; }
+function itemNos(tool){ return TOOLS[tool].domains.flatMap(d => d.items); }
+// 별표3 원문
+const ITEMS = {
+  1:"내 일은 위험하여 사고를 당할 가능성이 있다.",
+  2:"나는 불편한 자세로 오랫동안 일을 해야 한다.",
+  3:"나는 일이 많아 항상 시간에 쫓기며 일한다.",
+  4:"업무량이 현저하게 증가하였다.",
+  5:"업무 수행 중에 충분한 휴식(짬)이 주어진다.",
+  6:"여러 가지 일을 동시에 해야 한다.",
+  7:"내 업무는 창의력을 필요로 한다.",
+  8:"내 업무를 수행하기 위해서는 높은 수준의 기술이나 지식이 필요하다.",
+  9:"작업시간, 업무수행과정에서 내가 스스로 결정할 권한이 주어진다.",
+  10:"나의 업무량과 작업스케줄을 스스로 조절할 수 있다.",
+  11:"나의 상사는 업무를 수행하는데 도움을 준다.",
+  12:"나의 동료는 업무를 수행하는데 도움을 준다.",
+  13:"직장에서 내가 힘들 때 내가 힘들다는 것을 알아주고 이해해 주는 사람이 있다.",
+  14:"직장 사정이 불안하여 미래가 불확실하다.",
+  15:"나의 근무조건이나 상황에 바람직하지 못한 변화(예, 구조 조정)가 있었거나 있을 것으로 예상된다.",
+  16:"우리 직장은 근무 평가, 인사제도(예, 승진, 부서 배치) 등의 정책 결정 과정이 공정하고 합리적이다.",
+  17:"업무 수행에 필요한 인원, 공간, 시설, 장비, 훈련 등의 지원이 이루어지고 있다.",
+  18:"우리 부서와 타 부서 간에는 마찰이 없고 업무 협조가 잘 이루어진다.",
+  19:"업무 수행 과정에 나의 생각을 반영할 수 있는 기회와 통로가 있다.",
+  20:"내가 쏟는 노력과 업적을 고려할 때, 나는 직장에서 제대로 존중과 신임을 받고 있다.",
+  21:"내 사정이 앞으로 더 좋아질 것을 생각하면 힘든 줄 모르고 일하게 된다.",
+  22:"나의 능력을 개발하고 발휘할 수 있는 기회가 주어진다.",
+  23:"회식 자리가 불편하다.",
+  24:"기준이나 일관성이 없는 상태로 업무지시를 받는다.",
+  25:"직장의 분위기가 권위적이고 수직적이다.",
+  26:"남성, 여성이라는 성적인 차이로 불이익을 받는다.",
+};
+const REVERSE = new Set([5,7,8,9,10,11,12,13,16,17,18,19,20,21,22]);
+const CHOICES = ["전혀 그렇지 않다","그렇지 않다","그렇다","매우 그렇다"];
+// 참고치(별표4·5): [상위26~50% 시작값, 상위25% 시작값]  — 7개 영역과 총점 기준은 별표4·5가 같음
+const REF = {
+  M:{physical:[44.5,66.7],demand:[50.1,58.4],control:[50.1,66.7],conflict:[33.4,44.5],insecure:[50.1,66.7],system:[50.1,66.7],reward:[55.6,66.7],culture:[41.7,50.1],total:[48.5,54.8]},
+  F:{physical:[44.5,55.6],demand:[58.4,66.7],control:[58.4,66.7],conflict:[33.4,44.5],insecure:[33.4,50.1],system:[50.1,66.7],reward:[55.6,66.7],culture:[41.7,50.1],total:[50.1,55.7]},
+};
+const LEVELS = {
+  0:{label:"정상",  cls:"p-ok",  color:"#2e8b57", desc:"A · 참고치 하위 50%"},
+  1:{label:"경계",  cls:"p-warn",color:"#e0a100", desc:"B · 참고치 상위 26~50%"},
+  2:{label:"고위험",cls:"p-hi",  color:"#c8442f", desc:"C · 참고치 상위 25% 이상"},
+};
+const TIPS = {
+  physical:"현장 안전수칙을 지키고 지급된 보호구를 꼭 착용하세요. 불편한 자세로 오래 일했다면 틈틈이 스트레칭하고 짧게 쉬어 주세요. 위험한 작업환경은 아차사고 제보로 알려 주세요.",
+  demand:"일이 몰릴 때는 중요한 일부터 우선순위를 정하고, 혼자 감당하기 어려우면 동료·반장님께 도움을 요청하세요. 작업 중 짧게라도 쉬는 시간을 꼭 챙기세요.",
+  control:"작업 순서나 방법에 대한 의견을 TBM 때 적극적으로 말해보세요. 내가 결정할 수 있는 범위를 알고 그 안에서 조절하면 부담이 줄어듭니다.",
+  conflict:"힘들 때 믿을 만한 동료나 반장님께 털어놓아 보세요. 갈등이 심하면 혼자 해결하려 하지 말고 보건관리자 등 중재자의 도움을 받으세요.",
+  insecure:"고용이나 앞날에 대한 걱정은 혼자 안고 있으면 커집니다. 궁금한 근로조건은 소속 회사에 확인하고, 자격·기술을 쌓아 두는 것도 도움이 됩니다.",
+  system:"장비·인원·작업환경에 불편한 점이 있다면 건의함이나 TBM을 통해 구체적인 개선 아이디어를 알려 주세요. 개선의 첫걸음입니다.",
+  reward:"스스로의 수고를 인정해 주세요. 충분히 잘하고 계십니다. 보상에 대한 아쉬움은 상사와 솔직하게 이야기해 보고, 교육·자격 취득 등 성장 기회도 알아봐요.",
+  culture:"불합리한 지시나 불편한 분위기, 차별을 겪었다면 참지 말고 보건관리자나 고충처리 창구에 알려 주세요.",
+};
+const AGE_OPTS = ["20대 이하","30대","40대","50대","60대 이상"];
+const JOB_OPTS = ["형틀목공","철근","콘크리트·타설","조적·미장","방수","전기","설비·배관","도장","타일·석재","내장·수장","철거·해체","장비 운전","신호수·유도원","보통인부","관리·사무","기타"];
+
+function r1(x){return Math.round(x*10)/10}
+function median(a){ if(!a.length) return 0; const s = [...a].sort((x,y)=>x-y), m = s.length>>1; return r1(s.length%2 ? s[m] : (s[m-1]+s[m])/2); }
+function scoreAnswers(ans, sex, tool){ // ans: {문항번호: 1~4}
+  const doms = TOOLS[tool].domains;
+  const res = {domains:{}, levels:{}};
+  let sum = 0;
+  for(const d of doms){
+    let s = 0;
+    for(const i of d.items){ const a = +ans[i]; s += REVERSE.has(i) ? 5 - a : a; }
+    const n = d.items.length;
+    const raw = (s - n) / (4*n - n) * 100;
+    sum += raw;
+    res.domains[d.key] = r1(raw);
+  }
+  res.total = r1(sum / doms.length);
+  const ref = REF[sex] || REF.M;
+  for(const d of doms) res.levels[d.key] = levelOf(res.domains[d.key], ref[d.key]);
+  res.level = levelOf(res.total, ref.total);
+  return res;
+}
+function levelOf(v, [t50, t25]){ return v >= t25 ? 2 : v >= t50 ? 1 : 0; }
+
+
+/* =====================================================================
+   저장소 — 서버 없이 이 기기 브라우저(localStorage)에 저장
+   ===================================================================== */
+const Store = {
+  demo: true,
+  _l(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } },
+  _id(){ return Math.random().toString(36).slice(2,8) + Date.now().toString(36).slice(-4); },
+  sites(){ const all = this._l("koss_sites") || {}; return Object.entries(all).map(([id, s]) => ({id, ...s})).sort((a,b) => b.createdAt - a.createdAt); },
+  getSite(id){ const all = this._l("koss_sites") || {}; return all[id] ? {id, ...all[id]} : null; },
+  createSite(site){ const all = this._l("koss_sites") || {}, id = this._id(); all[id] = {...site, createdAt: Date.now()}; this._l("koss_sites", all); return id; },
+  updateSite(id, patch){ const all = this._l("koss_sites") || {}; all[id] = {...all[id], ...patch}; this._l("koss_sites", all); },
+  deleteSite(id){ const all = this._l("koss_sites") || {}; delete all[id]; this._l("koss_sites", all); try{ localStorage.removeItem("koss_resp_"+id); }catch(e){} },
+  responses(id){ const all = this._l("koss_resp_"+id) || {}; return Object.entries(all).map(([rid, r]) => ({id: rid, ...r})).sort((a,b) => a.createdAt - b.createdAt); },
+  addResponse(id, r){ const k = "koss_resp_"+id, all = this._l(k) || {}; all[this._id()] = {...r, createdAt: r.createdAt || Date.now()}; this._l(k, all); },
+  updateResponse(id, rid, patch){ const k = "koss_resp_"+id, all = this._l(k) || {}; all[rid] = {...all[rid], ...patch}; this._l(k, all); },
+  deleteResponse(id, rid){ const k = "koss_resp_"+id, all = this._l(k) || {}; delete all[rid]; this._l(k, all); },
+  clearResponses(id){ this._l("koss_resp_"+id, {}); },
+};
+
+
+/* =====================================================================
+   공통 도우미
+   ===================================================================== */
+const $app = document.getElementById("app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate = t => { const d = new Date(t); return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}`; };
+const fmtDT = t => { const d = new Date(t); return `${fmtDate(t)} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+const pill = lv => `<span class="pill ${LEVELS[lv].cls}">${LEVELS[lv].label}</span>`;
+const params = new URLSearchParams(location.search);
+async function sha256(t){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+function b64e(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function b64d(s){ s = s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length % 4) s += "="; return JSON.parse(decodeURIComponent(escape(atob(s)))); }
+function publicSite(site){ return {i:site.id, n:site.name, p:site.period||"", c:site.companies||[], ct:site.contact||"", ph:site.phone||"", t:toolOf(site), a:site.anonymous?1:0}; }
+function siteFromCode(c){ const o = b64d(c); return {id:o.i, name:o.n, period:o.p, companies:o.c, contact:o.ct, phone:o.ph, tool:o.t, anonymous:!!o.a, closed:false}; }
+function surveyUrl(site){ const u = new URL(location.href); u.hash = ""; u.search = Store.demo ? "?c=" + b64e(publicSite(site)) : "?s=" + site.id; return u.toString(); }
+// 근로자 결과 → 문자·카톡용 코드
+const AGE_IDX = a => AGE_OPTS.indexOf(a);
+function makeResultCode(siteId, tool, info, ans, when){
+  const QS = itemNos(tool);
+  return "KOSS1." + b64e({i:siteId, t:tool, n:info.name||"", p:info.phone||"", s:info.sex, a:AGE_IDX(info.age), c:info.company, j:info.job, g:info.lang||"ko", v:QS.map(q=>ans[q]).join(""), d:when || Date.now()});
+}
+function parseResultCodes(text){
+  const out = [], re = /KOSS1\.([A-Za-z0-9_-]{20,})/g; let m;
+  while((m = re.exec(text))){
+    try{
+      const o = b64d(m[1]), tool = TOOLS[o.t] ? o.t : "SF1", QS = itemNos(tool);
+      if(!/^[1-4]+$/.test(o.v) || o.v.length !== QS.length || !(o.s === "M" || o.s === "F")) throw 0;
+      const answers = {}; QS.forEach((q,k) => answers[q] = +o.v[k]);
+      const r = scoreAnswers(answers, o.s, tool);
+      out.push({ok:true, siteId:o.i, rec:{name:o.n, phone:o.p, sex:o.s, age:AGE_OPTS[o.a]||"", company:o.c, job:o.j, lang:o.g||"ko", tool, answers,
+        domains:r.domains, total:r.total, level:r.level, levels:r.levels, createdAt:o.d, key:o.i+"|"+o.n+"|"+o.v+"|"+o.d, code:m[0]}});
+    }catch(e){ out.push({ok:false}); }
+  }
+  return out;
+}
+function modal(html){ const root = document.getElementById("modalRoot"); root.innerHTML = `<div class="modal-bg"><div class="modal">${html}</div></div>`;
+  root.querySelector(".modal-bg").addEventListener("click", e => { if(e.target.classList.contains("modal-bg") && !_scan) closeModal(); }); return root.querySelector(".modal"); }
+function closeModal(){ document.getElementById("modalRoot").innerHTML = ""; }
+function sessGet(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
+function sessSet(k, v){ try{ sessionStorage.setItem(k, v); }catch(e){} }
+function brand(sub){ return sub ? `<div class="muted small" style="margin-bottom:12px;font-weight:600">📍 ${esc(sub)}</div>` : ""; }
+
+/* =====================================================================
+   ① 근로자 설문 (QR로 접속: ?s=현장코드)
+   ===================================================================== */
+/* =====================================================================
+   근로자 화면 다국어 (한국어·영어·베트남어·중국어·러시아어·싱할라어)
+   ※ 외국어 문항은 KOSS 원문(별표3)을 옮긴 번역본입니다. 점수·판정은 한국어판 기준을 그대로 씁니다.
+   ===================================================================== */
+const LANGS = [["ko","한국어"],["en","English"],["vi","Tiếng Việt"],["zh","中文"],["ru","Русский"],["si","සිංහල"],["ne","नेपाली"]];
+const LANG_SHORT = {ko:"KO", en:"EN", vi:"VI", zh:"ZH", ru:"RU", si:"SI", ne:"NE"};
+const LANG_NAME_KO = {ko:"한국어", en:"영어", vi:"베트남어", zh:"중국어", ru:"러시아어", si:"싱할라어", ne:"네팔어"};
+const I18N = {
+ko:{
+  langPick:"언어 선택 · Language", title:"직무스트레스 설문",
+  intro1:n=>`일하면서 느끼는 스트레스를 알아보는 설문입니다. <b>${n}문항, 약 3~5분</b> 걸립니다.`,
+  intro2:"<b>최근 한 달 동안</b>의 느낌과 경험을 떠올리며 그대로 골라 주세요. 정답은 없습니다.",
+  pTitle:"개인정보 수집·이용 안내", pPurpose:"목적: 직무스트레스 평가 및 고위험 근로자 상담·사후관리",
+  pItems:a=>`항목: ${a?"":"이름, 연락처(선택), "}성별, 연령대, 소속 협력사, 공종, 설문 응답`,
+  pKeep:"보관: 평가 종료 후 사후관리 기간까지, 이후 파기", pOnly:"결과는 보건관리자만 확인하며, 인사상 불이익에 사용되지 않습니다.",
+  pFree:"동의하지 않으셔도 되며, 이 경우 설문에 참여하지 않으셔도 됩니다.", agree:"위 내용을 확인했고, 개인정보 수집·이용에 동의합니다.", start:"설문 시작하기",
+  infoTitle:"기본 정보", anon:"이 설문은 익명으로 진행됩니다.", name:"이름", namePh:"홍길동", phone:"연락처 (선택 · 상담 연락용)",
+  sex:"성별", male:"남", female:"여", age:"연령대", company:"소속 협력사", choose:"선택하세요", companyPh:"소속 회사명", other:"기타", job:"공종",
+  prev:"이전", next:"다음 →", missing:l=>l.join(", ")+"을(를) 입력해 주세요.",
+  qnum:i=>`${i}번 문항`, phys:" · 작업환경", back:"← 이전", submit:"제출하기", submitting:"제출 중…", fail:"제출에 실패했습니다. 다시 눌러 주세요.",
+  last:"📲 마지막 단계", showQr:"보건관리자에게 <b>이 QR코드를 보여주세요.</b>", mustScan:"보건관리자가 찍어야 설문이 완료됩니다.",
+  bright:"화면 밝기를 올리면 잘 찍힙니다", anonResp:"익명 응답", cant:"QR을 보여줄 수 없을 때 (문자·카톡으로 보내기)",
+  sms:"문자로 보내기", share:"카카오톡 등으로 보내기", copied:"복사되었습니다. 카카오톡 대화창에 붙여넣기 해서 보내 주세요.", copyMan:"아래 글자를 길게 눌러 복사해 보내 주세요.",
+  myTotal:"나의 직무스트레스 총점", pts:" 점", domTitle:"영역별 결과", domNote:"점수가 높을수록 스트레스가 높습니다. 세로선은 한국 근로자 참고치(상위 50%)입니다.",
+  tipsTitle:"이렇게 해 보세요", help:"도움이 필요하면", helpMgr:"현장 보건관리자", helpLines:["근로자건강센터 상담 (무료) · 1577-6497","정신건강 위기상담 (24시간) · 1577-0199"],
+  again:"다른 사람이 이 휴대폰으로 응답하기",
+  msg:["전반적으로 잘 관리하고 계세요. 지금처럼 충분한 휴식과 수면을 챙겨 주세요.","스트레스가 조금 쌓여 있는 편이에요. 아래에서 높게 나온 부분을 함께 살펴보세요.","요즘 일로 인한 스트레스가 꽤 높은 편이에요. 혼자 참지 마시고 현장 보건관리자와 편하게 이야기 나눠 보세요."],
+  levels:["정상","경계","고위험"],
+  choices:["전혀 그렇지 않다","그렇지 않다","그렇다","매우 그렇다"],
+  ages:["20대 이하","30대","40대","50대","60대 이상"],
+  jobs:["형틀목공","철근","콘크리트·타설","조적·미장","방수","전기","설비·배관","도장","타일·석재","내장·수장","철거·해체","장비 운전","신호수·유도원","보통인부","관리·사무","기타"],
+},
+en:{
+  langPick:"Language · 언어 선택", title:"Job Stress Survey",
+  intro1:n=>`This survey checks the stress you feel at work. It has <b>${n} questions and takes about 3–5 minutes</b>.`,
+  intro2:"Think about how you have felt <b>during the past month</b> and choose honestly. There are no right or wrong answers.",
+  pTitle:"Personal information notice", pPurpose:"Purpose: job stress assessment and counseling/follow-up for high-risk workers",
+  pItems:a=>`Collected: ${a?"":"name, phone (optional), "}sex, age group, company, job type, survey answers`,
+  pKeep:"Kept until the follow-up period ends, then destroyed", pOnly:"Only the site health manager sees the results. They are never used against you in personnel decisions.",
+  pFree:"You may refuse. In that case, you do not have to take the survey.", agree:"I have read the above and agree to the collection and use of my personal information.", start:"Start the survey",
+  infoTitle:"Basic information", anon:"This survey is anonymous.", name:"Name", namePh:"Your name", phone:"Phone (optional, for counseling)",
+  sex:"Sex", male:"Male", female:"Female", age:"Age group", company:"Your company", choose:"Select", companyPh:"Company name", other:"Other", job:"Job type",
+  prev:"Back", next:"Next →", missing:l=>"Please fill in: "+l.join(", "),
+  qnum:i=>`Question ${i}`, phys:" · Work environment", back:"← Back", submit:"Submit", submitting:"Submitting…", fail:"Could not submit. Please try again.",
+  last:"📲 Last step", showQr:"<b>Show this QR code</b> to the health manager.", mustScan:"Your survey is complete only after the health manager scans it.",
+  bright:"Turn up your screen brightness for easier scanning", anonResp:"Anonymous", cant:"If you cannot show the QR (send by text/KakaoTalk)",
+  sms:"Send by text message", share:"Send by KakaoTalk, etc.", copied:"Copied. Paste it into a KakaoTalk chat and send.", copyMan:"Press and hold the text below to copy and send it.",
+  myTotal:"My job stress score", pts:" pts", domTitle:"Results by area", domNote:"A higher score means more stress. The line marks the Korean worker reference (top 50%).",
+  tipsTitle:"Try this", help:"If you need help", helpMgr:"Site health manager", helpLines:["Foreign Workers Counseling Center (multilingual) · 1644-0644","Workers' Health Center (free) · 1577-6497"],
+  again:"Let another person answer on this phone",
+  msg:["You are managing well overall. Keep getting enough rest and sleep.","Some stress has built up. Look at the areas marked below.","Your work stress is quite high. Please don't keep it to yourself — talk to the site health manager."],
+  levels:["Normal","Caution","High risk"],
+  choices:["Strongly disagree","Disagree","Agree","Strongly agree"],
+  ages:["20s or younger","30s","40s","50s","60s or older"],
+  jobs:["Formwork carpenter","Rebar","Concrete pouring","Masonry/plastering","Waterproofing","Electrical","Plumbing/piping","Painting","Tile/stone","Interior finishing","Demolition","Equipment operator","Signal person/flagger","General laborer","Office/management","Other"],
+},
+vi:{
+  langPick:"Chọn ngôn ngữ · 언어 선택", title:"Khảo sát căng thẳng trong công việc",
+  intro1:n=>`Khảo sát này tìm hiểu mức độ căng thẳng khi làm việc. Gồm <b>${n} câu hỏi, khoảng 3–5 phút</b>.`,
+  intro2:"Hãy nhớ lại cảm nhận của bạn <b>trong một tháng gần đây</b> và chọn đúng như vậy. Không có câu trả lời đúng hay sai.",
+  pTitle:"Thông báo thu thập thông tin cá nhân", pPurpose:"Mục đích: đánh giá căng thẳng công việc, tư vấn và theo dõi người lao động có nguy cơ cao",
+  pItems:a=>`Thông tin thu thập: ${a?"":"họ tên, số điện thoại (không bắt buộc), "}giới tính, độ tuổi, công ty, loại công việc, câu trả lời`,
+  pKeep:"Lưu đến hết thời gian theo dõi, sau đó hủy bỏ", pOnly:"Chỉ cán bộ y tế công trường xem kết quả. Kết quả không gây bất lợi cho bạn về nhân sự.",
+  pFree:"Bạn có thể không đồng ý; khi đó bạn không cần tham gia khảo sát.", agree:"Tôi đã đọc nội dung trên và đồng ý cho thu thập, sử dụng thông tin cá nhân.", start:"Bắt đầu khảo sát",
+  infoTitle:"Thông tin cơ bản", anon:"Khảo sát này là ẩn danh.", name:"Họ tên", namePh:"Họ tên của bạn", phone:"Số điện thoại (không bắt buộc, để tư vấn)",
+  sex:"Giới tính", male:"Nam", female:"Nữ", age:"Độ tuổi", company:"Công ty", choose:"Chọn", companyPh:"Tên công ty", other:"Khác", job:"Loại công việc",
+  prev:"Quay lại", next:"Tiếp →", missing:l=>"Vui lòng nhập: "+l.join(", "),
+  qnum:i=>`Câu ${i}`, phys:" · Môi trường làm việc", back:"← Quay lại", submit:"Gửi", submitting:"Đang gửi…", fail:"Gửi không thành công. Vui lòng thử lại.",
+  last:"📲 Bước cuối", showQr:"<b>Hãy cho cán bộ y tế xem mã QR này.</b>", mustScan:"Khảo sát chỉ hoàn tất khi cán bộ y tế quét mã.",
+  bright:"Tăng độ sáng màn hình để dễ quét", anonResp:"Ẩn danh", cant:"Nếu không thể cho xem QR (gửi bằng tin nhắn/KakaoTalk)",
+  sms:"Gửi bằng tin nhắn", share:"Gửi qua KakaoTalk…", copied:"Đã sao chép. Hãy dán vào KakaoTalk và gửi.", copyMan:"Nhấn giữ đoạn chữ bên dưới để sao chép và gửi.",
+  myTotal:"Điểm căng thẳng của tôi", pts:" điểm", domTitle:"Kết quả theo lĩnh vực", domNote:"Điểm càng cao thì càng căng thẳng. Vạch dọc là mức tham chiếu của người lao động Hàn Quốc (50% cao nhất).",
+  tipsTitle:"Hãy thử làm thế này", help:"Khi cần giúp đỡ", helpMgr:"Cán bộ y tế công trường", helpLines:["Trung tâm tư vấn lao động nước ngoài (đa ngôn ngữ) · 1644-0644","Trung tâm sức khỏe người lao động (miễn phí) · 1577-6497"],
+  again:"Người khác trả lời trên điện thoại này",
+  msg:["Nhìn chung bạn đang quản lý tốt. Hãy tiếp tục nghỉ ngơi và ngủ đủ giấc.","Căng thẳng đang tích tụ một chút. Hãy xem các lĩnh vực được đánh dấu bên dưới.","Căng thẳng công việc của bạn khá cao. Đừng chịu đựng một mình, hãy nói chuyện với cán bộ y tế công trường."],
+  levels:["Bình thường","Cần chú ý","Nguy cơ cao"],
+  choices:["Hoàn toàn không đúng","Không đúng","Đúng","Rất đúng"],
+  ages:["Dưới 30 tuổi","30–39 tuổi","40–49 tuổi","50–59 tuổi","Từ 60 tuổi"],
+  jobs:["Thợ cốp pha","Cốt thép","Đổ bê tông","Xây/trát","Chống thấm","Điện","Đường ống/cấp thoát nước","Sơn","Ốp lát gạch/đá","Hoàn thiện nội thất","Phá dỡ","Lái thiết bị","Xi nhan/điều tiết","Lao động phổ thông","Văn phòng/quản lý","Khác"],
+},
+zh:{
+  langPick:"选择语言 · 언어 선택", title:"职业压力问卷",
+  intro1:n=>`本问卷了解您在工作中感受到的压力。共 <b>${n} 题，约需 3–5 分钟</b>。`,
+  intro2:"请回想<b>最近一个月</b>的感受和经历，如实选择。答案没有对错。",
+  pTitle:"个人信息收集与使用说明", pPurpose:"目的：职业压力评估及高风险人员的咨询与跟踪管理",
+  pItems:a=>`收集项目：${a?"":"姓名、电话（选填）、"}性别、年龄段、所属公司、工种、问卷回答`,
+  pKeep:"保存至跟踪管理期结束，之后销毁", pOnly:"结果仅由现场保健管理人员查看，不会用于人事上的不利处理。",
+  pFree:"您可以不同意，不同意时可以不参加本问卷。", agree:"我已阅读以上内容，同意收集和使用个人信息。", start:"开始答题",
+  infoTitle:"基本信息", anon:"本问卷为匿名调查。", name:"姓名", namePh:"您的姓名", phone:"电话（选填，用于咨询联系）",
+  sex:"性别", male:"男", female:"女", age:"年龄段", company:"所属公司", choose:"请选择", companyPh:"公司名称", other:"其他", job:"工种",
+  prev:"上一步", next:"下一步 →", missing:l=>"请填写："+l.join("、"),
+  qnum:i=>`第 ${i} 题`, phys:" · 作业环境", back:"← 上一题", submit:"提交", submitting:"提交中…", fail:"提交失败，请重试。",
+  last:"📲 最后一步", showQr:"<b>请向保健管理人员出示此二维码。</b>", mustScan:"保健管理人员扫码后问卷才算完成。",
+  bright:"调高屏幕亮度更容易扫码", anonResp:"匿名", cant:"无法出示二维码时（用短信/KakaoTalk发送）",
+  sms:"用短信发送", share:"用KakaoTalk等发送", copied:"已复制，请粘贴到KakaoTalk对话中发送。", copyMan:"请长按下面的文字复制后发送。",
+  myTotal:"我的职业压力总分", pts:" 分", domTitle:"各领域结果", domNote:"分数越高压力越大。竖线为韩国劳动者参考值（前50%）。",
+  tipsTitle:"建议这样做", help:"需要帮助时", helpMgr:"现场保健管理人员", helpLines:["外国人劳动者咨询中心（多语种）· 1644-0644","劳动者健康中心（免费）· 1577-6497"],
+  again:"让其他人用这部手机作答",
+  msg:["总体管理得很好。请继续保证充足的休息和睡眠。","压力有些累积，请看看下面标出的领域。","您最近的工作压力较高。请不要一个人忍着，可以和现场保健管理人员聊一聊。"],
+  levels:["正常","注意","高风险"],
+  choices:["完全不同意","不同意","同意","非常同意"],
+  ages:["20多岁及以下","30多岁","40多岁","50多岁","60岁及以上"],
+  jobs:["模板木工","钢筋","混凝土浇筑","砌筑/抹灰","防水","电气","设备/管道","涂装","瓷砖/石材","室内装修","拆除","设备驾驶","信号员/引导员","普工","管理/办公","其他"],
+},
+ru:{
+  langPick:"Выбор языка · 언어 선택", title:"Опрос о стрессе на работе",
+  intro1:n=>`Опрос помогает понять, какой стресс вы испытываете на работе. <b>${n} вопросов, около 3–5 минут</b>.`,
+  intro2:"Вспомните свои ощущения <b>за последний месяц</b> и отвечайте честно. Правильных и неправильных ответов нет.",
+  pTitle:"Согласие на сбор персональных данных", pPurpose:"Цель: оценка стресса на работе, консультации и наблюдение работников группы высокого риска",
+  pItems:a=>`Собираем: ${a?"":"имя, телефон (по желанию), "}пол, возраст, компанию, вид работ, ответы`,
+  pKeep:"Хранятся до конца периода наблюдения, затем уничтожаются", pOnly:"Результаты видит только медработник объекта. Они не используются против вас в кадровых решениях.",
+  pFree:"Вы можете отказаться; тогда можно не участвовать в опросе.", agree:"Я ознакомился(-ась) и согласен(-на) на сбор и использование персональных данных.", start:"Начать опрос",
+  infoTitle:"Основные сведения", anon:"Опрос анонимный.", name:"Имя", namePh:"Ваше имя", phone:"Телефон (по желанию, для консультации)",
+  sex:"Пол", male:"Муж.", female:"Жен.", age:"Возраст", company:"Ваша компания", choose:"Выберите", companyPh:"Название компании", other:"Другое", job:"Вид работ",
+  prev:"Назад", next:"Далее →", missing:l=>"Заполните: "+l.join(", "),
+  qnum:i=>`Вопрос ${i}`, phys:" · Условия труда", back:"← Назад", submit:"Отправить", submitting:"Отправка…", fail:"Не удалось отправить. Попробуйте ещё раз.",
+  last:"📲 Последний шаг", showQr:"<b>Покажите этот QR-код</b> медработнику.", mustScan:"Опрос завершён только после того, как медработник отсканирует код.",
+  bright:"Увеличьте яркость экрана — так легче сканировать", anonResp:"Анонимно", cant:"Если не можете показать QR (отправить SMS/KakaoTalk)",
+  sms:"Отправить SMS", share:"Отправить через KakaoTalk и др.", copied:"Скопировано. Вставьте в чат KakaoTalk и отправьте.", copyMan:"Нажмите и удерживайте текст ниже, чтобы скопировать и отправить.",
+  myTotal:"Мой общий балл стресса", pts:" балл.", domTitle:"Результаты по сферам", domNote:"Чем выше балл, тем сильнее стресс. Линия — ориентир для корейских работников (верхние 50%).",
+  tipsTitle:"Попробуйте так", help:"Если нужна помощь", helpMgr:"Медработник объекта", helpLines:["Центр консультаций для иностранных работников (на разных языках) · 1644-0644","Центр здоровья работников (бесплатно) · 1577-6497"],
+  again:"Ответит другой человек на этом телефоне",
+  msg:["В целом вы хорошо справляетесь. Продолжайте достаточно отдыхать и спать.","Немного стресса накопилось. Посмотрите отмеченные ниже сферы.","Стресс на работе довольно высокий. Не держите это в себе — поговорите с медработником объекта."],
+  levels:["Норма","Внимание","Высокий риск"],
+  choices:["Совсем не согласен","Не согласен","Согласен","Полностью согласен"],
+  ages:["До 30 лет","30–39 лет","40–49 лет","50–59 лет","60 лет и старше"],
+  jobs:["Опалубщик","Арматурщик","Бетонные работы","Кладка/штукатурка","Гидроизоляция","Электромонтаж","Сантехника/трубопроводы","Покраска","Плитка/камень","Внутренняя отделка","Демонтаж","Оператор техники","Сигнальщик","Разнорабочий","Офис/управление","Другое"],
+},
+si:{
+  langPick:"භාෂාව තෝරන්න · 언어 선택", title:"රැකියා ආතති සමීක්ෂණය",
+  intro1:n=>`රැකියාවේ දී ඔබට දැනෙන ආතතිය දැනගැනීමට මෙම සමීක්ෂණය. <b>ප්‍රශ්න ${n}ක්, මිනිත්තු 3–5ක් පමණ</b> ගතවේ.`,
+  intro2:"<b>පසුගිය මාසය තුළ</b> ඔබට දැනුණු ආකාරය සිහිපත් කර අවංකව තෝරන්න. නිවැරදි හෝ වැරදි පිළිතුරු නැත.",
+  pTitle:"පුද්ගලික තොරතුරු එකතු කිරීම පිළිබඳ දැනුම්දීම", pPurpose:"අරමුණ: රැකියා ආතතිය ඇගයීම සහ ඉහළ අවදානම් සේවකයින්ට උපදේශනය හා පසු විපරම",
+  pItems:a=>`එකතු කරන තොරතුරු: ${a?"":"නම, දුරකථන අංකය (අවශ්‍ය නම්), "}ස්ත්‍රී/පුරුෂ භාවය, වයස් කාණ්ඩය, සමාගම, රැකියා වර්ගය, පිළිතුරු`,
+  pKeep:"පසු විපරම් කාලය අවසන් වන තුරු තබා, පසුව විනාශ කෙරේ", pOnly:"ප්‍රතිඵල බලන්නේ වැඩබිම් සෞඛ්‍ය නිලධාරියා පමණි. ඒවා ඔබට අවාසි වන ලෙස භාවිත නොකෙරේ.",
+  pFree:"ඔබට එකඟ නොවිය හැක; එවිට සමීක්ෂණයට සහභාගී වීම අවශ්‍ය නැත.", agree:"මම ඉහත කරුණු කියවා පුද්ගලික තොරතුරු එකතු කිරීමට හා භාවිතයට එකඟ වෙමි.", start:"සමීක්ෂණය අරඹන්න",
+  infoTitle:"මූලික තොරතුරු", anon:"මෙම සමීක්ෂණය නිර්නාමිකයි.", name:"නම", namePh:"ඔබේ නම", phone:"දුරකථන අංකය (අවශ්‍ය නම්, උපදේශනය සඳහා)",
+  sex:"ස්ත්‍රී/පුරුෂ", male:"පිරිමි", female:"ගැහැනු", age:"වයස් කාණ්ඩය", company:"ඔබේ සමාගම", choose:"තෝරන්න", companyPh:"සමාගමේ නම", other:"වෙනත්", job:"රැකියා වර්ගය",
+  prev:"ආපසු", next:"ඊළඟ →", missing:l=>"කරුණාකර පුරවන්න: "+l.join(", "),
+  qnum:i=>`ප්‍රශ්නය ${i}`, phys:" · වැඩ පරිසරය", back:"← ආපසු", submit:"යවන්න", submitting:"යවමින්…", fail:"යැවීම අසාර්ථක විය. නැවත උත්සාහ කරන්න.",
+  last:"📲 අවසාන පියවර", showQr:"<b>මෙම QR කේතය සෞඛ්‍ය නිලධාරියාට පෙන්වන්න.</b>", mustScan:"සෞඛ්‍ය නිලධාරියා ස්කෑන් කළ පසුව පමණක් සමීක්ෂණය සම්පූර්ණ වේ.",
+  bright:"පහසුවෙන් ස්කෑන් කිරීමට තිරයේ දීප්තිය වැඩි කරන්න", anonResp:"නිර්නාමික", cant:"QR පෙන්විය නොහැකි නම් (SMS/KakaoTalk මගින් යවන්න)",
+  sms:"SMS මගින් යවන්න", share:"KakaoTalk ආදිය මගින් යවන්න", copied:"පිටපත් විය. KakaoTalk කතාබහට ඇලවා යවන්න.", copyMan:"පහත අකුරු ඔබාගෙන සිට පිටපත් කර යවන්න.",
+  myTotal:"මගේ රැකියා ආතති ලකුණු", pts:" ලකුණු", domTitle:"ක්ෂේත්‍ර අනුව ප්‍රතිඵල", domNote:"ලකුණු වැඩි වන තරමට ආතතිය වැඩිය. සිරස් රේඛාව කොරියානු සේවක යොමු අගයයි (ඉහළ 50%).",
+  tipsTitle:"මෙසේ කර බලන්න", help:"උදව් අවශ්‍ය නම්", helpMgr:"වැඩබිම් සෞඛ්‍ය නිලධාරියා", helpLines:["විදේශීය සේවක උපදේශන මධ්‍යස්ථානය (භාෂා කිහිපයකින්) · 1644-0644","සේවක සෞඛ්‍ය මධ්‍යස්ථානය (නොමිලේ) · 1577-6497"],
+  again:"මෙම දුරකථනයෙන් වෙනත් අයෙකු පිළිතුරු දීමට",
+  msg:["සමස්තයක් ලෙස ඔබ හොඳින් කළමනාකරණය කරයි. ප්‍රමාණවත් විවේකය හා නින්ද දිගටම ලබාගන්න.","ආතතිය මඳක් එකතු වී ඇත. පහත සලකුණු කළ ක්ෂේත්‍ර බලන්න.","ඔබේ රැකියා ආතතිය තරමක් ඉහළයි. තනිවම ඉවසන්න එපා — වැඩබිම් සෞඛ්‍ය නිලධාරියා සමඟ කතා කරන්න."],
+  levels:["සාමාන්‍ය","අවධානය","ඉහළ අවදානම"],
+  choices:["කිසිසේත් එකඟ නැත","එකඟ නැත","එකඟයි","සම්පූර්ණයෙන්ම එකඟයි"],
+  ages:["අවු. 30ට අඩු","අවු. 30–39","අවු. 40–49","අවු. 50–59","අවු. 60 හෝ වැඩි"],
+  jobs:["ෆෝම්වර්ක් වඩු","යකඩ (රීබාර්)","කොන්ක්‍රීට් දැමීම","ගඩොල් බැඳීම/බදාම","ජල ආරක්ෂණ","විදුලි","නළ/ජල නල","තීන්ත ආලේප","ටයිල්/ගල්","අභ්‍යන්තර නිමාව","කඩා ඉවත් කිරීම","යන්ත්‍ර ක්‍රියාකරු","සංඥා කරු","සාමාන්‍ය කම්කරු","කාර්යාල/කළමනාකරණ","වෙනත්"],
+},
+ne:{
+  langPick:"भाषा छान्नुहोस् · 언어 선택", title:"कामको तनाव सर्वेक्षण",
+  intro1:n=>`यो सर्वेक्षणले काममा तपाईंले महसुस गर्ने तनाव बुझ्न मद्दत गर्छ। <b>${n} प्रश्न, करिब ३–५ मिनेट</b> लाग्छ।`,
+  intro2:"<b>पछिल्लो एक महिना</b>मा तपाईंलाई जस्तो लाग्यो, त्यही इमानदारीपूर्वक छान्नुहोस्। सही वा गलत उत्तर छैन।",
+  pTitle:"व्यक्तिगत जानकारी सङ्कलन सूचना", pPurpose:"उद्देश्य: कामको तनाव मूल्याङ्कन र उच्च जोखिमका कामदारलाई परामर्श तथा फलो-अप",
+  pItems:a=>`सङ्कलन गरिने: ${a?"":"नाम, फोन (ऐच्छिक), "}लिङ्ग, उमेर समूह, कम्पनी, कामको प्रकार, उत्तरहरू`,
+  pKeep:"फलो-अप अवधि सकिएसम्म राखिन्छ, त्यसपछि नष्ट गरिन्छ", pOnly:"नतिजा साइटका स्वास्थ्य व्यवस्थापकले मात्र हेर्नुहुन्छ। यसलाई तपाईंको विरुद्ध प्रयोग गरिँदैन।",
+  pFree:"तपाईं असहमत हुन सक्नुहुन्छ; त्यसो भए सर्वेक्षणमा भाग लिनु पर्दैन।", agree:"मैले माथिको कुरा पढें र व्यक्तिगत जानकारी सङ्कलन तथा प्रयोगमा सहमत छु।", start:"सर्वेक्षण सुरु गर्नुहोस्",
+  infoTitle:"आधारभूत जानकारी", anon:"यो सर्वेक्षण नाम बिना (गोप्य) गरिन्छ।", name:"नाम", namePh:"तपाईंको नाम", phone:"फोन (ऐच्छिक, परामर्शका लागि)",
+  sex:"लिङ्ग", male:"पुरुष", female:"महिला", age:"उमेर समूह", company:"तपाईंको कम्पनी", choose:"छान्नुहोस्", companyPh:"कम्पनीको नाम", other:"अन्य", job:"कामको प्रकार",
+  prev:"पछाडि", next:"अर्को →", missing:l=>"कृपया भर्नुहोस्: "+l.join(", "),
+  qnum:i=>`प्रश्न ${i}`, phys:" · कार्य वातावरण", back:"← पछाडि", submit:"पठाउनुहोस्", submitting:"पठाउँदै…", fail:"पठाउन सकिएन। फेरि प्रयास गर्नुहोस्।",
+  last:"📲 अन्तिम चरण", showQr:"<b>यो QR कोड स्वास्थ्य व्यवस्थापकलाई देखाउनुहोस्।</b>", mustScan:"स्वास्थ्य व्यवस्थापकले स्क्यान गरेपछि मात्र सर्वेक्षण पूरा हुन्छ।",
+  bright:"सजिलै स्क्यान गर्न स्क्रिनको उज्यालो बढाउनुहोस्", anonResp:"गोप्य", cant:"QR देखाउन नसकेमा (SMS/KakaoTalk बाट पठाउनुहोस्)",
+  sms:"SMS बाट पठाउनुहोस्", share:"KakaoTalk आदिबाट पठाउनुहोस्", copied:"कपी भयो। KakaoTalk च्याटमा टाँसेर पठाउनुहोस्।", copyMan:"तलको अक्षर थिचिराखेर कपी गरी पठाउनुहोस्।",
+  myTotal:"मेरो कामको तनाव अङ्क", pts:" अङ्क", domTitle:"क्षेत्रअनुसार नतिजा", domNote:"अङ्क जति धेरै, तनाव त्यति बढी। ठाडो रेखा कोरियाली कामदारको सन्दर्भ मान (माथिल्लो ५०%) हो।",
+  tipsTitle:"यसो गरेर हेर्नुहोस्", help:"सहयोग चाहिएमा", helpMgr:"साइटका स्वास्थ्य व्यवस्थापक", helpLines:["विदेशी कामदार परामर्श केन्द्र (बहुभाषी) · 1644-0644","कामदार स्वास्थ्य केन्द्र (निःशुल्क) · 1577-6497"],
+  again:"यही फोनबाट अर्को व्यक्तिले उत्तर दिने",
+  msg:["समग्रमा तपाईं राम्रोसँग व्यवस्थापन गर्दै हुनुहुन्छ। पर्याप्त आराम र निद्रा लिइरहनुहोस्।","केही तनाव जम्मा भएको छ। तल चिन्ह लगाइएका क्षेत्रहरू हेर्नुहोस्।","तपाईंको कामको तनाव निकै बढी छ। एक्लै नसहनुहोस् — साइटका स्वास्थ्य व्यवस्थापकसँग कुरा गर्नुहोस्।"],
+  levels:["सामान्य","ध्यान दिनुपर्ने","उच्च जोखिम"],
+  choices:["पूर्ण रूपमा असहमत","असहमत","सहमत","पूर्ण रूपमा सहमत"],
+  ages:["३० वर्षभन्दा कम","३०–३९ वर्ष","४०–४९ वर्ष","५०–५९ वर्ष","६० वर्ष वा माथि"],
+  jobs:["फर्मवर्क सिकर्मी","छड (रिबार)","कंक्रिट ढलान","इँटा जोडाइ/प्लास्टर","वाटरप्रुफिङ","बिजुली","प्लम्बिङ/पाइप","रङरोगन","टायल/ढुङ्गा","भित्री फिनिसिङ","भत्काउने काम","उपकरण चालक","सिग्नल दिने","सामान्य मजदुर","कार्यालय/व्यवस्थापन","अन्य"],
+},
+};
+const ITEMS_L = {
+en:{1:"My job is dangerous and I could have an accident.",2:"I have to work in uncomfortable postures for a long time.",3:"I always work under time pressure because I have too much work.",4:"My workload has increased significantly.",5:"I get enough breaks while working.",6:"I have to do several tasks at the same time.",7:"My job requires creativity.",8:"My job requires a high level of skill or knowledge.",9:"I have the authority to decide on my working hours and how I do my work.",10:"I can control my own workload and work schedule.",11:"My supervisor helps me get my work done.",12:"My coworkers help me get my work done.",13:"At work, there is someone who understands and cares when I am having a hard time.",14:"My workplace situation is unstable, so my future is uncertain.",15:"There have been, or I expect, unfavorable changes in my working conditions (e.g., restructuring).",16:"At my workplace, evaluations and personnel decisions (e.g., promotion, job placement) are fair and reasonable.",17:"I get the support I need for my work (staff, space, facilities, equipment, training, etc.).",18:"There is no friction between my team and other teams, and we cooperate well.",19:"I have opportunities and channels to share my ideas about how the work is done.",20:"Considering my effort and achievements, I receive proper respect and trust at work.",21:"When I think my situation will get better in the future, I can work without feeling it is hard.",22:"I am given opportunities to develop and use my abilities.",23:"I feel uncomfortable at company dinners (hoesik).",24:"I receive work instructions without clear standards or consistency.",25:"The atmosphere at my workplace is authoritarian and hierarchical.",26:"I am treated unfairly because I am a man or a woman."},
+vi:{1:"Công việc của tôi nguy hiểm, có thể xảy ra tai nạn.",2:"Tôi phải làm việc lâu trong tư thế không thoải mái.",3:"Vì nhiều việc nên tôi luôn phải làm việc gấp gáp.",4:"Khối lượng công việc của tôi đã tăng lên đáng kể.",5:"Trong khi làm việc, tôi được nghỉ ngơi đầy đủ.",6:"Tôi phải làm nhiều việc cùng một lúc.",7:"Công việc của tôi đòi hỏi sự sáng tạo.",8:"Công việc của tôi đòi hỏi kỹ năng hoặc kiến thức ở trình độ cao.",9:"Tôi có quyền tự quyết định về thời gian và cách thực hiện công việc.",10:"Tôi có thể tự điều chỉnh khối lượng công việc và lịch làm việc.",11:"Cấp trên giúp tôi hoàn thành công việc.",12:"Đồng nghiệp giúp tôi hoàn thành công việc.",13:"Ở nơi làm việc, có người hiểu và thông cảm khi tôi gặp khó khăn.",14:"Tình hình nơi làm việc không ổn định nên tương lai không chắc chắn.",15:"Điều kiện làm việc của tôi đã hoặc sẽ có thay đổi bất lợi (ví dụ: tái cơ cấu).",16:"Việc đánh giá và chế độ nhân sự (thăng chức, phân công…) ở nơi làm việc công bằng và hợp lý.",17:"Tôi được hỗ trợ đầy đủ về nhân lực, không gian, cơ sở vật chất, thiết bị, đào tạo… cho công việc.",18:"Bộ phận của tôi và bộ phận khác không có mâu thuẫn, phối hợp công việc tốt.",19:"Tôi có cơ hội và kênh để nêu ý kiến của mình trong quá trình làm việc.",20:"Xét theo nỗ lực và thành tích, tôi được tôn trọng và tin tưởng đúng mức ở nơi làm việc.",21:"Khi nghĩ hoàn cảnh của mình sẽ tốt hơn trong tương lai, tôi làm việc mà không thấy vất vả.",22:"Tôi có cơ hội phát triển và phát huy năng lực của mình.",23:"Tôi thấy không thoải mái trong các buổi liên hoan của công ty (hoesik).",24:"Tôi nhận chỉ thị công việc không có tiêu chuẩn rõ ràng hoặc không nhất quán.",25:"Bầu không khí nơi làm việc mang tính áp đặt và thứ bậc.",26:"Tôi bị đối xử bất lợi vì là nam hay nữ."},
+zh:{1:"我的工作很危险，有可能发生事故。",2:"我需要长时间以不舒服的姿势工作。",3:"因为工作多，我总是赶时间工作。",4:"我的工作量明显增加了。",5:"工作中我能得到充分的休息。",6:"我需要同时做好几件事。",7:"我的工作需要创造力。",8:"我的工作需要高水平的技术或知识。",9:"在工作时间和工作方式上，我有自己决定的权力。",10:"我可以自己调整工作量和工作安排。",11:"我的上司会帮助我完成工作。",12:"我的同事会帮助我完成工作。",13:"工作中我遇到困难时，有人理解和关心我。",14:"单位情况不稳定，未来不确定。",15:"我的工作条件或情况已经或预计会发生不利的变化（例如：结构调整）。",16:"单位的考核和人事制度（晋升、岗位分配等）公平合理。",17:"工作所需的人员、空间、设施、设备、培训等支持到位。",18:"我所在部门与其他部门之间没有摩擦，合作顺利。",19:"在工作中我有机会和渠道反映自己的想法。",20:"考虑到我的努力和业绩，我在单位得到了应有的尊重和信任。",21:"想到自己的情况以后会变好，我工作时就不觉得辛苦。",22:"我有机会发展和发挥自己的能力。",23:"公司聚餐（会食）让我感到不自在。",24:"我接到的工作指示没有标准或前后不一致。",25:"单位的气氛专制、等级森严。",26:"我因为是男性或女性而受到不公平对待。"},
+ru:{1:"Моя работа опасна, есть риск несчастного случая.",2:"Мне приходится долго работать в неудобной позе.",3:"Из-за большого объёма работы я постоянно работаю в спешке.",4:"Объём моей работы заметно увеличился.",5:"Во время работы у меня достаточно времени на отдых.",6:"Мне приходится выполнять несколько дел одновременно.",7:"Моя работа требует творческого подхода.",8:"Моя работа требует высокого уровня навыков или знаний.",9:"Я сам(а) решаю, как распределять рабочее время и как выполнять работу.",10:"Я могу сам(а) регулировать объём работы и график.",11:"Мой руководитель помогает мне выполнять работу.",12:"Мои коллеги помогают мне выполнять работу.",13:"На работе есть человек, который понимает и поддерживает меня, когда мне тяжело.",14:"Положение на работе нестабильно, будущее неопределённо.",15:"В условиях моей работы произошли или ожидаются нежелательные изменения (например, реструктуризация).",16:"Оценка работы и кадровые решения (повышение, расстановка и т. п.) у нас справедливы и обоснованы.",17:"Для работы обеспечены нужные люди, место, оборудование, техника, обучение и т. п.",18:"Между моим подразделением и другими нет конфликтов, работаем слаженно.",19:"У меня есть возможность и способ высказать своё мнение о работе.",20:"С учётом моих усилий и результатов меня на работе должным образом уважают и мне доверяют.",21:"Когда я думаю, что моё положение в будущем улучшится, работа не кажется тяжёлой.",22:"У меня есть возможность развивать и применять свои способности.",23:"Мне некомфортно на корпоративных ужинах (хвесик).",24:"Я получаю рабочие указания без чётких критериев и последовательности.",25:"Атмосфера на работе авторитарная, с жёсткой иерархией.",26:"Меня ущемляют из-за того, что я мужчина или женщина."},
+si:{1:"මගේ රැකියාව අවදානම් සහිත බැවින් අනතුරකට ලක්විය හැක.",2:"මට දිගු වේලාවක් අපහසු ඉරියව්වකින් වැඩ කිරීමට සිදුවේ.",3:"වැඩ වැඩි නිසා මම නිතරම කාලය සමඟ පොරබදමින් වැඩ කරමි.",4:"මගේ වැඩ ප්‍රමාණය සැලකිය යුතු ලෙස වැඩි වී ඇත.",5:"වැඩ කරන අතරතුර මට ප්‍රමාණවත් විවේකයක් ලැබේ.",6:"මට එකවර වැඩ කිහිපයක් කිරීමට සිදුවේ.",7:"මගේ රැකියාවට නිර්මාණශීලීත්වය අවශ්‍ය වේ.",8:"මගේ රැකියාවට ඉහළ මට්ටමේ කුසලතා හෝ දැනුම අවශ්‍ය වේ.",9:"වැඩ කරන වේලාව සහ වැඩ කරන ආකාරය ගැන තීරණය කිරීමේ බලය මට ඇත.",10:"මගේ වැඩ ප්‍රමාණය සහ වැඩ කාලසටහන මට ම පාලනය කළ හැක.",11:"මගේ ප්‍රධානියා මගේ වැඩ නිම කිරීමට උදව් කරයි.",12:"මගේ සෙසු සේවකයෝ මගේ වැඩ නිම කිරීමට උදව් කරති.",13:"රැකියා ස්ථානයේ මට අපහසු වූ විට එය තේරුම් ගෙන සලකන කෙනෙක් සිටී.",14:"රැකියා ස්ථානයේ තත්ත්වය අස්ථාවර නිසා අනාගතය අවිනිශ්චිතය.",15:"මගේ වැඩ කොන්දේසිවල අහිතකර වෙනස්කම් (උදා: ප්‍රතිව්‍යුහගත කිරීම) සිදු වී ඇත හෝ සිදුවනු ඇතැයි අපේක්ෂා කෙරේ.",16:"අපගේ රැකියා ස්ථානයේ කාර්ය ඇගයීම සහ පිරිස් කටයුතු (උසස්වීම්, ස්ථාන මාරු ආදිය) සාධාරණ හා යුක්තිසහගතය.",17:"වැඩට අවශ්‍ය සේවකයින්, ඉඩ, පහසුකම්, උපකරණ, පුහුණුව ආදිය හොඳින් ලබා දෙයි.",18:"මගේ අංශය සහ අනෙකුත් අංශ අතර ගැටුම් නැත, සහයෝගය හොඳයි.",19:"වැඩ කරන අතරතුර මගේ අදහස් ඉදිරිපත් කිරීමට අවස්ථාවක් සහ මාර්ගයක් ඇත.",20:"මගේ උත්සාහය සහ සාර්ථකත්වය සලකන විට, රැකියා ස්ථානයේ මට නිසි ගෞරවය සහ විශ්වාසය ලැබේ.",21:"මගේ තත්ත්වය අනාගතයේ දී යහපත් වනු ඇතැයි සිතන විට, වෙහෙස නොදැනී වැඩ කළ හැක.",22:"මගේ හැකියාවන් වර්ධනය කර භාවිත කිරීමට අවස්ථා ලැබේ.",23:"සමාගම් රාත්‍රී භෝජන (හෝසික්) මට අපහසුයි.",24:"පැහැදිලි නිර්ණායක හෝ අනුකූලතාවක් නොමැතිව මට වැඩ උපදෙස් ලැබේ.",25:"රැකියා ස්ථානයේ වාතාවරණය අධිකාරීවාදී සහ ධුරාවලි සහිතය.",26:"පිරිමියෙක් හෝ ගැහැනියක් වීම නිසා මට අවාසි සිදුවේ."},
+ne:{1:"मेरो काम खतरनाक छ, दुर्घटना हुन सक्छ।",2:"मैले लामो समयसम्म असहज आसनमा काम गर्नुपर्छ।",3:"काम धेरै भएकाले म सधैं हतारमा काम गर्छु।",4:"मेरो कामको मात्रा उल्लेखनीय रूपमा बढेको छ।",5:"काम गर्दा म पर्याप्त आराम पाउँछु।",6:"मैले एकै पटक धेरै काम गर्नुपर्छ।",7:"मेरो कामलाई सिर्जनशीलता चाहिन्छ।",8:"मेरो काम गर्न उच्च स्तरको सीप वा ज्ञान चाहिन्छ।",9:"कामको समय र काम गर्ने तरिकाबारे आफैं निर्णय गर्ने अधिकार मसँग छ।",10:"म आफ्नो कामको मात्रा र कामको तालिका आफैं मिलाउन सक्छु।",11:"मेरो हाकिमले काम पूरा गर्न मलाई सहयोग गर्नुहुन्छ।",12:"मेरा सहकर्मीहरूले काम पूरा गर्न मलाई सहयोग गर्छन्।",13:"काममा मलाई गाह्रो हुँदा त्यो बुझ्ने र ख्याल गर्ने कोही छ।",14:"कार्यस्थलको अवस्था अस्थिर भएकाले भविष्य अनिश्चित छ।",15:"मेरो कामको सर्त वा अवस्थामा प्रतिकूल परिवर्तन (जस्तै: पुनर्संरचना) भएको छ वा हुने अपेक्षा छ।",16:"हाम्रो कार्यस्थलमा कार्य मूल्याङ्कन र कर्मचारी नीति (बढुवा, खटाइ आदि) निष्पक्ष र उचित छ।",17:"कामका लागि आवश्यक जनशक्ति, ठाउँ, सुविधा, उपकरण, तालिम आदिको सहयोग राम्रोसँग पाइन्छ।",18:"मेरो विभाग र अन्य विभागबीच विवाद छैन, काममा राम्रो सहकार्य हुन्छ।",19:"काम गर्दा मेरो विचार राख्ने अवसर र माध्यम छ।",20:"मेरो मेहनत र उपलब्धि हेर्दा, कार्यस्थलमा मैले उचित सम्मान र विश्वास पाएको छु।",21:"भविष्यमा मेरो अवस्था राम्रो हुन्छ भन्ने सोच्दा, म गाह्रो नमानी काम गर्छु।",22:"मलाई आफ्नो क्षमता विकास गर्ने र प्रयोग गर्ने अवसर दिइन्छ।",23:"कम्पनीको भोज (हुएसिक) मलाई असहज लाग्छ।",24:"स्पष्ट मापदण्ड वा एकरूपता बिना मलाई कामको निर्देशन दिइन्छ।",25:"कार्यस्थलको वातावरण अधिनायकवादी र कडा पदसोपानयुक्त छ।",26:"पुरुष वा महिला भएकै कारण मलाई भेदभाव हुन्छ।"},
+};
+const DOM_L = {
+en:{physical:"Physical environment",demand:"Job demand",control:"Job control",conflict:"Relationships",insecure:"Job insecurity",system:"Organization",reward:"Lack of reward",culture:"Workplace culture"},
+vi:{physical:"Môi trường vật lý",demand:"Yêu cầu công việc",control:"Tự chủ công việc",conflict:"Quan hệ",insecure:"Bất ổn việc làm",system:"Hệ thống tổ chức",reward:"Đãi ngộ chưa phù hợp",culture:"Văn hóa nơi làm việc"},
+zh:{physical:"物理环境",demand:"工作要求",control:"工作自主",conflict:"人际关系",insecure:"工作不稳定",system:"组织体系",reward:"回报不足",culture:"职场文化"},
+ru:{physical:"Условия труда",demand:"Нагрузка",control:"Самостоятельность",conflict:"Отношения",insecure:"Нестабильность",system:"Организация",reward:"Вознаграждение",culture:"Корп. культура"},
+si:{physical:"භෞතික පරිසරය",demand:"වැඩ ඉල්ලුම",control:"වැඩ ස්වාධීනත්වය",conflict:"සබඳතා",insecure:"රැකියා අස්ථාවරත්වය",system:"සංවිධාන ක්‍රමය",reward:"ප්‍රතිලාභ මදි",culture:"රැකියා සංස්කෘතිය"},
+ne:{physical:"भौतिक वातावरण",demand:"कामको माग",control:"कामको स्वायत्तता",conflict:"सम्बन्ध",insecure:"कामको अस्थिरता",system:"संगठन प्रणाली",reward:"पुरस्कारको कमी",culture:"कार्यस्थल संस्कृति"},
+};
+const TIPS_L = {
+en:{physical:"Follow safety rules and always wear your protective gear. Stretch and take short breaks after working in awkward postures.",demand:"When work piles up, do the most important tasks first and ask coworkers or your team leader for help.",control:"Share your ideas about work methods at the TBM. Knowing what you can decide yourself reduces the burden.",conflict:"Talk to a coworker or team leader you trust. The site health manager is also happy to listen.",insecure:"Worries about your job grow when kept alone. Check your working conditions with your company.",system:"Tell us about problems with equipment, staffing or the work area through the TBM or suggestion box.",reward:"Recognize your own hard work — you are doing well. Look into training and certificates too.",culture:"If you face unfair orders or discrimination, don't just endure it — tell the health manager."},
+vi:{physical:"Tuân thủ quy tắc an toàn và luôn mang đồ bảo hộ. Sau khi làm việc ở tư thế khó, hãy giãn cơ và nghỉ ngắn.",demand:"Khi việc dồn lại, hãy làm việc quan trọng trước và nhờ đồng nghiệp hoặc tổ trưởng giúp đỡ.",control:"Hãy nêu ý kiến về cách làm việc trong buổi TBM. Biết việc gì mình tự quyết được sẽ đỡ áp lực hơn.",conflict:"Hãy tâm sự với đồng nghiệp hoặc tổ trưởng mà bạn tin tưởng. Cán bộ y tế công trường luôn sẵn sàng lắng nghe.",insecure:"Lo lắng về việc làm sẽ lớn hơn nếu giữ một mình. Hãy hỏi công ty về điều kiện làm việc.",system:"Hãy báo các bất tiện về thiết bị, nhân lực, nơi làm việc qua TBM hoặc hộp góp ý.",reward:"Hãy ghi nhận sự vất vả của bản thân — bạn đang làm rất tốt. Hãy tìm hiểu thêm cơ hội đào tạo, chứng chỉ.",culture:"Nếu gặp chỉ thị vô lý hoặc phân biệt đối xử, đừng chịu đựng — hãy báo cho cán bộ y tế."},
+zh:{physical:"遵守安全规定，始终佩戴防护用品。长时间以不舒服的姿势工作后，请做伸展运动并短暂休息。",demand:"工作堆积时先做最重要的事，并向同事或班长寻求帮助。",control:"在班前会（TBM）上说出您对工作方法的想法。了解自己能决定的范围会减轻负担。",conflict:"可以向信任的同事或班长倾诉，现场保健管理人员也随时愿意倾听。",insecure:"对工作的担心一个人憋着会越来越大，请向所属公司确认工作条件。",system:"设备、人员、作业环境有不便之处，请通过班前会或意见箱反映。",reward:"请肯定自己的辛苦，您做得很好。也可以了解培训和资格证的机会。",culture:"遇到不合理的指示或歧视时不要忍着，请告诉保健管理人员。"},
+ru:{physical:"Соблюдайте правила безопасности и всегда используйте СИЗ. После работы в неудобной позе делайте разминку и короткий отдых.",demand:"Когда работы много, делайте сначала главное и просите помощи у коллег или бригадира.",control:"Высказывайте идеи о методах работы на TBM. Понимание того, что вы решаете сами, снижает нагрузку.",conflict:"Поговорите с коллегой или бригадиром, которому доверяете. Медработник объекта тоже всегда выслушает.",insecure:"Тревога о работе растёт, если держать её в себе. Уточните условия работы в своей компании.",system:"Сообщайте о проблемах с техникой, людьми или рабочим местом на TBM или через ящик предложений.",reward:"Цените свой труд — вы хорошо справляетесь. Узнайте также об обучении и сертификатах.",culture:"Если сталкиваетесь с несправедливыми указаниями или дискриминацией, не терпите — сообщите медработнику."},
+si:{physical:"ආරක්ෂක නීති පිළිපදින්න, ආරක්ෂක උපකරණ සැමවිටම පළඳින්න. අපහසු ඉරියව්වෙන් වැඩ කළ පසු ඇඟ දිගු කර කෙටි විවේකයක් ගන්න.",demand:"වැඩ එකතු වූ විට වැදගත්ම දේ මුලින් කර, සෙසු සේවකයින්ගෙන් හෝ කණ්ඩායම් ප්‍රධානියාගෙන් උදව් ඉල්ලන්න.",control:"වැඩ කරන ආකාරය ගැන ඔබේ අදහස් TBM රැස්වීමේ දී කියන්න.",conflict:"ඔබ විශ්වාස කරන සගයෙකු හෝ ප්‍රධානියෙකු සමඟ කතා කරන්න. සෞඛ්‍ය නිලධාරියාද සවන් දීමට සූදානම්.",insecure:"රැකියාව ගැන කනස්සල්ල තනිවම තබාගත් විට වැඩි වේ. ඔබේ සමාගමෙන් වැඩ කොන්දේසි විමසන්න.",system:"උපකරණ, සේවකයින් හෝ වැඩබිම පිළිබඳ ගැටලු TBM හෝ යෝජනා පෙට්ටිය හරහා දන්වන්න.",reward:"ඔබේ වෙහෙස අගය කරන්න — ඔබ හොඳින් කරයි. පුහුණු හා සහතික අවස්ථාද සොයා බලන්න.",culture:"අසාධාරණ නියෝග හෝ වෙනස්කම් කිරීම් වුවහොත් ඉවසන්න එපා — සෞඛ්‍ය නිලධාරියාට කියන්න."},
+ne:{physical:"सुरक्षा नियम पालना गर्नुहोस् र सुरक्षा उपकरण सधैं लगाउनुहोस्। असहज आसनमा काम गरेपछि शरीर तन्काउनुहोस् र छोटो आराम लिनुहोस्।",demand:"काम थुप्रिँदा सबैभन्दा महत्त्वपूर्ण काम पहिले गर्नुहोस् र सहकर्मी वा टोली प्रमुखसँग सहयोग माग्नुहोस्।",control:"काम गर्ने तरिकाबारे आफ्नो विचार TBM मा भन्नुहोस्। आफैं निर्णय गर्न सकिने कुरा थाहा पाउँदा भार कम हुन्छ।",conflict:"विश्वास लाग्ने सहकर्मी वा टोली प्रमुखसँग कुरा गर्नुहोस्। स्वास्थ्य व्यवस्थापक पनि सुन्न तयार हुनुहुन्छ।",insecure:"कामको चिन्ता एक्लै राख्दा बढ्छ। आफ्नो कम्पनीसँग कामको सर्तबारे सोध्नुहोस्।",system:"उपकरण, जनशक्ति वा कार्यस्थलको समस्या TBM वा सुझाव पेटिकामार्फत जानकारी दिनुहोस्।",reward:"आफ्नो मेहनतको कदर गर्नुहोस् — तपाईं राम्रो गर्दै हुनुहुन्छ। तालिम र प्रमाणपत्रका अवसर पनि खोज्नुहोस्।",culture:"अनुचित निर्देशन वा भेदभाव भएमा नसहनुहोस् — स्वास्थ्य व्यवस्थापकलाई भन्नुहोस्।"},
+};
+
+async function workerApp(siteId, siteObj){
+  chrome("worker");
+  $app.innerHTML = `<div class="wrap narrow"><div class="card empty">…</div></div>`;
+  let site = siteObj || null;
+  if(!site){ try{ site = await Store.getSite(siteId); }catch(e){ site = null; } }
+  if(site) siteId = site.id;
+  if(!site){ $app.innerHTML = `<div class="wrap narrow"><div class="card empty">설문을 찾을 수 없습니다.<br>QR코드를 다시 확인해 주세요.</div></div>`; return; }
+  if(site.closed){ $app.innerHTML = `<div class="wrap narrow"><div class="card">${brand(site.name)}<p>이 설문은 마감되었습니다. 참여해 주셔서 감사합니다.</p></div></div>`; return; }
+
+  const TOOL = toolOf(site), QS = itemNos(TOOL), NQ = QS.length, DOMS = TOOLS[TOOL].domains;
+  setHdrTool(TOOL);
+  let lang = "ko"; try{ const l = localStorage.getItem("koss_lang"); if(I18N[l]) lang = l; }catch(e){}
+  const st = {step:"intro", info:{}, ans:{}, q:0};
+  const doneKey = "koss_done_" + siteId;
+  let prev = null; try{ prev = JSON.parse(localStorage.getItem(doneKey) || "null"); }catch(e){}
+  if(prev){ st.step = "done"; st.result = prev.result; st.info = prev.info; st.code = prev.code; if(prev.lang && I18N[prev.lang]) lang = prev.lang; }
+  const T = () => I18N[lang];
+  const itemText = n => lang === "ko" ? ITEMS[n] : ITEMS_L[lang][n];
+  const domName = d => lang === "ko" ? d.name : DOM_L[lang][d.key];
+  const tipText = k => lang === "ko" ? TIPS[k] : TIPS_L[lang][k];
+  function setLang(l){ lang = l; try{ localStorage.setItem("koss_lang", l); }catch(e){} document.documentElement.lang = l; render(); }
+  function langBar(full){
+    return full ? `<div class="langs" role="group" aria-label="Language">${LANGS.map(([k,l]) => `<button type="button" class="lg ${lang===k?"on":""}" data-l="${k}" lang="${k}">${l}</button>`).join("")}</div>`
+      : `<select class="lgsel" aria-label="Language">${LANGS.map(([k,l]) => `<option value="${k}" ${lang===k?"selected":""}>${l}</option>`).join("")}</select>`;
+  }
+  function bindLang(){
+    document.querySelectorAll(".lg").forEach(b => b.onclick = () => setLang(b.dataset.l));
+    const s = document.querySelector(".lgsel"); if(s) s.onchange = () => setLang(s.value);
+  }
+
+  function render(){
+    document.documentElement.lang = lang;
+    if(st.step === "intro") renderIntro();
+    else if(st.step === "info") renderInfo();
+    else if(st.step === "q") renderQ();
+    else renderResult();
+    bindLang();
+  }
+  function renderIntro(){
+    const t = T();
+    $app.innerHTML = `<div class="wrap narrow">
+      <div class="card" style="padding:16px 16px 12px"><div class="small muted" style="margin-bottom:8px;font-weight:700">🌐 ${t.langPick}</div>${langBar(true)}</div>
+      <div class="card">
+      ${brand(site.name)}
+      <h1>${t.title}</h1>
+      <p class="muted">${t.intro1(NQ)}<br>${t.intro2}</p>
+      <div class="notice" style="margin:14px 0">
+        <b>${t.pTitle}</b><br>
+        · ${t.pPurpose}<br>
+        · ${t.pItems(site.anonymous)}<br>
+        · ${t.pKeep}<br>
+        · ${t.pOnly}<br>
+        · ${t.pFree}
+      </div>
+      <label class="check"><input type="checkbox" id="agree"> ${t.agree}</label>
+      <div style="height:14px"></div>
+      <button class="btn pri big" id="go" disabled>${t.start}</button>
+    </div></div>`;
+    const ag = document.getElementById("agree"), go = document.getElementById("go");
+    ag.onchange = () => go.disabled = !ag.checked;
+    go.onclick = () => { st.step = "info"; render(); window.scrollTo(0,0); };
+  }
+  function renderInfo(){
+    const t = T(), i = st.info, comps = (site.companies || []).filter(Boolean);
+    const chips = (g, labels, vals, cur) => `<div class="chips" data-g="${g}">${labels.map((l,k) => `<button type="button" class="chip ${cur===vals[k]?"on":""}" data-v="${esc(vals[k])}">${esc(l)}</button>`).join("")}</div>`;
+    $app.innerHTML = `<div class="wrap narrow"><div class="card">
+      <div class="row" style="margin-bottom:6px"><span class="sp">${brand(site.name)}</span>${langBar(false)}</div>
+      <h2>${t.infoTitle}</h2>
+      ${site.anonymous ? `<p class="muted small">${t.anon}</p>` : `
+      <label class="f">${t.name} <span style="color:var(--hi)">*</span></label>
+      <input class="in" id="nm" value="${esc(i.name||"")}" placeholder="${esc(t.namePh)}" autocomplete="name">
+      <label class="f">${t.phone}</label>
+      <input class="in" id="ph" value="${esc(i.phone||"")}" placeholder="010-0000-0000" inputmode="tel">`}
+      <label class="f">${t.sex} <span style="color:var(--hi)">*</span></label>
+      ${chips("sex", [t.male, t.female], ["M","F"], i.sex)}
+      <label class="f">${t.age} <span style="color:var(--hi)">*</span></label>
+      ${chips("age", t.ages, AGE_OPTS, i.age)}
+      <label class="f">${t.company} <span style="color:var(--hi)">*</span></label>
+      ${comps.length ? `<select class="in" id="co"><option value="">${t.choose}</option>${comps.map(c=>`<option value="${esc(c)}" ${i.company===c?"selected":""}>${esc(c)}</option>`).join("")}<option value="기타" ${i.company==="기타"?"selected":""}>${t.other}</option></select>`
+                     : `<input class="in" id="co" value="${esc(i.company||"")}" placeholder="${esc(t.companyPh)}">`}
+      <label class="f">${t.job} <span style="color:var(--hi)">*</span></label>
+      <select class="in" id="jb"><option value="">${t.choose}</option>${JOB_OPTS.map((j,k)=>`<option value="${esc(j)}" ${i.job===j?"selected":""}>${esc(t.jobs[k])}${lang!=="ko"?" · "+esc(j):""}</option>`).join("")}</select>
+      <div class="err" id="er"></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="bk">${t.prev}</button><span class="sp"></span><button class="btn pri" id="nx" style="padding:13px 28px">${t.next}</button></div>
+    </div></div>`;
+    const keep = () => {
+      if(!site.anonymous){ st.info.name = document.getElementById("nm").value.trim(); st.info.phone = document.getElementById("ph").value.trim(); }
+      st.info.company = document.getElementById("co").value.trim(); st.info.job = document.getElementById("jb").value;
+    };
+    const ls = document.querySelector(".lgsel"); if(ls) ls.addEventListener("change", keep, {capture:true});
+    document.querySelectorAll(".chips").forEach(g => g.addEventListener("click", e => {
+      const b = e.target.closest(".chip"); if(!b) return;
+      g.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b));
+      if(g.dataset.g === "sex") st.info.sex = b.dataset.v; else st.info.age = b.dataset.v;
+    }));
+    document.getElementById("bk").onclick = () => { keep(); st.step = "intro"; render(); };
+    document.getElementById("nx").onclick = () => {
+      keep();
+      const miss = [];
+      if(!site.anonymous && !st.info.name) miss.push(t.name);
+      if(!st.info.sex) miss.push(t.sex); if(!st.info.age) miss.push(t.age);
+      if(!st.info.company) miss.push(t.company); if(!st.info.job) miss.push(t.job);
+      if(miss.length){ document.getElementById("er").textContent = t.missing(miss); return; }
+      st.step = "q"; st.q = 0; render(); window.scrollTo(0,0);
+    };
+  }
+  function renderQ(){
+    const t = T(), idx = st.q, n = QS[idx], cur = st.ans[n];
+    const answered = Object.keys(st.ans).length;
+    $app.innerHTML = `<div class="wrap narrow"><div class="card">
+      <div class="row small muted"><span class="sp" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(site.name)}</span>${langBar(false)}<span>${answered} / ${NQ}</span></div>
+      <div class="prog"><i style="width:${answered/NQ*100}%"></i></div>
+      <div style="height:14px"></div>
+      <div class="qnum">${t.qnum(idx+1)}${DOMS.find(d=>d.items.includes(n)).key==="physical"?t.phys:""}</div>
+      <div class="qtext" style="${lang!=="ko"?"min-height:0;margin-bottom:6px":""}">${esc(itemText(n))}</div>
+      ${lang!=="ko" ? `<div class="qko" lang="ko">${esc(ITEMS[n])}</div>` : ""}
+      <div class="opts">${t.choices.map((c, k) => `<button class="opt ${cur===k+1?"on":""}" data-v="${k+1}"><span class="dot"></span>${esc(c)}</button>`).join("")}</div>
+      <div class="row" style="margin-top:18px">
+        <button class="btn" id="bk">${t.back}</button><span class="sp"></span>
+        ${idx === NQ-1 ? `<button class="btn pri" id="sb" ${answered<NQ?"disabled":""} style="padding:13px 26px">${t.submit}</button>`
+                   : `<button class="btn" id="nx" ${cur?"":"disabled"}>${t.next}</button>`}
+      </div>
+      <div class="err" id="er"></div>
+    </div></div>`;
+    document.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      st.ans[n] = +b.dataset.v;
+      if(idx < NQ-1){ document.querySelectorAll(".opt").forEach(x => x.classList.toggle("on", x === b)); setTimeout(() => { st.q = idx + 1; render(); }, 170); }
+      else render();
+    });
+    document.getElementById("bk").onclick = () => { if(idx === 0){ st.step = "info"; } else st.q = idx - 1; render(); };
+    const nx = document.getElementById("nx"); if(nx) nx.onclick = () => { st.q = idx + 1; render(); };
+    const sb = document.getElementById("sb"); if(sb) sb.onclick = submit;
+  }
+  async function submit(){
+    const t = T(), sb = document.getElementById("sb"); sb.disabled = true; sb.textContent = t.submitting;
+    const missing = QS.findIndex(i => !st.ans[i]);
+    if(missing >= 0){ st.q = missing; render(); return; }
+    const result = scoreAnswers(st.ans, st.info.sex, TOOL);
+    st.info.lang = lang;
+    const rec = {...st.info, tool: TOOL, answers: st.ans, domains: result.domains, total: result.total, level: result.level, levels: result.levels};
+    if(site.anonymous){ delete rec.name; delete rec.phone; }
+    try{
+      if(SERVERLESS) st.code = makeResultCode(siteId, TOOL, site.anonymous ? {...st.info, name:"", phone:""} : st.info, st.ans);
+      else await Store.addResponse(siteId, rec);
+      st.result = result; st.step = "done";
+      try{ localStorage.setItem(doneKey, JSON.stringify({result, info:{sex: st.info.sex, name: st.info.name}, code: st.code, lang})); }catch(e){}
+      render(); window.scrollTo(0,0);
+    }catch(e){
+      sb.disabled = false; sb.textContent = t.submit;
+      document.getElementById("er").textContent = t.fail;
+    }
+  }
+  function renderResult(){
+    const t = T(), r = st.result, sex = st.info.sex || "M", ref = REF[sex];
+    const L = LEVELS[r.level], lvName = l => t.levels[l];
+    const high = DOMS.filter(d => r.levels[d.key] >= 1);
+    const sendBox = SERVERLESS && st.code ? `<div class="card" style="border:2px solid var(--main);text-align:center">
+        <div class="row" style="justify-content:flex-end;margin-bottom:-6px">${langBar(false)}</div>
+        <h2 style="margin-bottom:6px">${t.last}</h2>
+        <p style="margin:0 0 6px;font-size:17px">${t.showQr}</p>
+        <p class="small" style="margin:0;color:var(--hi)"><b>${t.mustScan}</b></p>
+        <div class="qr-box" style="padding:16px 0 6px"><div id="rqr"></div></div>
+        <div class="small muted">${site.anonymous ? t.anonResp : esc(st.info.name || "")} · ${t.bright}</div>
+        <details style="margin-top:12px;text-align:left"><summary class="small" style="cursor:pointer;color:var(--sub)">${t.cant}</summary>
+          <div style="margin-top:10px">
+          ${site.phone ? `<button class="btn big" id="sms">${t.sms} (${esc(site.phone)})</button><div style="height:8px"></div>` : ""}
+          <button class="btn big" id="shr">${t.share}</button>
+          <div class="err" id="sendMsg" style="color:var(--main-d)"></div></div>
+        </details>
+      </div>` : "";
+    $app.innerHTML = `<div class="wrap narrow">
+      ${sendBox}
+      <div class="card" style="text-align:center">
+        ${brand(site.name)}
+        <div class="muted">${t.myTotal}</div>
+        <div class="score-big" style="color:${L.color};margin:8px 0">${r.total}<span style="font-size:20px;color:var(--sub)">${t.pts}</span></div>
+        <span class="pill ${L.cls}" style="font-size:15px;padding:5px 14px">${lvName(r.level)}</span>
+        <p style="margin:14px 0 0">${t.msg[r.level]}</p>
+      </div>
+      <div class="card">
+        <h2>${t.domTitle}</h2>
+        <p class="muted small" style="margin-top:-6px">${t.domNote}</p>
+        ${DOMS.map(d => { const v = r.domains[d.key], lv = r.levels[d.key];
+          return `<div class="dom"><span>${esc(domName(d))}</span><div class="bar"><i style="width:${Math.max(v,2)}%;background:${LEVELS[lv].color}"></i><b style="left:${ref[d.key][0]}%"></b></div><span class="num">${v} ${lv?`<span class="pill ${LEVELS[lv].cls}" style="padding:0 6px">${lvName(lv)}</span>`:""}</span></div>`; }).join("")}
+      </div>
+      ${high.length ? `<div class="card"><h2>${t.tipsTitle}</h2>${high.map(d => `<div class="tip"><b>${esc(domName(d))}</b><br>${esc(tipText(d.key))}</div>`).join("")}</div>` : ""}
+      <div class="card">
+        <h3>${t.help}</h3>
+        <p class="small" style="margin:0">· ${t.helpMgr}${site.contact ? ` (${esc(site.contact)})` : ""}<br>
+        ${t.helpLines.map(x => "· " + x).join("<br>")}</p>
+      </div>
+      <button class="btn big" id="again">${t.again}</button>
+    </div>`;
+    const rq = document.getElementById("rqr");
+    if(rq){ if(window.QRCode) new QRCode(rq, {text: st.code, width: 260, height: 260, correctLevel: QRCode.CorrectLevel.L});
+            else rq.innerHTML = `<div class="small muted">QR error</div>`; }
+    const msgText = () => `[직무스트레스 설문 결과]\n${site.name}\n${site.anonymous ? "익명" : (st.info.name || "")} 응답 · 총점 ${r.total} (${L.label})\n아래 코드를 그대로 보내 주세요.\n${st.code}`;
+    const sms = document.getElementById("sms");
+    if(sms) sms.onclick = () => { const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      location.href = "sms:" + site.phone.replace(/[^0-9]/g,"") + (ios ? "&" : "?") + "body=" + encodeURIComponent(msgText()); };
+    const shr = document.getElementById("shr");
+    if(shr) shr.onclick = async () => { const tx = msgText(), out = document.getElementById("sendMsg");
+      if(navigator.share){ try{ await navigator.share({text: tx}); return; }catch(e){ if(e && e.name === "AbortError") return; } }
+      try{ await navigator.clipboard.writeText(tx); out.textContent = t.copied; }
+      catch(e){ out.innerHTML = `${t.copyMan}<textarea class="in" style="margin-top:6px;font-size:12px" readonly>${esc(tx)}</textarea>`; } };
+    document.getElementById("again").onclick = () => {
+      try{ localStorage.removeItem(doneKey); }catch(e){}
+      st.step = "intro"; st.info = {}; st.ans = {}; st.q = 0; st.code = null; render(); window.scrollTo(0,0);
+    };
+  }
+  render();
+}
+
+
+/* =====================================================================
+   ② 관리자: 잠금 → 로그인 → 현장 목록 → 대시보드
+   ===================================================================== */
+// QR 스캐너
+let _scan = null, _jsqr = null;
+function stopScanner(){ if(_scan){ _scan.stop = true; if(_scan.stream) _scan.stream.getTracks().forEach(t => t.stop()); _scan = null; } }
+function loadJsQR(){ if(window.jsQR) return Promise.resolve(); if(_jsqr) return _jsqr;
+  _jsqr = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js";
+    s.onload = res; s.onerror = () => { _jsqr = null; rej(); }; document.head.appendChild(s); }); return _jsqr; }
+function beep(ok){ try{ const A = window.AudioContext || window.webkitAudioContext; const a = beep.ctx || (beep.ctx = new A());
+  const o = a.createOscillator(), g = a.createGain(); o.frequency.value = ok ? 1046 : 330; g.gain.value = .12; o.connect(g); g.connect(a.destination);
+  o.start(); o.stop(a.currentTime + (ok ? .12 : .25)); }catch(e){} try{ navigator.vibrate && navigator.vibrate(ok ? 80 : [60,60,60]); }catch(e){} }
+async function startScanner(video, onText){
+  stopScanner();
+  const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}, width:{ideal:1280}, height:{ideal:720}}, audio:false});
+  const sc = _scan = {stream, stop:false};
+  video.srcObject = stream; video.setAttribute("playsinline", ""); video.muted = true; await video.play();
+  let detector = null;
+  try{ if("BarcodeDetector" in window && (await BarcodeDetector.getSupportedFormats()).includes("qr_code")) detector = new BarcodeDetector({formats:["qr_code"]}); }catch(e){}
+  if(!detector) await loadJsQR();
+  const cv = document.createElement("canvas"), cx = cv.getContext("2d", {willReadFrequently:true});
+  const tick = async () => {
+    if(sc.stop) return;
+    try{
+      if(video.readyState >= 2 && video.videoWidth){
+        let text = null;
+        if(detector){ const r = await detector.detect(video); if(r.length) text = r[0].rawValue; }
+        else { const s = Math.min(1, 800 / video.videoWidth); cv.width = video.videoWidth * s | 0; cv.height = video.videoHeight * s | 0;
+          cx.drawImage(video, 0, 0, cv.width, cv.height); const q = jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, {inversionAttempts:"dontInvert"}); if(q) text = q.data; }
+        if(text) await onText(text);
+      }
+    }catch(e){}
+    if(!sc.stop) setTimeout(tick, 140);
+  };
+  tick();
+}
+
+
+/* =====================================================================
+   상단 바 · 탭 · 하단 고지
+   ===================================================================== */
+function hdrGet(){ try{ return JSON.parse(localStorage.getItem("koss_hdr") || "{}"); }catch(e){ return {}; } }
+function hdrSet(o){ try{ localStorage.setItem("koss_hdr", JSON.stringify({...hdrGet(), ...o})); }catch(e){} }
+function chrome(mode){ // "worker" | "manager"
+  document.getElementById("hdr").style.display = "block";
+  document.getElementById("nav").style.display = mode === "manager" ? "flex" : "none";
+  document.getElementById("ftr").style.display = mode === "manager" ? "block" : "none";
+  document.getElementById("hdrFields").style.display = mode === "manager" ? "flex" : "none";
+  if(mode === "manager"){ const d = hdrGet(), s = document.getElementById("hSite"), e = document.getElementById("hEval");
+    if(document.activeElement !== s) s.value = d.site || ""; if(document.activeElement !== e) e.value = d.evaluator || ""; }
+}
+function setHdrTool(tool){ document.getElementById("hdrTool").textContent = tool === "SF2" ? "KOSS-SF2 방식" : "KOSS-SF1 방식"; }
+document.getElementById("hSite").addEventListener("input", e => hdrSet({site: e.target.value}));
+document.getElementById("hEval").addEventListener("input", e => hdrSet({evaluator: e.target.value}));
+
+/* =====================================================================
+   ② 관리자 — 잠금
+   ===================================================================== */
+
+/* =====================================================================
+   ③ 관리자 — 메인 (탭 구성)
+   ===================================================================== */
+const TABS = [["dist","① 설문 배포"],["collect","② 결과 모으기"],["table","③ 전체 결과표"],["print","④ 결과지 출력"],["guide","사용 안내"]];
+const M = { tab: (() => { try{ return localStorage.getItem("koss_tab") || "dist"; }catch(e){ return "dist"; } })(),
+            cur: (() => { try{ return localStorage.getItem("koss_cur") || ""; }catch(e){ return ""; } })(),
+            collect: "scan", filter: {company:"", level:"all", q:""}, printMode: "sum", picks: null };
+function setTab(t){ M.tab = t; try{ localStorage.setItem("koss_tab", t); }catch(e){} mgrRender(); window.scrollTo(0,0); }
+function setCur(id){ M.cur = id; M.picks = null; try{ localStorage.setItem("koss_cur", id); }catch(e){} mgrRender(); }
+
+function mgrRender(){
+  stopScanner(); chrome("manager");
+  const sites = Store.sites();
+  const site = sites.find(s => s.id === M.cur) || sites[0] || null;
+  M.cur = site ? site.id : ""; setHdrTool(site ? toolOf(site) : "SF1");
+  document.getElementById("nav").innerHTML = TABS.map(([k,l]) => `<button class="${M.tab===k?"on":""}" data-t="${k}">${l}</button>`).join("");
+  document.querySelectorAll("#nav button").forEach(b => b.onclick = () => setTab(b.dataset.t));
+  if(M.tab === "guide"){ $app.innerHTML = `<div class="mgr">${guideHTML()}</div>`; return; }
+  $app.innerHTML = `<div class="mgr"><div class="lay">
+    <aside class="card roster">
+      <h2>평가 목록 <span class="muted small">${sites.length}건</span></h2>
+      ${sites.length ? `<ol>${sites.map(s => `<li><button class="${s.id===M.cur?"on":""}" data-id="${s.id}"><span class="sdot ${s.closed?"off":""}"></span>
+        <span class="nm">${esc(s.name)}<span class="sub">${TOOLS[toolOf(s)].short} · 응답 ${Store.responses(s.id).length}명${s.closed?" · 마감":""}</span></span></button></li>`).join("")}</ol>`
+        : `<p class="muted small">아직 평가가 없습니다.</p>`}
+      <div class="rbtn"><button class="btn dark" id="rNew">+ 새 평가</button><button class="btn" id="rEdit" ${site?"":"disabled"}>설정</button></div>
+      <div style="height:6px"></div>
+      <div class="rbtn"><button class="btn" id="rBk">백업 저장</button><label class="btn" style="margin:0">백업 불러오기<input type="file" id="rBl" accept=".json" hidden></label></div>
+    </aside>
+    <section id="pane"></section>
+  </div></div>`;
+  document.querySelectorAll(".roster li button").forEach(b => b.onclick = () => setCur(b.dataset.id));
+  document.getElementById("rNew").onclick = () => siteForm();
+  document.getElementById("rEdit").onclick = () => site && siteForm(site);
+  document.getElementById("rBk").onclick = backupSave;
+  document.getElementById("rBl").onchange = e => backupLoad(e.target.files[0]);
+  const pane = document.getElementById("pane");
+  if(!site){ pane.innerHTML = `<div class="card empty" style="padding:50px 20px"><div style="font-size:40px">📋</div><h2 style="margin:10px 0 6px">먼저 평가를 만들어 주세요</h2>
+    <p class="muted">현장·연도별로 평가를 만들면 근로자용 설문 QR코드가 생깁니다.</p><button class="btn pri" id="eNew">+ 새 평가 만들기</button></div>`;
+    document.getElementById("eNew").onclick = () => siteForm(); return; }
+  const rs = Store.responses(site.id);
+  ({dist: paneDist, collect: paneCollect, table: paneTable, print: panePrint}[M.tab] || paneDist)(pane, site, rs);
+}
+
+/* ---------- 평가 만들기·설정 ---------- */
+function siteForm(existing){
+  const s = existing || {}, y = new Date().getFullYear();
+  const m = modal(`
+    <h2>${existing ? "평가 설정" : "새 평가 만들기"}</h2>
+    <label class="f">평가 이름</label><input class="in" id="nm" value="${esc(s.name || (hdrGet().site ? hdrGet().site + " " + y + "년 직무스트레스 평가" : ""))}" placeholder="예) OO현장 ${y}년 직무스트레스 평가">
+    <label class="f">평가 도구</label>
+    <select class="in" id="tl" ${existing ? "disabled" : ""}>
+      <option value="SF1" ${toolOf(s)==="SF1"?"selected":""}>KOSS 단축형1 · 26문항 (물리적 환경 포함 — 건설현장 권장)</option>
+      <option value="SF2" ${existing && toolOf(s)==="SF2"?"selected":""}>KOSS 단축형2 · 24문항 (물리적 환경요인이 적은 사무직 등)</option>
+    </select>
+    ${existing ? `<div class="muted small" style="margin-top:4px">평가 도구는 만든 뒤에는 바꿀 수 없습니다.</div>` : ""}
+    <label class="f">평가 기간</label><input class="in" id="pd" value="${esc(s.period || "")}" placeholder="예) ${y}.03.01 ~ ${y}.03.31">
+    <label class="f">협력사 목록 (한 줄에 하나씩 — 근로자가 목록에서 고릅니다)</label><textarea class="in" id="co" placeholder="OO건설(주)&#10;OO산업">${esc((s.companies || []).join("\n"))}</textarea>
+    <label class="f">보건관리자 연락처 (근로자 결과 화면에 표시, 선택)</label><input class="in" id="ct" value="${esc(s.contact || "")}" placeholder="예) 보건관리자 OOO 010-0000-0000">
+    <label class="f">결과 문자 받을 번호 (QR을 못 보여줄 때 예비용, 선택)</label><input class="in" id="ph" value="${esc(s.phone || "")}" placeholder="010-0000-0000" inputmode="tel">
+    <label class="check" style="margin-top:14px"><input type="checkbox" id="an" ${s.anonymous ? "checked" : ""}> 익명 설문으로 진행 (이름·연락처를 받지 않음 — 개인 상담 대상자 확인 불가)</label>
+    ${existing ? `<p class="muted small" style="margin:10px 0 0">⚠ 설정을 바꾸면 설문 QR코드가 바뀝니다. 이미 붙인 QR 안내문은 다시 인쇄해 주세요.</p>` : ""}
+    <div class="err" id="er"></div>
+    <div class="row" style="margin-top:10px">${existing ? `<button class="btn danger" id="dl">평가 삭제</button>` : ""}<span class="sp"></span><button class="btn" id="cc">취소</button><button class="btn pri" id="ok">${existing ? "저장" : "만들기"}</button></div>`);
+  m.querySelector("#cc").onclick = closeModal;
+  const dl = m.querySelector("#dl");
+  if(dl) dl.onclick = () => confirmBox(`'${existing.name}' 평가와 응답 ${Store.responses(existing.id).length}건을 모두 삭제할까요? 되돌릴 수 없습니다.`, "삭제", () => { Store.deleteSite(existing.id); M.cur = ""; mgrRender(); });
+  m.querySelector("#ok").onclick = () => {
+    const data = { name: m.querySelector("#nm").value.trim(), period: m.querySelector("#pd").value.trim(),
+      companies: m.querySelector("#co").value.split("\n").map(x => x.trim()).filter(Boolean),
+      contact: m.querySelector("#ct").value.trim(), phone: m.querySelector("#ph").value.trim(), anonymous: m.querySelector("#an").checked };
+    if(!data.name){ m.querySelector("#er").textContent = "평가 이름을 입력해 주세요."; return; }
+    closeModal();
+    if(existing){ Store.updateSite(existing.id, data); mgrRender(); }
+    else { data.tool = m.querySelector("#tl").value; data.closed = false; const id = Store.createSite(data); M.tab = "dist"; try{ localStorage.setItem("koss_tab","dist"); }catch(e){} setCur(id); }
+  };
+}
+function confirmBox(text, okLabel, onOk){
+  const m = modal(`<p style="margin:4px 0 16px;font-size:16px">${esc(text)}</p><div class="row"><span class="sp"></span><button class="btn" id="cc">취소</button><button class="btn pri" id="ok" style="background:var(--hi);border-color:var(--hi)">${esc(okLabel)}</button></div>`);
+  m.querySelector("#cc").onclick = closeModal; m.querySelector("#ok").onclick = () => { closeModal(); onOk(); };
+}
+function toast(text){ const m = modal(`<p style="margin:4px 0 16px;font-size:16px">${esc(text)}</p><div class="row"><span class="sp"></span><button class="btn pri" id="ok">확인</button></div>`); m.querySelector("#ok").onclick = closeModal; }
+
+/* ---------- 백업 ---------- */
+function backupSave(){
+  const data = {app:"koss", v:2, savedAt:Date.now(), hdr:hdrGet(), sites: Store._l("koss_sites") || {}, resp:{}};
+  Object.keys(data.sites).forEach(id => data.resp[id] = Store._l("koss_resp_"+id) || {});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type:"application/json"}));
+  a.download = `직무스트레스평가_백업_${fmtDate(Date.now()).replace(/\./g,"")}.json`; a.click();
+}
+async function backupLoad(file){
+  if(!file) return;
+  try{
+    const data = JSON.parse(await file.text()); if(data.app !== "koss") throw 0;
+    const sites = Store._l("koss_sites") || {}; let nr = 0, ns = 0;
+    for(const [id, s] of Object.entries(data.sites)){
+      if(!sites[id]){ sites[id] = s; ns++; }
+      const cur = Store._l("koss_resp_"+id) || {}; const keys = new Set(Object.values(cur).map(r => r.key).filter(Boolean));
+      for(const [rid, r] of Object.entries(data.resp[id] || {})) if(!cur[rid] && !(r.key && keys.has(r.key))){ cur[rid] = r; nr++; }
+      Store._l("koss_resp_"+id, cur);
+    }
+    Store._l("koss_sites", sites); mgrRender(); toast(`백업을 불러왔습니다. (평가 ${ns}건, 응답 ${nr}건 추가)`);
+  }catch(e){ toast("백업 파일을 읽지 못했습니다. ‘직무스트레스평가_백업’ 파일이 맞는지 확인해 주세요."); }
+}
+
+/* ---------- ① 설문 배포 ---------- */
+function paneDist(pane, site, rs){
+  const url = surveyUrl(site), T = TOOLS[toolOf(site)];
+  pane.innerHTML = `
+    <div class="card">
+      <div class="row"><h2 style="margin:0">① 근로자 설문 QR코드</h2><span class="pill ${site.closed?"p-gray":"p-ok"}">${site.closed?"마감":"진행중"}</span></div>
+      <p class="muted small" style="margin:6px 0 16px">이 QR을 인쇄해 TBM 장소·휴게실에 붙이거나 단톡방에 주소를 보내세요. 근로자는 휴대폰 카메라로 찍으면 바로 설문을 시작합니다.</p>
+      <div class="qrbig">
+        <div class="q"><div id="dq"></div></div>
+        <div style="flex:1;min-width:240px">
+          <dl class="kv">
+            <dt>평가 이름</dt><dd>${esc(site.name)}</dd>
+            <dt>평가 도구</dt><dd>${T.label}</dd>
+            <dt>평가 기간</dt><dd>${esc(site.period || "-")}</dd>
+            <dt>협력사</dt><dd>${(site.companies||[]).length ? esc(site.companies.join(", ")) : "근로자가 직접 입력"}</dd>
+            <dt>설문 방식</dt><dd>${site.anonymous ? "익명" : "실명"}</dd>
+            <dt>응답 모음</dt><dd>${rs.length}명</dd>
+          </dl>
+          <div class="row" style="margin-top:16px">
+            <button class="btn dark" id="dPr">🖨 QR 안내문 인쇄</button>
+            <button class="btn" id="dCp">주소 복사</button>
+            <button class="btn" id="dCl">${site.closed ? "설문 다시 열기" : "설문 마감"}</button>
+          </div>
+          <div class="err" id="dMsg" style="color:var(--main-d)"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>진행 순서</h2>
+      <ol class="steps">
+        <li><b>평가 목적 설명</b> — 설문 전 TBM 등에서 평가 목적과 결과 활용 방법을 근로자에게 설명합니다(지침 6.2). 결과는 인사상 불이익에 쓰이지 않음을 꼭 알려 주세요.</li>
+        <li><b>QR로 설문</b> — 근로자가 휴대폰으로 ${T.n}문항(3~5분)에 응답합니다.</li>
+        <li><b>결과 QR 찍기</b> — 설문을 마치면 근로자 휴대폰에 결과 QR이 뜹니다. <a href="#" id="goC">② 결과 모으기</a>에서 휴대폰 카메라로 찍어 모읍니다.</li>
+        <li><b>결과 확인·상담</b> — ③ 전체 결과표에서 고위험군을 확인하고 상담 기록을 남깁니다.</li>
+        <li><b>보고서·결과 설명</b> — ④ 결과지 출력에서 종합 보고서와 개인 결과지를 인쇄하고, 결과와 관리방안을 근로자에게 설명합니다.</li>
+      </ol>
+    </div>`;
+  let qrImg = null;
+  if(window.QRCode){ new QRCode(document.getElementById("dq"), {text:url, width:230, height:230, correctLevel:QRCode.CorrectLevel.M}); }
+  else document.getElementById("dq").innerHTML = `<div class="muted small" style="width:230px">QR을 만들지 못했습니다(인터넷 연결 확인).</div>`;
+  document.getElementById("goC").onclick = e => { e.preventDefault(); setTab("collect"); };
+  document.getElementById("dCp").onclick = async () => { try{ await navigator.clipboard.writeText(url); document.getElementById("dMsg").textContent = "설문 주소가 복사되었습니다. 단톡방 등에 붙여 넣어 보내세요."; }catch(e){ prompt("아래 주소를 복사하세요", url); } };
+  document.getElementById("dCl").onclick = () => { Store.updateSite(site.id, {closed: !site.closed}); mgrRender(); };
+  document.getElementById("dPr").onclick = () => {
+    const el = document.querySelector("#dq img[src]") || document.querySelector("#dq canvas");
+    if(!el){ toast("QR코드를 만들지 못했습니다."); return; }
+    const src = el.tagName === "CANVAS" ? el.toDataURL() : el.src;
+    M.printMode = "qr"; M.qrSrc = src; setTab("print");
+  };
+}
+
+/* ---------- ② 결과 모으기 ---------- */
+function paneCollect(pane, site, rs){
+  const mode = M.collect;
+  pane.innerHTML = `
+    <div class="act">
+      <button data-m="scan" class="${mode==="scan"?"on":""}"><i>📷</i><b>결과 QR 찍기</b><span>근로자 휴대폰의 결과 QR을 카메라로 찍어 바로 등록</span></button>
+      <button data-m="import" class="${mode==="import"?"on":""}"><i>📥</i><b>결과 가져오기</b><span>휴대폰에서 보낸 결과 모음·문자·카톡을 붙여넣기</span></button>
+      <button data-m="export" class="${mode==="export"?"on":""}"><i>📤</i><b>PC로 보내기</b><span>이 기기에 모인 결과를 카톡 등으로 한 번에 보내기</span></button>
+    </div>
+    <div class="card" id="cArea"></div>
+    <div class="card"><h2>최근 등록 <span class="muted small">전체 ${rs.length}명</span></h2>${recentHTML(site, rs)}</div>`;
+  pane.querySelectorAll(".act button").forEach(b => b.onclick = () => { M.collect = b.dataset.m; mgrRender(); });
+  const area = document.getElementById("cArea");
+  if(mode === "scan") collectScan(area, site, rs);
+  else if(mode === "import") collectImport(area, site, rs);
+  else collectExport(area, site, rs);
+}
+function recentHTML(site, rs){
+  const last = [...rs].sort((a,b) => b.createdAt - a.createdAt).slice(0, 8);
+  if(!last.length) return `<div class="empty">아직 모인 결과가 없습니다.</div>`;
+  return `<div class="tscroll"><table class="t"><tr><th>응답일시</th>${site.anonymous?"":"<th>이름</th>"}<th>협력사</th><th>공종</th><th class="num">총점</th><th>판정</th></tr>
+    ${last.map(r => `<tr><td class="small">${fmtDT(r.createdAt)}</td>${site.anonymous?"":`<td><b>${esc(r.name)}</b></td>`}<td>${esc(r.company)}</td><td>${esc(r.job)}</td><td class="num">${r.total}</td><td>${pill(r.level)}</td></tr>`).join("")}</table></div>`;
+}
+function collectScan(area, site, rs){
+  area.innerHTML = `
+    <div class="row"><h2 style="margin:0">📷 결과 QR 찍기</h2><span class="sp"></span><span class="small muted" id="cnt">이번에 등록 0명 · 전체 ${rs.length}명</span></div>
+    <p class="muted small" style="margin:6px 0 12px">휴대폰에서 이 화면을 열고 카메라를 켜세요. 근로자 결과 QR을 네모 안에 맞추면 ‘띵’ 소리와 함께 자동 등록되고, 계속 이어서 찍으면 됩니다.</p>
+    <div id="camOff" style="text-align:center;padding:24px 0"><button class="btn pri big" id="camOn" style="max-width:360px">카메라 켜기</button>
+      <p class="muted small" style="margin-top:10px">처음 한 번 ‘카메라 사용 허용’을 눌러 주세요.</p></div>
+    <div id="camBox" style="display:none;max-width:460px;margin:0 auto">
+      <div class="scan-wrap"><video id="vd"></video><div class="scan-frame"></div><div class="scan-flash" id="fl"></div></div>
+      <div class="scan-msg" id="sm">카메라를 켜는 중…</div>
+      <div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn" id="camStop">다 찍었어요</button></div>
+    </div>`;
+  const keys = new Set(rs.map(r => r.key).filter(Boolean));
+  let added = 0, last = "", lastAt = 0;
+  const sm = () => document.getElementById("sm"), say = (t, c) => { const e = sm(); if(e){ e.className = "scan-msg " + (c || ""); e.textContent = t; } };
+  document.getElementById("camStop").onclick = () => { stopScanner(); mgrRender(); };
+  document.getElementById("camOn").onclick = () => {
+    document.getElementById("camOff").style.display = "none"; document.getElementById("camBox").style.display = "block";
+    startScanner(document.getElementById("vd"), async text => {
+      const now = Date.now(); if(text === last && now - lastAt < 3000) return; last = text; lastAt = now;
+      const x = parseResultCodes(text)[0];
+      if(!x || !x.ok){ beep(false); say("직무스트레스 결과 QR이 아닙니다.", "bad"); return; }
+      if(x.siteId !== site.id){ beep(false); say("다른 평가의 QR입니다. 왼쪽 목록에서 맞는 평가를 골랐는지 확인해 주세요.", "warn"); return; }
+      const nm = site.anonymous ? "익명 응답" : (x.rec.name || "이름 없음");
+      if(keys.has(x.rec.key)){ beep(false); say(`이미 등록된 결과입니다 (${nm})`, "warn"); return; }
+      const r = {...x.rec}; if(site.anonymous){ delete r.name; delete r.phone; }
+      Store.addResponse(site.id, r); keys.add(x.rec.key); added++;
+      beep(true); const fl = document.getElementById("fl"); fl.classList.add("on"); setTimeout(() => fl.classList.remove("on"), 350);
+      say(`✓ ${nm} · ${x.rec.company} · ${LEVELS[x.rec.level].label} 등록 완료`, "ok");
+      document.getElementById("cnt").textContent = `이번에 등록 ${added}명 · 전체 ${rs.length + added}명`;
+    }).then(() => say("근로자 결과 QR을 비춰 주세요"))
+      .catch(() => say("카메라를 켤 수 없습니다. 카메라 권한을 ‘허용’했는지, 주소가 https://로 시작하는지 확인해 주세요.", "bad"));
+  };
+}
+function collectImport(area, site, rs){
+  area.innerHTML = `
+    <h2>📥 결과 가져오기</h2>
+    <p class="muted small" style="margin:-4px 0 10px">휴대폰에서 ‘PC로 보내기’로 보낸 결과 모음이나, 근로자에게 받은 문자·카카오톡을 복사해 붙여 넣으세요. 여러 개를 한꺼번에 넣어도 되고, 카톡 대화 내보내기(txt)를 통째로 넣어도 결과 코드만 골라 읽습니다.</p>
+    <textarea class="in" id="tx" style="min-height:150px;font-size:13px" placeholder="여기에 붙여넣기 (Ctrl+V)"></textarea>
+    <div class="row" style="margin-top:10px"><label class="btn sm" style="margin:0">📄 파일(.txt)에서 불러오기<input type="file" id="tf" accept=".txt,text/plain" hidden></label><span class="sp"></span><button class="btn pri" id="ck">확인하기</button></div>
+    <div id="pv"></div>`;
+  const tx = document.getElementById("tx"), pv = document.getElementById("pv");
+  document.getElementById("tf").onchange = async e => { const f = e.target.files[0]; if(f){ tx.value = await f.text(); document.getElementById("ck").click(); } };
+  document.getElementById("ck").onclick = () => {
+    const parsed = parseResultCodes(tx.value), have = new Set(rs.map(r => r.key).filter(Boolean)), seen = new Set();
+    const rows = parsed.map(x => { if(!x.ok) return {...x, st:"err"}; if(x.siteId !== site.id) return {...x, st:"other"};
+      if(have.has(x.rec.key) || seen.has(x.rec.key)) return {...x, st:"dup"}; seen.add(x.rec.key); return {...x, st:"new"}; });
+    const nNew = rows.filter(x => x.st === "new").length;
+    const stL = {new:'<span class="pill p-ok">새 응답</span>', dup:'<span class="pill p-gray">이미 있음</span>', other:'<span class="pill p-warn">다른 평가</span>', err:'<span class="pill p-hi">코드 오류</span>'};
+    pv.innerHTML = !rows.length ? `<div class="err">결과 코드(KOSS1.로 시작)를 찾지 못했습니다. 메시지 전체를 복사했는지 확인해 주세요.</div>` : `
+      <h3 style="margin-top:16px">미리보기 · 코드 ${rows.length}개 발견 → <span style="color:var(--main)">새 응답 ${nNew}건</span></h3>
+      <div class="tscroll"><table class="t small"><tr><th></th><th>상태</th>${site.anonymous?"":"<th>이름</th>"}<th>협력사</th><th>공종</th><th>성별</th><th class="num">총점</th><th>판정</th><th>응답일시</th></tr>
+      ${rows.map((x,k) => x.ok ? `<tr><td><input type="checkbox" data-k="${k}" ${x.st==="new"?"checked":"disabled"}></td><td>${stL[x.st]}</td>${site.anonymous?"":`<td><b>${esc(x.rec.name)}</b></td>`}<td>${esc(x.rec.company)}</td><td>${esc(x.rec.job)}</td><td>${x.rec.sex==="F"?"여":"남"}</td><td class="num">${x.rec.total}</td><td>${pill(x.rec.level)}</td><td>${fmtDT(x.rec.createdAt)}</td></tr>`
+        : `<tr><td></td><td>${stL.err}</td><td colspan="7" class="muted">메시지가 잘렸거나 변형된 코드입니다. 다시 보내 달라고 요청하세요.</td></tr>`).join("")}
+      </table></div>
+      <div class="row" style="margin-top:12px"><span class="muted small">‘다른 평가’는 다른 QR로 응답한 결과입니다. 왼쪽에서 맞는 평가를 골라 가져오세요.</span><span class="sp"></span><button class="btn pri" id="go" ${nNew?"":"disabled"}>선택한 ${nNew}건 가져오기</button></div>`;
+    const go = pv.querySelector("#go"); if(!go) return;
+    const upd = () => { const c = pv.querySelectorAll("input[data-k]:checked").length; go.textContent = `선택한 ${c}건 가져오기`; go.disabled = !c; };
+    pv.querySelectorAll("input[data-k]").forEach(cb => cb.onchange = upd);
+    go.onclick = () => { const picks = [...pv.querySelectorAll("input[data-k]:checked")].map(cb => rows[+cb.dataset.k].rec);
+      picks.forEach(rec => { const r = {...rec}; if(site.anonymous){ delete r.name; delete r.phone; } Store.addResponse(site.id, r); });
+      mgrRender(); toast(`${picks.length}건을 가져왔습니다.`); };
+  };
+}
+function collectExport(area, site, rs){
+  const T = toolOf(site);
+  const codes = rs.map(r => makeResultCode(site.id, r.tool || T, {name:r.name, phone:r.phone, sex:r.sex, age:r.age, company:r.company, job:r.job, lang:r.lang}, r.answers, r.createdAt));
+  const text = `[직무스트레스 결과 모음] ${site.name}\n${rs.length}명 · ${fmtDT(Date.now())} 보냄\nPC의 직무스트레스평가 프로그램 → ② 결과 모으기 → 결과 가져오기에 붙여 넣으세요.\n\n` + codes.join("\n");
+  const fname = `직무스트레스_결과모음_${rs.length}명_${fmtDate(Date.now()).replace(/\./g,"")}.txt`;
+  area.innerHTML = `
+    <h2>📤 PC로 보내기</h2>
+    <p class="small" style="margin:-4px 0 14px">이 기기에 모인 결과 <b>${rs.length}명</b>을 한 번에 보냅니다. 카카오톡 <b>‘나와의 채팅’</b>으로 보낸 뒤, PC 카카오톡에서 복사해 PC 프로그램의 <b>결과 가져오기</b>에 붙여 넣으세요. 이미 가져온 결과는 자동으로 건너뛰니 여러 번 보내도 괜찮습니다.</p>
+    ${rs.length ? `<div class="row"><button class="btn pri" id="sh">카카오톡 등으로 보내기 (글)</button><button class="btn" id="sf">파일(.txt)로 보내기</button><button class="btn" id="cp">복사하기</button></div>
+    <div class="err" id="em" style="color:var(--main-d)"></div>
+    <details style="margin-top:8px"><summary class="small muted" style="cursor:pointer">보낼 내용 보기</summary><textarea class="in" readonly style="margin-top:6px;font-size:11px;min-height:120px">${esc(text)}</textarea></details>`
+    : `<div class="empty">아직 모인 결과가 없습니다.</div>`}`;
+  if(!rs.length) return;
+  const em = document.getElementById("em");
+  const copy = async () => { try{ await navigator.clipboard.writeText(text); em.textContent = "복사되었습니다. 카카오톡 ‘나와의 채팅’ 등에 붙여 넣어 보내세요."; }
+    catch(e){ em.textContent = "아래 ‘보낼 내용 보기’를 열어 길게 눌러 복사해 주세요."; area.querySelector("details").open = true; } };
+  document.getElementById("sh").onclick = async () => { if(navigator.share){ try{ await navigator.share({text}); return; }catch(e){ if(e && e.name === "AbortError") return; } } copy(); };
+  document.getElementById("cp").onclick = copy;
+  document.getElementById("sf").onclick = async () => {
+    const file = new File([text], fname, {type:"text/plain"});
+    if(navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file], title:fname}); return; }catch(e){ if(e && e.name === "AbortError") return; } }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = fname; a.click(); em.textContent = "파일을 저장했습니다. 카카오톡 등으로 PC에 보내 주세요.";
+  };
+}
+
+/* ---------- ③ 전체 결과표 ---------- */
+const SHORT = {physical:"물리환경",demand:"직무요구",control:"직무자율",conflict:"관계갈등",insecure:"직무불안",system:"조직체계",reward:"보상부적절",culture:"직장문화"};
+function paneTable(pane, site, rs){
+  const DOMS = TOOLS[toolOf(site)].domains, F = M.filter;
+  const comps = [...new Set(rs.map(r => r.company))].sort();
+  if(F.company && !comps.includes(F.company)) F.company = "";
+  const base = F.company ? rs.filter(r => r.company === F.company) : rs;
+  const list = base.filter(r => (F.level === "all" || (F.level === "warn" ? r.level >= 1 : r.level === 2)) && (!F.q || (r.name||"").includes(F.q) || (r.job||"").includes(F.q)));
+  const c = [0,0,0]; base.forEach(r => c[r.level]++);
+  const consulted = base.filter(r => r.level === 2 && r.consult && r.consult.status).length;
+  const n = base.length;
+  pane.innerHTML = `
+    <div class="sum">
+      <div><span>전체</span><b>${n}명</b></div>
+      <div><span style="color:var(--ok)">A 정상</span><b>${c[0]}명</b></div>
+      <div><span style="color:#b07c00">B 경계</span><b>${c[1]}명</b></div>
+      <div><span style="color:var(--hi)">C 고위험</span><b>${c[2]}명</b></div>
+      <div><span>평균 총점</span><b>${n ? r1(base.reduce((s,r)=>s+r.total,0)/n) : "-"}</b></div>
+      ${site.anonymous ? "" : `<div><span>고위험 상담</span><b>${consulted} / ${c[2]}</b></div>`}
+    </div>
+    <div class="bar2">
+      <button class="btn dark" id="tX">결과표 엑셀 저장</button>
+      <button class="btn" id="tP">결과지 출력하기</button>
+      <span class="sp"></span>
+      <button class="btn danger" id="tD">응답 전체 삭제</button>
+    </div>
+    <div class="bar2">
+      <select class="in" id="fC" style="width:auto;padding:8px 10px;font-size:14px"><option value="">협력사 전체</option>${comps.map(x=>`<option ${F.company===x?"selected":""}>${esc(x)}</option>`).join("")}</select>
+      <div class="seg2">${[["all","전체"],["warn","경계 이상"],["hi","고위험"]].map(([k,l]) => `<button data-l="${k}" class="${F.level===k?"on":""}">${l}</button>`).join("")}</div>
+      <input class="in" id="fQ" value="${esc(F.q)}" placeholder="이름·공종 검색" style="width:180px;padding:8px 10px;font-size:14px">
+      <span class="sp"></span><span class="muted small">행을 누르면 상세 결과·상담 기록</span>
+    </div>
+    ${list.length ? `<div class="tw"><table class="t">
+      <tr><th>번호</th><th>응답일시</th>${site.anonymous?"":"<th>이름</th>"}<th>협력사</th><th>공종</th><th>성별</th><th>연령대</th>${DOMS.map(d=>`<th class="num">${SHORT[d.key]}</th>`).join("")}<th class="num">총점</th><th>판정</th>${site.anonymous?"":"<th>상담</th>"}</tr>
+      ${list.map((r,i) => `<tr class="click" data-id="${r.id}"><td class="small muted">${i+1}</td><td class="small">${fmtDT(r.createdAt)}</td>${site.anonymous?"":`<td><b>${esc(r.name)}</b>${r.lang&&r.lang!=="ko"?` <span class="pill p-gray" title="${LANG_NAME_KO[r.lang]||""} 응답">${LANG_SHORT[r.lang]||""}</span>`:""}</td>`}<td>${esc(r.company)}</td><td>${esc(r.job)}</td><td>${r.sex==="F"?"여":"남"}</td><td>${esc(r.age)}</td>
+        ${DOMS.map(d => `<td class="sc l${r.levels[d.key]}">${r.domains[d.key]}</td>`).join("")}<td class="sc l${r.level}"><b>${r.total}</b></td><td>${pill(r.level)}</td>
+        ${site.anonymous?"":`<td>${r.consult && r.consult.status ? `<span class="pill p-gray">${esc(r.consult.status)}</span>` : (r.level===2?`<span class="pill p-hi">필요</span>`:"")}</td>`}</tr>`).join("")}
+    </table></div>
+    <p class="muted small">점수 색: <b style="color:#a26f00">경계(상위 26~50%)</b> · <b style="color:var(--hi)">고위험(상위 25%)</b> — 성별 참고치(KOSHA GUIDE E-G-2-2025 ${toolOf(site)==="SF1"?"별표4":"별표5"}) 기준</p>`
+    : `<div class="card empty">${rs.length ? "조건에 맞는 응답자가 없습니다." : "아직 모인 결과가 없습니다. ② 결과 모으기에서 결과 QR을 찍어 주세요."}</div>`}
+    ${n ? analysisHTML(site, base) : ""}`;
+  document.getElementById("tX").onclick = () => exportXlsx(site, base);
+  document.getElementById("tP").onclick = () => setTab("print");
+  document.getElementById("tD").onclick = () => confirmBox(`'${site.name}'의 응답 ${rs.length}건을 모두 삭제할까요? 되돌릴 수 없습니다. 먼저 백업을 저장해 두세요.`, "모두 삭제", () => { Store.clearResponses(site.id); mgrRender(); });
+  document.getElementById("fC").onchange = e => { F.company = e.target.value; mgrRender(); };
+  document.querySelectorAll(".seg2 button[data-l]").forEach(b => b.onclick = () => { F.level = b.dataset.l; mgrRender(); });
+  const fq = document.getElementById("fQ"); fq.onchange = () => { F.q = fq.value.trim(); mgrRender(); }; fq.onkeydown = e => { if(e.key === "Enter") fq.blur(); };
+  document.querySelectorAll("tr[data-id]").forEach(tr => tr.onclick = () => detailModal(site, rs.find(r => r.id === tr.dataset.id)));
+}
+function domainRows(site, rs){
+  const n = rs.length;
+  return TOOLS[toolOf(site)].domains.map(d => { const c = [0,0,0]; let s = 0; rs.forEach(r => { c[r.levels[d.key]]++; s += r.domains[d.key]; });
+    return {d, c, avg: r1(s/n), med: median(rs.map(r => r.domains[d.key])), pct: Math.round((c[1]+c[2])/n*100)}; });
+}
+function groupRows(rs, key){
+  const g = {}; rs.forEach(r => { const k = r[key] || "-"; (g[k] = g[k] || []).push(r); });
+  return Object.entries(g).sort((a,b) => b[1].length - a[1].length).map(([k,a]) => ({k, n:a.length, med:median(a.map(r=>r.total)), b:a.filter(r=>r.level===1).length, c:a.filter(r=>r.level===2).length, pct:Math.round(a.filter(r=>r.level===2).length/a.length*100)}));
+}
+function analysisHTML(site, rs){
+  const rows = domainRows(site, rs), siteMed = median(rs.map(r => r.total));
+  const top = [...rows].sort((a,b) => b.pct - a.pct).slice(0,3);
+  const gt = (key, label) => `<div class="tscroll"><table class="t"><tr><th>${label}</th><th class="num">인원</th><th class="num">총점 중앙값</th><th class="num">경계</th><th class="num">고위험</th><th class="num">고위험 비율</th></tr>
+    ${groupRows(rs, key).map(x => `<tr><td>${esc(x.k)}</td><td class="num">${x.n}</td><td class="num" style="${x.med>siteMed?"font-weight:700":""}">${x.med}${x.med>siteMed?" ▲":""}</td><td class="num">${x.b}</td><td class="num">${x.c}</td><td class="num" style="${x.pct>=25?"color:var(--hi);font-weight:700":""}">${x.pct}%</td></tr>`).join("")}</table></div>`;
+  return `<div class="grid2" style="margin-top:14px">
+    <div class="card"><h2>영역별 위험 분포</h2>
+      <div class="legend" style="margin-bottom:6px"><span style="--c:#2e8b57">정상</span><span style="--c:#e0a100">경계</span><span style="--c:#c8442f">고위험</span></div>
+      ${rows.map(x => `<div class="hbar"><span>${x.d.name}</span><div class="stack">${[0,1,2].map(l => `<i style="width:${x.c[l]/rs.length*100}%;background:${LEVELS[l].color}"></i>`).join("")}</div><span class="num small">${x.pct}% 경계 이상</span></div>`).join("")}
+      <div class="tip" style="margin-top:14px"><b>우선 개선이 필요한 영역</b><br>${top.map(x => `${x.d.name} (${x.pct}%)`).join(" · ")}</div></div>
+    <div class="card"><h2>영역별 점수</h2>
+      <table class="t"><tr><th>영역</th><th class="num">평균</th><th class="num">현장 중앙값</th><th class="num">경계</th><th class="num">고위험</th></tr>
+      ${rows.map(x => `<tr><td>${x.d.name}</td><td class="num">${x.avg}</td><td class="num">${x.med}</td><td class="num">${x.c[1]}</td><td class="num">${x.c[2]}</td></tr>`).join("")}
+      <tr><td><b>총점</b></td><td class="num"><b>${r1(rs.reduce((s,r)=>s+r.total,0)/rs.length)}</b></td><td class="num"><b>${siteMed}</b></td><td class="num">${rs.filter(r=>r.level===1).length}</td><td class="num">${rs.filter(r=>r.level===2).length}</td></tr></table>
+      <p class="muted small">현장 중앙값은 협력사·공종별 비교 기준값입니다(지침 부록1 3항).</p></div>
+  </div>
+  <div class="grid2"><div class="card"><h2>협력사별</h2>${gt("company","협력사")}</div><div class="card"><h2>공종별</h2>${gt("job","공종")}</div></div>
+  <p class="muted small">▲ 현장 전체 중앙값보다 높은 그룹 · 고위험 비율 25% 이상은 빨간색. 인원이 적은 그룹은 해석에 주의하세요.</p>`;
+}
+function detailModal(site, r){
+  const ref = REF[r.sex] || REF.M, c = r.consult || {}, DOMS = TOOLS[toolOf(site)].domains, QS = itemNos(toolOf(site));
+  const m = modal(`
+    <div class="row"><h2 style="margin:0">${site.anonymous ? "응답 상세" : esc(r.name)}</h2>${pill(r.level)}<span class="sp"></span><button class="btn sm" id="cc">닫기</button></div>
+    <p class="muted small">${esc(r.company)} · ${esc(r.job)} · ${r.sex==="F"?"여":"남"} · ${esc(r.age)}${r.phone?` · ${esc(r.phone)}`:""} · ${fmtDT(r.createdAt)}</p>
+    <div style="font-size:15px;margin-bottom:4px">총점 <b style="font-size:22px">${r.total}</b> <span class="muted small">(경계 ${ref.total[0]} / 고위험 ${ref.total[1]} 이상)</span></div>
+    ${DOMS.map(d => { const v = r.domains[d.key], lv = r.levels[d.key];
+      return `<div class="dom"><span>${d.name}</span><div class="bar"><i style="width:${Math.max(v,2)}%;background:${LEVELS[lv].color}"></i><b style="left:${ref[d.key][0]}%"></b></div><span class="num">${v}</span></div>`; }).join("")}
+    <details style="margin:10px 0"><summary class="small" style="cursor:pointer">문항별 응답 보기</summary>
+      <table class="t small" style="margin-top:6px">${QS.map((no,i) => `<tr><td>${i+1}. ${esc(ITEMS[no])}${REVERSE.has(no)?' <span class="muted">(역)</span>':""}</td><td style="white-space:nowrap">${r.answers[no] ? CHOICES[r.answers[no]-1] : "-"}</td></tr>`).join("")}</table></details>
+    ${site.anonymous ? "" : `
+    <h3 style="margin-top:16px">상담·사후관리 기록</h3>
+    <div class="row"><div class="sp"><label class="f" style="margin-top:0">상담일</label><input class="in" type="date" id="cd" value="${esc(c.date||"")}"></div>
+      <div class="sp"><label class="f" style="margin-top:0">조치 결과</label><select class="in" id="cs">${["","상담 완료","추적 관찰","전문기관 의뢰","상담 거부","연락 안 됨"].map(o=>`<option ${c.status===o?"selected":""} value="${o}">${o||"선택"}</option>`).join("")}</select></div></div>
+    <label class="f">상담 내용</label><textarea class="in" id="cm">${esc(c.memo||"")}</textarea>`}
+    <div class="row" style="margin-top:12px"><button class="btn sm danger" id="del">응답 삭제</button><button class="btn sm" id="one">개인 결과지</button><span class="sp"></span>${site.anonymous?"":`<button class="btn pri" id="sv">저장</button>`}</div>`);
+  m.querySelector("#cc").onclick = closeModal;
+  m.querySelector("#del").onclick = () => confirmBox("이 응답을 삭제할까요? 되돌릴 수 없습니다.", "삭제", () => { Store.deleteResponse(site.id, r.id); mgrRender(); });
+  m.querySelector("#one").onclick = () => { closeModal(); M.printMode = "one"; M.picks = new Set([r.id]); setTab("print"); };
+  const sv = m.querySelector("#sv");
+  if(sv) sv.onclick = () => { Store.updateResponse(site.id, r.id, {consult:{date: m.querySelector("#cd").value, status: m.querySelector("#cs").value, memo: m.querySelector("#cm").value.trim()}}); closeModal(); mgrRender(); };
+}
+
+/* ---------- ④ 결과지 출력 ---------- */
+const ORG_ACTIONS = {
+  physical:"작업장 정리정돈과 위험요소 제거, 정기 위험성평가, 불편한 자세 작업 개선과 휴식시간 보장",
+  demand:"공정별 업무량 점검·조정, 작업이 몰리는 시기에 인력 미리 배치",
+  control:"작업 방법·순서를 정할 때 근로자 의견 반영(TBM 활용), 권한과 책임 범위 명확히 하기",
+  conflict:"관리감독자·동료의 지지체계 마련, 갈등이 생기면 고충 처리 절차 운영",
+  insecure:"공정 일정·인력 운용 계획을 미리 공유하고 근로조건 변경은 사전에 안내",
+  system:"협력사 간 업무 협조 체계 정비, 필요한 인원·장비·교육 지원, 건의 창구 운영",
+  reward:"우수 근로자 격려·포상, 교육·자격 취득 지원 등 다양한 보상",
+  culture:"회식 강요 금지, 일관된 작업 지시, 서로 존중하는 소통과 차별 없는 문화 만들기",
+};
+function panePrint(pane, site, rs){
+  if(M.printMode === "qr" && !M.qrSrc) M.printMode = "sum";
+  if(!M.picks){ const hi = rs.filter(r => r.level === 2); M.picks = new Set((hi.length ? hi : rs.filter(r => r.level >= 1)).map(r => r.id)); }
+  const mode = M.printMode;
+  pane.innerHTML = `
+    <div class="pbar">
+      <div class="seg2">${[["sum","현장 종합 보고서"],["one","개인 결과지"],["qr","QR 안내문"]].map(([k,l]) => `<button data-p="${k}" class="${mode===k?"on":""}">${l}</button>`).join("")}</div>
+      <span class="sp"></span><button class="btn dark" id="pPr">🖨 인쇄 / PDF 저장</button>
+    </div>
+    ${mode === "one" ? `${site.anonymous ? `<div class="card muted">익명 설문은 개인 결과지를 응답 번호로 출력합니다.</div>` : ""}
+      <div class="row no-print-x" style="margin-bottom:8px"><button class="btn sm" id="pkH">고위험만 선택</button><button class="btn sm" id="pkW">경계 이상 선택</button><button class="btn sm" id="pkA">전체 선택</button><button class="btn sm" id="pkN">선택 해제</button><span class="muted small">선택 ${M.picks.size}명</span></div>
+      <div class="pick">${rs.map((r,i) => `<label><input type="checkbox" data-id="${r.id}" ${M.picks.has(r.id)?"checked":""}>${site.anonymous ? "응답 " + (i+1) : esc(r.name)} ${pill(r.level)}</label>`).join("") || `<span class="muted">응답이 없습니다.</span>`}</div>` : ""}
+    <p class="muted small">인쇄 창에서 대상을 ‘PDF로 저장’으로 바꾸면 PDF 파일이 됩니다. 용지 A4 · 여백 ‘없음’ 또는 ‘기본’으로 인쇄하세요.</p>
+    <div id="pages"></div>`;
+  pane.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { M.printMode = b.dataset.p; mgrRender(); });
+  const pages = document.getElementById("pages");
+  if(mode === "sum") pages.innerHTML = rs.length ? reportPages(site, rs) : `<div class="card empty">응답이 모이면 보고서가 만들어집니다.</div>`;
+  else if(mode === "qr") pages.innerHTML = qrPage(site);
+  else {
+    const sel = rs.filter(r => M.picks.has(r.id));
+    pages.innerHTML = sel.length ? sel.map(r => personPage(site, r, rs.indexOf(r)+1)).join("") : `<div class="card empty">위에서 출력할 근로자를 선택해 주세요.</div>`;
+    const setPick = f => { M.picks = new Set(rs.filter(f).map(r => r.id)); mgrRender(); };
+    document.getElementById("pkH").onclick = () => setPick(r => r.level === 2);
+    document.getElementById("pkW").onclick = () => setPick(r => r.level >= 1);
+    document.getElementById("pkA").onclick = () => setPick(() => true);
+    document.getElementById("pkN").onclick = () => setPick(() => false);
+    pane.querySelectorAll(".pick input").forEach(cb => cb.onchange = () => { cb.checked ? M.picks.add(cb.dataset.id) : M.picks.delete(cb.dataset.id); mgrRender(); });
+  }
+  if(mode === "qr" && !M.qrSrc){ pages.innerHTML = `<div class="card empty">① 설문 배포에서 ‘QR 안내문 인쇄’를 눌러 주세요.</div>`; }
+  document.getElementById("pPr").onclick = () => {
+    if(!pages.querySelector(".rp")){ toast("출력할 내용이 없습니다."); return; }
+    document.body.classList.add("printing"); setTimeout(() => { window.print(); }, 50);
+  };
+}
+window.addEventListener("afterprint", () => document.body.classList.remove("printing"));
+function pageFoot(site, no){ return `<div class="foot"><span>${esc(hdrGet().site || site.name)} · 직무스트레스 요인 평가 (KOSHA GUIDE E-G-2-2025)</span><span>${no || ""}</span></div>`; }
+function reportPages(site, rs){
+  const T = TOOLS[toolOf(site)], n = rs.length, h = hdrGet();
+  const c = [0,0,0]; rs.forEach(r => c[r.level]++);
+  const sexN = s => rs.filter(r => r.sex === s);
+  const rows = domainRows(site, rs), top = [...rows].sort((a,b) => b.pct - a.pct).slice(0,3);
+  const comp = groupRows(rs, "company"), job = groupRows(rs, "job");
+  const lvCnt = (arr, l) => arr.filter(r => r.level === l).length;
+  const p1 = `<div class="rp">
+    <h1>직무스트레스 요인 평가 결과 보고서</h1>
+    <div class="sub">한국인 직무스트레스 요인 평가도구 ${T.label} · KOSHA GUIDE E-G-2-2025</div>
+    <h2>1. 평가 개요</h2>
+    <table><tr><th style="width:18%">현장명</th><td class="l">${esc(h.site || "-")}</td><th style="width:18%">평가 이름</th><td class="l">${esc(site.name)}</td></tr>
+      <tr><th>평가 기간</th><td class="l">${esc(site.period || "-")}</td><th>평가 도구</th><td class="l">${T.label}</td></tr>
+      <tr><th>응답 인원</th><td class="l">${n}명 (남 ${sexN("M").length} · 여 ${sexN("F").length})</td><th>평가자</th><td class="l">${esc(h.evaluator || "-")}</td></tr>
+      <tr><th>작성일</th><td class="l">${fmtDate(Date.now())}</td><th>판정 기준</th><td class="l">한국 근로자 성별 참고치(${toolOf(site)==="SF1"?"별표4":"별표5"})</td></tr></table>
+    <h2>2. 종합 판정 분포</h2>
+    <table><tr><th>구분</th><th>A 정상<br><small>(하위 50%)</small></th><th>B 경계<br><small>(상위 26~50%)</small></th><th>C 고위험<br><small>(상위 25%)</small></th><th>계</th></tr>
+      <tr><th>전체</th>${[0,1,2].map(l=>`<td class="lv${l}">${c[l]}명 (${Math.round(c[l]/n*100)}%)</td>`).join("")}<td>${n}명</td></tr>
+      <tr><th>남</th>${[0,1,2].map(l=>`<td>${lvCnt(sexN("M"),l)}</td>`).join("")}<td>${sexN("M").length}</td></tr>
+      <tr><th>여</th>${[0,1,2].map(l=>`<td>${lvCnt(sexN("F"),l)}</td>`).join("")}<td>${sexN("F").length}</td></tr></table>
+    <h2>3. 영역별 결과</h2>
+    <table><tr><th>영역</th><th>평균</th><th>현장 중앙값</th><th>경계(명)</th><th>고위험(명)</th><th>경계 이상 비율</th></tr>
+      ${rows.map(x => `<tr><td class="l">${x.d.name}</td><td>${x.avg}</td><td>${x.med}</td><td>${x.c[1]}</td><td>${x.c[2]}</td><td class="${x.pct>=50?"lv2":""}">${x.pct}%</td></tr>`).join("")}
+      <tr><th>총점</th><th>${r1(rs.reduce((s,r)=>s+r.total,0)/n)}</th><th>${median(rs.map(r=>r.total))}</th><th>${c[1]}</th><th>${c[2]}</th><th>${Math.round((c[1]+c[2])/n*100)}%</th></tr></table>
+    <p style="font-size:8.5pt;color:#555;margin:1.5mm 0 0">※ 경계 이상 비율이 50%를 넘으면 한국 근로자 평균보다 해당 요인에 더 많이 노출된 것으로 볼 수 있습니다.</p>
+    <h2>4. 우선 개선 영역과 권장 조치 (조직 차원)</h2>
+    <table><tr><th style="width:22%">영역</th><th>권장 조치</th></tr>
+      ${top.map(x => `<tr><td><b>${x.d.name}</b><br><small>경계 이상 ${x.pct}%</small></td><td class="l">${ORG_ACTIONS[x.d.key]}</td></tr>`).join("")}</table>
+    ${pageFoot(site, "1")}</div>`;
+  const hi = rs.filter(r => r.level === 2);
+  const p2 = `<div class="rp">
+    <h2 style="margin-top:0">5. 협력사별 결과</h2>
+    <table><tr><th>협력사</th><th>인원</th><th>총점 중앙값</th><th>경계</th><th>고위험</th><th>고위험 비율</th></tr>
+      ${comp.slice(0,10).map(x => `<tr><td class="l">${esc(x.k)}</td><td>${x.n}</td><td>${x.med}</td><td>${x.b}</td><td>${x.c}</td><td class="${x.pct>=25?"lv2":""}">${x.pct}%</td></tr>`).join("")}</table>
+    <h2>6. 공종별 결과</h2>
+    <table><tr><th>공종</th><th>인원</th><th>총점 중앙값</th><th>경계</th><th>고위험</th><th>고위험 비율</th></tr>
+      ${job.map(x => `<tr><td class="l">${esc(x.k)}</td><td>${x.n}</td><td>${x.med}</td><td>${x.b}</td><td>${x.c}</td><td class="${x.pct>=25?"lv2":""}">${x.pct}%</td></tr>`).join("")}</table>
+    <h2>7. 고위험군 사후관리 현황</h2>
+    ${site.anonymous ? `<p>익명 설문으로 진행하여 개인별 사후관리 대상은 확인하지 않았습니다. 집단 차원의 개선 조치를 시행합니다.</p>` :
+    hi.length ? `<table><tr><th>번호</th><th>이름</th><th>협력사</th><th>공종</th><th>총점</th><th>고위험 영역</th><th>상담일</th><th>조치 결과</th></tr>
+      ${hi.map((r,i) => `<tr><td>${i+1}</td><td>${esc(r.name)}</td><td>${esc(r.company)}</td><td>${esc(r.job)}</td><td class="lv2">${r.total}</td><td class="l" style="font-size:8.5pt">${TOOLS[toolOf(site)].domains.filter(d=>r.levels[d.key]===2).map(d=>d.name).join(", ")}</td><td>${esc((r.consult&&r.consult.date)||"")}</td><td>${esc((r.consult&&r.consult.status)||"")}</td></tr>`).join("")}</table>`
+    : `<p>고위험군(C)에 해당하는 근로자가 없습니다.</p>`}
+    <h2>8. 향후 계획</h2>
+    <table class="memo"><tr><th style="width:22%">개선 조치 계획</th><td></td></tr><tr><th>근로자 결과 설명</th><td></td></tr><tr><th>재평가 일정</th><td></td></tr></table>
+    <p style="font-size:8.5pt;color:#555">※ 평가 결과는 직무스트레스 요인에 대한 상대적 평가로 질병 진단이 아닙니다. 평가 후 결과와 관리방안을 근로자에게 설명하고, 예방 프로그램 시행 후 같은 도구로 재평가하여 비교합니다(KOSHA GUIDE E-G-2-2025 6.2·6.5).</p>
+    <table style="margin-top:6mm"><tr><th style="width:25%">작성</th><td>보건관리자 ${esc(h.evaluator || "")} (서명)</td><th style="width:25%">확인</th><td>현장소장 (서명)</td></tr></table>
+    ${pageFoot(site, "2")}</div>`;
+  return p1 + p2;
+}
+function personPage(site, r, no){
+  const ref = REF[r.sex] || REF.M, DOMS = TOOLS[toolOf(site)].domains, c = r.consult || {};
+  const high = DOMS.filter(d => r.levels[d.key] >= 1);
+  return `<div class="rp">
+    <h1>직무스트레스 평가 개인 결과지</h1>
+    <div class="sub">${esc(site.name)} · ${TOOLS[toolOf(site)].label}</div>
+    <table><tr><th style="width:15%">성명</th><td class="l">${site.anonymous ? "응답 " + no : esc(r.name)}</td><th style="width:15%">소속</th><td class="l">${esc(r.company)}</td><th style="width:15%">공종</th><td class="l">${esc(r.job)}</td></tr>
+      <tr><th>성별</th><td class="l">${r.sex==="F"?"여":"남"}</td><th>연령대</th><td class="l">${esc(r.age)}</td><th>응답일</th><td class="l">${fmtDate(r.createdAt)}</td></tr></table>
+    <h2>종합 결과</h2>
+    <div class="box" style="display:flex;align-items:center;gap:8mm">
+      <div><div style="font-size:9pt;color:#666">직무스트레스 총점</div><div class="score lv${r.level}">${r.total}</div></div>
+      <div style="font-size:15pt;font-weight:800" class="lv${r.level}">${["A 정상","B 경계","C 고위험"][r.level]}</div>
+      <div style="flex:1;font-size:9pt;color:#444">한국 근로자 ${r.sex==="F"?"여성":"남성"} 참고치: 경계 ${ref.total[0]}점 이상 · 고위험 ${ref.total[1]}점 이상<br>점수가 높을수록 직무스트레스 요인에 상대적으로 더 많이 노출되어 있음을 뜻합니다.</div>
+    </div>
+    <h2>영역별 결과</h2>
+    <table><tr><th style="width:18%">영역</th><th style="width:10%">점수</th><th>분포 (세로선: 경계 기준)</th><th style="width:18%">참고치 경계/고위험</th><th style="width:12%">판정</th></tr>
+      ${DOMS.map(d => { const v = r.domains[d.key], lv = r.levels[d.key];
+        return `<tr><td class="l">${d.name}</td><td class="lv${lv}">${v}</td><td><div class="rbar"><i style="width:${Math.max(v,1)}%;background:${LEVELS[lv].color}"></i><b style="left:${ref[d.key][0]}%"></b></div></td><td>${ref[d.key][0]} / ${ref[d.key][1]}</td><td class="lv${lv}">${LEVELS[lv].label}</td></tr>`; }).join("")}</table>
+    <h2>스트레스 관리 안내</h2>
+    ${high.length ? `<table>${high.map(d => `<tr><td class="l" style="width:18%"><b>${d.name}</b></td><td class="l">${TIPS[d.key]}</td></tr>`).join("")}</table>`
+      : `<p>모든 영역이 정상 범위입니다. 지금처럼 충분한 휴식과 수면, 규칙적인 운동을 유지하세요.</p>`}
+    <p style="font-size:9pt;margin:3mm 0 0">· 근로자건강센터 상담(무료) 1577-6497 · 정신건강 위기상담(24시간) 1577-0199${site.contact ? " · " + esc(site.contact) : ""}</p>
+    <h2>상담 기록</h2>
+    <table class="memo"><tr><th style="width:18%">상담일</th><td style="height:8mm">${esc(c.date||"")}</td><th style="width:18%">조치 결과</th><td>${esc(c.status||"")}</td></tr>
+      <tr><th>상담 내용</th><td colspan="3" style="height:30mm">${esc(c.memo||"").replace(/\n/g,"<br>")}</td></tr></table>
+    <table style="margin-top:5mm"><tr><th style="width:20%">근로자</th><td>(서명)</td><th style="width:20%">보건관리자</th><td>${esc(hdrGet().evaluator || "")} (서명)</td></tr></table>
+    <p style="font-size:8pt;color:#777;margin-top:3mm">※ 본 결과는 질병 진단이 아니며, 직무스트레스 요인에 대한 상대적 평가입니다. 결과는 보건관리 목적으로만 사용되며 인사상 불이익에 사용되지 않습니다.</p>
+    ${pageFoot(site, "")}</div>`;
+}
+function qrPage(site){
+  if(!M.qrSrc) return "";
+  return `<div class="rp" style="text-align:center;padding-top:22mm">
+    <div style="font-size:15pt;color:#555">${esc(site.name)}</div>
+    <h1 style="font-size:30pt;margin:6mm 0">직무스트레스 설문 참여 안내</h1>
+    <img src="${M.qrSrc}" style="width:110mm;height:110mm;margin:6mm 0;image-rendering:pixelated">
+    <div style="font-size:16pt;line-height:1.8">휴대폰 카메라로 QR코드를 찍어 주세요<br><b>${TOOLS[toolOf(site)].n}문항 · 3~5분</b>${site.period ? `<br>설문 기간: ${esc(site.period)}` : ""}</div>
+    <div style="font-size:13pt;margin-top:8mm;padding:5mm;border:1.5px solid #16284d;border-radius:3mm;display:inline-block">설문을 마치면 화면에 나오는 <b>결과 QR</b>을 보건관리자에게 보여주세요.</div>
+    <div style="font-size:11pt;color:#666;margin-top:8mm">응답 결과는 보건관리자만 확인하며 인사상 불이익은 없습니다.</div>
+    ${pageFoot(site, "")}</div>`;
+}
+
+/* ---------- 사용 안내 ---------- */
+function guideHTML(){
+  const rowsRef = ALL_DOMS.concat([{key:"total", name:"총점"}]);
+  return `<div class="card" style="max-width:980px">
+    <h2>사용 순서</h2>
+    <ol class="steps">
+      <li><b>+ 새 평가</b>로 평가를 만듭니다. 상단에 현장명·평가자명을 적어 두면 보고서에 함께 찍힙니다.</li>
+      <li><b>① 설문 배포</b>에서 QR 안내문을 인쇄해 TBM 장소·휴게실에 붙이거나, 설문 주소를 단톡방에 보냅니다.</li>
+      <li>근로자는 휴대폰으로 설문(3~5분)을 마치면 화면에 <b>결과 QR</b>이 나옵니다.</li>
+      <li><b>② 결과 모으기 → 결과 QR 찍기</b>: 보건관리자 휴대폰으로 이 프로그램을 열고 근로자 결과 QR을 차례로 찍습니다.</li>
+      <li>휴대폰에서 <b>PC로 보내기</b> → 카카오톡 ‘나와의 채팅’ 등으로 보낸 뒤, PC에서 <b>결과 가져오기</b>에 붙여 넣습니다.</li>
+      <li><b>③ 전체 결과표</b>에서 고위험군을 확인하고, 행을 눌러 상담 기록을 남깁니다. 엑셀로 저장할 수 있습니다.</li>
+      <li><b>④ 결과지 출력</b>에서 현장 종합 보고서와 개인 결과지를 인쇄하거나 PDF로 저장합니다.</li>
+    </ol>
+    <h2 style="margin-top:22px">평가 도구와 점수 계산</h2>
+    <p>한국인 직무스트레스 요인 평가도구 단축형(KOSHA GUIDE E-G-2-2025 &lt;부록1&gt;)을 사용합니다. <b>단축형1(26문항)</b>은 물리적 환경을 포함한 8개 영역으로 건설현장에 권장하며, <b>단축형2(24문항)</b>는 물리적 환경을 뺀 7개 영역으로 물리적 환경요인이 적은 사무직 등에 사용합니다.</p>
+    <p>각 문항은 4점 척도(전혀 그렇지 않다~매우 그렇다)이며 긍정 문항은 역으로 채점합니다. 영역 점수 = (실제 점수 합 − 문항 수) ÷ (최고 점수 합 − 문항 수) × 100, 총점 = 영역 점수의 평균입니다.</p>
+    <h2 style="margin-top:22px">판정 기준 (한국 근로자 성별 참고치)</h2>
+    <div class="tscroll"><table class="t"><tr><th>영역</th><th class="num">남 · B 경계</th><th class="num">남 · C 고위험</th><th class="num">여 · B 경계</th><th class="num">여 · C 고위험</th></tr>
+      ${rowsRef.map(d => `<tr><td>${d.name}</td><td class="num">${REF.M[d.key][0]} 이상</td><td class="num">${REF.M[d.key][1]} 이상</td><td class="num">${REF.F[d.key][0]} 이상</td><td class="num">${REF.F[d.key][1]} 이상</td></tr>`).join("")}</table></div>
+    <p class="muted small">A 정상 = 참고치 하위 50% · B 경계 = 상위 26~50% · C 고위험 = 상위 25% 이상. 물리적 환경은 단축형1에만 해당합니다. 결과는 질병 진단이 아니라 한국 근로자와 비교한 상대적 평가입니다.</p>
+    <h2 style="margin-top:22px">데이터 보관</h2>
+    <p>모은 결과는 다른 메뉴와 같이 <b>로그인한 계정의 클라우드</b>에 자동 저장되어, 다른 PC에서 로그인해도 같은 자료가 보입니다. 만일을 대비해 가끔 왼쪽 목록 아래 <b>백업 저장</b>을 눌러 파일로 보관하세요. 근로자의 설문 응답은 근로자 휴대폰에만 남고, 결과 QR로만 전달됩니다.</p>
+    <h2 style="margin-top:22px">관련 근거</h2>
+    <p>산업안전보건기준에 관한 규칙 제669조(직무스트레스에 의한 건강장해 예방조치) · KOSHA GUIDE E-G-2-2025 직무스트레스로 인한 건강장해 예방 기술지원규정</p>
+  </div>`;
+}
+
+let xlsxLoading = null;
+function loadXLSX(){ if(window.XLSX) return Promise.resolve(); if(xlsxLoading) return xlsxLoading;
+  xlsxLoading = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  return xlsxLoading; }
+async function exportXlsx(site, rs){
+  const TOOL = toolOf(site), DOMS = TOOLS[TOOL].domains, QS = itemNos(TOOL);
+  try{ await loadXLSX(); }catch(e){ alert("엑셀 기능을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요."); return; }
+  const lv = l => LEVELS[l].label;
+  const people = rs.map((r, i) => {
+    const o = {"번호": i+1, "응답일시": fmtDT(r.createdAt)};
+    if(!site.anonymous){ o["이름"] = r.name || ""; o["연락처"] = r.phone || ""; }
+    Object.assign(o, {"협력사": r.company, "공종": r.job, "성별": r.sex==="F"?"여":"남", "연령대": r.age, "응답 언어": LANG_NAME_KO[r.lang||"ko"]||"한국어"});
+    DOMS.forEach(d => { o[d.name] = r.domains[d.key]; o[d.name+" 판정"] = lv(r.levels[d.key]); });
+    o["총점"] = r.total; o["종합판정"] = lv(r.level);
+    if(!site.anonymous){ const c = r.consult || {}; o["상담일"] = c.date || ""; o["조치결과"] = c.status || ""; o["상담내용"] = c.memo || ""; }
+    QS.forEach((no, k) => o["Q"+(k+1)] = r.answers[no]);
+    return o;
+  });
+  const n = rs.length;
+  const sum = DOMS.map(d => { const c=[0,0,0]; let s=0; rs.forEach(r=>{c[r.levels[d.key]]++; s+=r.domains[d.key];});
+    return {"영역": d.name, "평균점수": n?r1(s/n):"", "현장 중앙값": median(rs.map(r=>r.domains[d.key])), "정상": c[0], "경계": c[1], "고위험": c[2], "경계 이상 비율(%)": n?Math.round((c[1]+c[2])/n*100):""}; });
+  const c = [0,0,0]; rs.forEach(r=>c[r.level]++);
+  sum.push({"영역":"총점","평균점수": n?r1(rs.reduce((s,r)=>s+r.total,0)/n):"", "현장 중앙값": median(rs.map(r=>r.total)), "정상":c[0], "경계":c[1], "고위험":c[2], "경계 이상 비율(%)": n?Math.round((c[1]+c[2])/n*100):""});
+  const ref = [];
+  DOMS.concat([{key:"total",name:"총점"}]).forEach(d => ref.push({"영역": d.name, "남 B경계 시작": REF.M[d.key][0], "남 C고위험 시작": REF.M[d.key][1], "여 B경계 시작": REF.F[d.key][0], "여 C고위험 시작": REF.F[d.key][1]}));
+  const wb = XLSX.utils.book_new();
+  const ws1 = XLSX.utils.json_to_sheet(people); ws1["!cols"] = Object.keys(people[0] || {}).map(k => ({wch: k.startsWith("Q") ? 4 : Math.max(8, k.length*2)}));
+  XLSX.utils.book_append_sheet(wb, ws1, "응답자 결과");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sum), "영역별 요약");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ref), "판정 기준(참고치)");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(QS.map((no,i)=>({"문항": "Q"+(i+1), "내용": ITEMS[no], "역채점": REVERSE.has(no)?"O":"", "영역": DOMS.find(d=>d.items.includes(no)).name}))), "문항");
+  XLSX.writeFile(wb, `직무스트레스평가_${site.name.replace(/[\\/:*?"<>|]/g,"_")}_${fmtDate(Date.now()).replace(/\./g,"")}.xlsx`);
+}
+
+
+/* =====================================================================
+   시작
+   ===================================================================== */
+(() => {
+  const c = params.get("c");
+  if(c){ let site = null; try{ site = siteFromCode(c); }catch(e){}
+    if(!site){ chrome("worker"); $app.innerHTML = `<div class="wrap narrow"><div class="card empty">QR코드 주소가 올바르지 않습니다.<br>보건관리자에게 다시 받아 주세요.</div></div>`; return; }
+    return workerApp(site.id, site); }
+  mgrRender();
+})();
+</script>
+</body>
+</html>

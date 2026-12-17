@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="site.css"><script src="site.js"></script>
+<!-- 로그인·클라우드 동기화 -->
+
+
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>화학물질 위험성평가 (CHARM)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Montserrat:wght@500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg,#f4f6f5);color:#15201d;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;font-size:15.5px;line-height:1.6;word-break:keep-all}
+button,input,select,textarea{font:inherit}
+.top{background:var(--c1,#147285);color:#fff}
+.top .in{max-width:1080px;margin:0 auto;padding:22px 24px 24px}
+.top .back{color:var(--c2,#7fcde0);text-decoration:none;font-size:14px;font-weight:500}
+.top h1{margin:10px 0 2px;font-size:28px;font-weight:800;letter-spacing:-.6px;line-height:1.25}
+.top .en{font-family:Montserrat,sans-serif;font-size:13px;letter-spacing:2px;color:var(--c2,#7fcde0)}
+.top p{margin:10px 0 0;font-size:13.5px;color:var(--c1t,#d4eff5)}
+.tabs{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #e3e7e5}
+.tabs .in{max-width:1080px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
+.tabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:13px 14px 11px;font-weight:700;color:#5d6b66;cursor:pointer;font-size:15px}
+.tabs button.on{color:var(--c1,#147285);border-bottom-color:var(--c2,#7fcde0)}
+main{max-width:1080px;margin:0 auto;padding:18px 24px 60px}
+section.pane{display:none;flex-direction:column;gap:16px}
+section.pane.on{display:flex}
+.card{background:#fff;border:1px solid #e3e7e5;border-radius:12px;padding:18px 20px}
+.card h2{margin:0 0 10px;font-size:18px;font-weight:800;color:var(--c1,#147285);letter-spacing:-.3px}
+.card h2 small{font-size:13px;font-weight:500;color:#6b7a75;margin-left:6px}
+.muted{color:#6b7a75;font-size:13.5px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--c1,#147285);background:var(--c1,#147285);color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:14.5px}
+.btn.ghost{background:#fff;color:var(--c1,#147285)}
+.btn.gold{background:var(--c1l,#eef8fb);border-color:var(--c2,#7fcde0);color:var(--c1d,#0f5a69)}
+.btn.sm{padding:5px 10px;font-size:13.5px}
+.btn.del{background:#fff;border-color:#e0b4af;color:#a3261a}
+.btn:disabled{opacity:.45;cursor:default}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#3b4844;font-weight:600;min-width:0}
+label.f input,label.f select,label.f textarea{font-weight:400;font-size:15px;padding:7px 9px;border:1.5px solid #cfd6d3;border-radius:8px;background:#fff;min-width:0;width:100%}
+label.f textarea{resize:vertical;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px}
+.note{background:var(--c1l,#eef7f9);border:1px solid #cfe7ee;border-radius:10px;padding:11px 14px;font-size:14px}
+.pick{border:1px solid #e3e7e5;border-radius:10px;margin-top:10px;overflow:hidden}
+.pick .it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;padding:11px 14px;border-bottom:1px solid #eef1f0;align-items:start}
+.pick .it:last-child{border-bottom:0}
+.pick .it input[type=checkbox]{width:19px;height:19px;margin-top:3px}
+.pick .it b{font-size:15px}
+.pick .it .m{font-size:13px;color:#5d6b66;grid-column:2}
+.lv{font-size:13px;font-weight:700;border-radius:999px;padding:1px 10px;color:#fff;white-space:nowrap}
+.lv-상{background:#b3261e}.lv-중{background:#d98a1b}.lv-하{background:#2f7d5a}
+.rcard{border:1px solid #e3e7e5;border-radius:12px;padding:12px 14px;background:#fff}
+.rcard+.rcard{margin-top:10px}
+.rcard .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.rcard .no{font-weight:800;color:var(--c1,#147285)}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.gw{display:grid;grid-template-columns:minmax(0,1fr) 110px 100px;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:12.5px;border-radius:999px;padding:1px 8px;background:#eef1f0;color:#3b4844}
+.chip.bad{background:#fde2df;color:#a3261a}
+.tblwrap{overflow-x:auto;border:1px solid #e3e7e5;border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;background:#fff}
+th,td{border-bottom:1px solid #eef1f0;padding:8px;text-align:center;vertical-align:middle}
+th{background:#f3f6f5;font-weight:700;color:#3b4844;white-space:nowrap}
+td.l{text-align:left}
+td select{padding:5px 6px;border:1.5px solid #cfd6d3;border-radius:7px;max-width:150px}
+td input[type=number]{width:72px;padding:5px 6px;border:1.5px solid #cfd6d3;border-radius:7px}
+.score{font-weight:800;font-size:16px}
+.empty{padding:26px;text-align:center;color:#6b7a75}
+.foot{font-size:12.5px;color:#8a9692;margin:18px 0 0}
+details>summary{cursor:pointer;font-weight:700;color:var(--c1,#147285)}
+@media(max-width:640px){.top h1{font-size:23px}main{padding:14px 12px 50px}.card{padding:15px 14px}.g3{grid-template-columns:1fr 1fr}.gw{grid-template-columns:1fr 1fr}.gw>:first-child{grid-column:1/-1}}
+
+[hidden]{display:none!important}
+main{max-width:1280px}.top .in,.tabs .in{max-width:1280px}
+
+.tabs .cnt{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#d98a1b;color:#fff;font-size:11.5px;line-height:18px;margin-left:3px}
+.tabs .cnt:empty{display:none}
+.sumrow{display:flex;flex-wrap:wrap;gap:8px}
+.sum{background:#fff;border:1px solid #e3e7e5;border-radius:10px;padding:8px 14px;min-width:110px}
+.sum span{display:block;font-size:12.5px;color:#6b7a75}.sum b{font-size:19px;color:#15201d}
+.sum.warn{border-color:#f0d39b;background:#fffaf0}.sum.warn b{color:#a5630b}
+.sum.bad{border-color:#f1c0bb;background:#fff5f4}.sum.bad b{color:#a3261a}
+label.chk{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:14px;color:#3b4844}
+label.chk input{width:18px;height:18px;margin-top:3px;flex:none}
+.judge{margin-top:10px;padding:10px 13px;border-radius:9px;background:#f3f6f5;font-size:14px;color:#3b4844}
+.judge.ok{background:#ecf7f1;color:#1d6545}.judge.bad{background:#fdecea;color:#a3261a}
+.msg{font-size:14px;font-weight:600}.msg.ok{color:#1d6545}.msg.bad{color:#a3261a}
+.chip.ok{background:#dff2e8;color:#1d6545}.chip.warn{background:#fdf0d8;color:#8a5208}
+.chip.add{border:1px dashed var(--c2,#7fcde0);background:#f4fbfd;color:var(--c1d,#0f5a69);cursor:pointer;font:inherit;font-size:13px;padding:3px 10px}
+.lvl{display:inline-block;min-width:24px;border-radius:999px;padding:1px 9px;font-weight:800;font-size:13px;color:#fff;background:#6b7a75}
+.lvl.g{background:#2f7d5a}.lvl.b{background:#b3261e}
+.lvl.l1{background:#2f7d5a}.lvl.l2{background:#c6a01e}.lvl.l3{background:#d9701b}.lvl.l4{background:#b3261e}
+.risk{display:inline-block;border-radius:8px;padding:3px 9px;font-weight:800;font-size:13px;color:#fff;white-space:nowrap}
+.risk.low{background:#2f7d5a}.risk.mid{background:#c6a01e}.risk.high{background:#d9701b}.risk.vhigh{background:#b3261e}
+tr.over td{background:#fff8f7}
+.bad-t{color:#a3261a}.warn-t{color:#a5630b}
+td small,th small{color:#6b7a75;font-weight:400}
+table.comp td{vertical-align:top}
+table.comp input,table.comp select{padding:5px 6px;border:1.5px solid #cfd6d3;border-radius:7px;font-size:13.5px;max-width:100%}
+table.comp td:first-child input{min-width:110px;width:100%}
+table.comp td{padding:6px 5px}table.comp td small{display:block;font-size:11.5px;line-height:1.35;max-width:150px;margin:2px auto 0}
+table.comp td.oel input{width:62px!important}
+td.oel select{margin-left:3px}
+td.mini img{width:26px;height:26px;margin:0 1px;vertical-align:middle}
+.ghs{margin-top:12px}
+.ghsrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ghsrow figure{margin:0;width:78px;text-align:center}.ghsrow figure img{width:64px;height:64px;display:block;margin:0 auto}
+.ghsrow figure.big{width:70px}.ghsrow figure.big img{width:56px;height:56px}
+.ghsrow figcaption{font-size:11.5px;color:#3b4844;line-height:1.3}
+.ghsrow .noimg{display:inline-block;width:56px;height:56px;border:2px solid #b3261e;transform:rotate(45deg);font-size:10px}
+.signal{padding:8px 12px;border-radius:9px;background:#fdf0d8;color:#8a5208;font-size:14px}.signal.danger{background:#fdecea;color:#a3261a}
+.verdict{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.verdict>div{border-radius:10px;padding:10px 14px;background:#f3f6f5}
+.verdict span{display:block;font-size:12.5px;color:#6b7a75}.verdict b{font-size:26px;font-weight:800}.verdict b.t{font-size:16px}.verdict em{font-style:normal;font-weight:700;margin-left:6px}
+.verdict small{display:block;font-size:12.5px;color:#6b7a75}
+.verdict.low>div:first-child{background:#e5f4ec;color:#1d6545}.verdict.mid>div:first-child{background:#fbf3d6;color:#7a6107}
+.verdict.high>div:first-child{background:#fce9da;color:#9a4a0d}.verdict.vhigh>div:first-child{background:#fbe1de;color:#a3261a}
+.card.act.done{opacity:.72}
+#guide h4{margin:16px 0 6px;color:var(--c1,#147285)}#guide table{margin:6px 0}#guide p{margin:6px 0}
+.sheet{display:none}
+@media(max-width:760px){.verdict{grid-template-columns:1fr 1fr}}
+@media print{
+  body.print-sheet>*:not(.sheet):not(main){display:none!important}
+  body.print-sheet main>*:not(.sheet){display:none!important}
+  body.print-sheet main{max-width:none;padding:0}
+  body.print-sheet .sheet,body.print-sheet section.pane .sheet{display:block!important}
+  body.print-sheet section.pane#p-prt{display:block!important}
+  body.print-sheet section.pane#p-prt>*:not(.sheet){display:none!important}
+  .sheet{font-size:11px}.sheet h3{text-align:center;font-size:18px;margin:0 0 8px}
+  .sheet .meta{display:flex;justify-content:space-between;margin-bottom:6px}
+  .sheet table{width:100%;border-collapse:collapse;margin-bottom:8px}.sheet th,.sheet td{border:1px solid #555;padding:4px 5px;font-size:10.5px}
+  .sheet table.hd th{width:16%;background:#eef1f0}
+  .sheet .sig{margin-top:14px;text-align:right}
+  @page{size:A4 landscape;margin:10mm}
+}
+#p-prt .sheet{display:block;background:#fff;border:1px solid #e3e7e5;border-radius:12px;padding:16px 18px;overflow-x:auto}
+#p-prt .sheet h3{margin:0 0 6px;color:var(--c1,#147285)}#p-prt .sheet .meta{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#3b4844;margin-bottom:8px}
+#p-prt .sheet .sig{text-align:right;font-size:13px;margin:10px 0 0}
+</style>
+
+</head><body><script>siteNav()</script>
+
+<div class="top"><div class="in">
+  <a class="back" href="index.html">← 처음으로</a>
+  <h1>화학물질 위험성평가 (CHARM)</h1>
+  <div class="en">CHEMICAL HAZARD RISK MANAGEMENT</div>
+  <p>안전보건공단 CHARM 방식으로 유해성(CMR → 노출기준 → H코드)과 노출수준(직업병 유소견자 → 작업환경측정 → 취급량·비산성/휘발성·밀폐환기)을 정해 위험성(1~16)과 관리기준을 계산합니다. MSDS 관리대장에 등록한 제품과 검토 완료된 작업환경측정 결과를 불러 씁니다.</p>
+</div></div>
+<nav class="tabs"><div class="in">
+  <button class="on" data-p="list" type="button">평가 목록</button>
+  <button data-p="edit" type="button" id="editTab">평가 작성</button>
+  <button data-p="guide" type="button">판정 기준표</button>
+</div></nav>
+<main>
+<section class="pane on" id="p-list">
+  <div class="row" style="justify-content:space-between"><div class="sumrow" id="sum"></div><button class="btn" id="newBtn" type="button">＋ 새 평가</button></div>
+  <div class="card"><div class="tblwrap"><table><thead><tr><th>평가일</th><th>제품명</th><th>공정</th><th>그림문자</th><th>유해성</th><th>노출수준</th><th>위험성</th><th>관리기준</th><th>상태</th><th></th></tr></thead><tbody id="listRows"></tbody></table></div></div>
+</section>
+
+<section class="pane" id="p-edit">
+  <div class="card">
+    <h2>01 평가 대상 <small id="evId"></small></h2>
+    <div class="row" style="margin-bottom:10px"><select id="msdsPick" style="flex:1;min-width:240px" aria-label="MSDS 관리대장 제품"><option value="">MSDS 관리대장에서 제품 불러오기…</option></select><button class="btn ghost sm" id="msdsLoad" type="button">불러오기</button><a class="btn ghost sm" href="msds.html" style="text-decoration:none">MSDS 관리대장 열기</a></div>
+    <div class="grid">
+      <label class="f">제품명<input id="eProduct"></label>
+      <label class="f">공정(단위작업장소)<input id="eProcess" list="procList"><datalist id="procList"></datalist></label>
+      <label class="f">취급 형태<select id="eForm"><option value="vapor">액체·가스·증기·미스트</option><option value="dust">분말·분진·흄·고체</option></select></label>
+      <label class="f">평가일<input id="eDate" type="date"></label>
+      <label class="f">평가자<input id="eAssessor"></label>
+    </div>
+    <div class="grid" style="margin-top:10px">
+      <label class="f" style="grid-column:span 2">유해·위험문구 (H코드, MSDS 2항)<input id="eH" placeholder="예) H225 H304 H315 H336 H361d"></label>
+      <label class="f" style="grid-column:span 2">CMR 정보 (MSDS)<input id="eCmrText" placeholder="예) 생식독성2"></label>
+    </div>
+    <div class="ghs" id="ghs"></div>
+  </div>
+
+  <div class="card">
+    <h2>02 노출 조건 <small>측정 결과가 없는 성분은 이 값으로 노출수준을 정합니다</small></h2>
+    <label class="chk"><input id="eD1" type="checkbox"> 이 공정·물질로 <b>직업병 유소견자(D1)</b>가 발생함 → 노출수준 4 (특수건강진단 결과 확인)</label>
+    <div class="grid" style="margin-top:8px">
+      <label class="f">하루 취급량<input id="eQty" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label class="f">단위<select id="eQtyUnit"><option value="g">g</option><option value="mL">mL</option><option value="kg" selected>kg</option><option value="L">L</option><option value="ton">ton</option><option value="m3">㎥</option></select></label>
+      <label class="f vap">끓는점(℃)<input id="eBp" type="number" step="any" inputmode="decimal" placeholder="MSDS 9항"></label>
+      <label class="f vap">사용(공정) 온도(℃)<input id="eUseT" type="number" step="any" value="20"></label>
+      <label class="f dst" style="grid-column:span 2">비산성<select id="eDust"><option value="">선택</option><option value="3">고 — 미세하고 가벼운 분말, 취급 시 먼지 구름이 생김</option><option value="2">중 — 결정형 입상, 먼지가 보이나 쉽게 가라앉음</option><option value="1">저 — 부스러지지 않는 고체, 먼지가 거의 안 보임</option></select></label>
+      <label class="f" style="grid-column:span 2">밀폐·환기 상태<select id="eVent"><option value="none">해당 없음 (전체환기·자연환기)</option><option value="lev">국소배기장치 설치 → 노출수준 −1</option><option value="closed">원격조작·완전밀폐 → 노출수준 −2</option></select></label>
+    </div>
+    <div class="judge" id="expoNote"></div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">03 구성성분별 평가 <small>성분마다 유해성·노출수준을 정하고, 가장 높은 위험성을 제품의 위험성으로 합니다</small></h2><button class="btn ghost sm" id="addComp" type="button">＋ 성분 추가</button></div>
+    <div class="note" id="cmrHint" hidden></div>
+    <div class="tblwrap" style="margin-top:10px"><table class="comp"><thead><tr><th>성분명</th><th>CAS No.</th><th>함유량</th><th>CMR</th><th>노출기준 TWA</th><th>작업환경측정 결과 연결</th><th>유해성</th><th>노출수준</th><th>위험성</th><th></th></tr></thead><tbody id="compRows"></tbody></table></div>
+  </div>
+
+  <div class="card result" id="resultCard">
+    <h2>04 위험성 결정과 개선대책</h2>
+    <div id="result"></div>
+    <div class="grid" style="margin-top:12px">
+      <label class="f" style="grid-column:1/-1">개선대책 (추천 항목을 눌러 넣고 현장에 맞게 고치세요)<textarea id="eControls" rows="4"></textarea></label>
+    </div>
+    <div class="chips" id="sugg" style="margin-top:6px"></div>
+    <div class="grid" style="margin-top:12px">
+      <label class="f">재평가 예정일<input id="eReassess" type="date"></label>
+      <label class="f">상태<select id="eStatus"><option>작성중</option><option>확정</option></select></label>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="saveBtn" type="button">저장</button>
+      <button class="btn ghost" id="printBtn" type="button">평가표 인쇄 / PDF</button>
+      <button class="btn del" id="delBtn" type="button">이 평가 삭제</button>
+      <span class="msg" id="msg" role="status"></span>
+    </div>
+  </div>
+</section>
+
+<section class="pane" id="p-guide">
+  <div class="card"><h2>판정 기준 <small>안전보건공단 「사업장 위험성평가에 관한 지침 해설서」 화학물질 위험성 추정·결정(CHARM)</small></h2><div id="guide"></div></div>
+</section>
+
+<div class="sheet" id="sheet"></div>
+<p class="foot">계산은 공단 CHARM 판정표를 그대로 적용합니다. 다만 MSDS 정보(H코드·CMR·노출기준)와 측정 결과가 정확해야 결과도 정확하므로, 원본과 대조한 뒤 ‘확정’하세요. 자료는 로그인한 계정으로 자동 저장·동기화됩니다.</p>
+</main>
+
+<script src="sam-core.js"></script>
+<script src="sam-data.js"></script>
+<script src="ghs-assets.js"></script>
+<script>
+(function () {
+  'use strict';
+  const C = window.SamCore, D = window.SamData, IMG = window.GHS_IMG || {};
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const today = () => { const t = new Date(); t.setMinutes(t.getMinutes() - t.getTimezoneOffset()); return t.toISOString().slice(0, 10); };
+  const fmt = n => { const v = Number(n); return Number.isFinite(v) ? String(+v.toFixed(3)) : '—'; };
+  let cur = null; // 작성 중인 평가
+
+  /* ---------- 탭 ---------- */
+  function tab(name) {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.p === name));
+    document.querySelectorAll('section.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + name));
+    if (name === 'list') renderList();
+  }
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { if (b.dataset.p === 'edit' && !cur) newEval(); tab(b.dataset.p); }));
+
+  /* ---------- 새 평가 / 불러오기 ---------- */
+  const blankComp = () => ({name: '', cas: '', conc: '', cmr: false, oelValue: '', oelUnit: 'ppm', oelText: '', link: null});
+  function newEval() {
+    cur = {id: '', product: '', process: '', form: 'vapor', date: today(), assessor: '', hcodes: '', cmrText: '', d1: false, qty: '', qtyUnit: 'kg', bp: '', useT: 20, dust: '', vent: 'none',
+      comps: [blankComp()], controls: '', reassess: C.addMonths(today(), 12), status: '작성중', msdsId: ''};
+    toForm();
+  }
+  function openEval(id) { const e = D.charm().evals.find(x => x.id === id); if (!e) return; cur = JSON.parse(JSON.stringify(e)); toForm(); tab('edit'); }
+
+  function toForm() {
+    const e = cur;
+    $('evId').textContent = e.id ? `저장됨 · 마지막 수정 ${String(e.updatedAt || '').slice(0, 10)}` : '새 평가';
+    $('eProduct').value = e.product; $('eProcess').value = e.process; $('eForm').value = e.form; $('eDate').value = e.date; $('eAssessor').value = e.assessor;
+    $('eH').value = e.hcodes; $('eCmrText').value = e.cmrText; $('eD1').checked = !!e.d1; $('eQty').value = e.qty; $('eQtyUnit').value = e.qtyUnit || 'kg';
+    $('eBp').value = e.bp; $('eUseT').value = e.useT ?? 20; $('eDust').value = e.dust || ''; $('eVent').value = e.vent || 'none';
+    $('eControls').value = e.controls || ''; $('eReassess').value = e.reassess || ''; $('eStatus').value = e.status || '작성중';
+    $('delBtn').hidden = !e.id; msg('');
+    renderAll();
+  }
+  function fromForm() {
+    Object.assign(cur, {product: $('eProduct').value.trim(), process: $('eProcess').value.trim(), form: $('eForm').value, date: $('eDate').value, assessor: $('eAssessor').value.trim(),
+      hcodes: $('eH').value.trim(), cmrText: $('eCmrText').value.trim(), d1: $('eD1').checked, qty: $('eQty').value, qtyUnit: $('eQtyUnit').value, bp: $('eBp').value, useT: $('eUseT').value,
+      dust: $('eDust').value, vent: $('eVent').value, controls: $('eControls').value, reassess: $('eReassess').value, status: $('eStatus').value});
+  }
+
+  function fillMsdsPick() {
+    const reg = D.msdsProducts();
+    $('msdsPick').innerHTML = `<option value="">${reg.length ? 'MSDS 관리대장에서 제품 불러오기…' : 'MSDS 관리대장에 등록된 제품이 없습니다'}</option>` +
+      reg.map(p => `<option value="${esc(p.id)}">${esc(p.product || p.file || '(이름 없음)')}${p.vendor ? ' · ' + esc(p.vendor) : ''}${p.work ? ' · ' + esc(p.work) : ''}</option>`).join('');
+  }
+  $('msdsLoad').addEventListener('click', () => {
+    const p = D.msdsProducts().find(x => String(x.id) === $('msdsPick').value);
+    if (!p) { msg('불러올 제품을 고르세요.', 'bad'); return; }
+    fromForm();
+    const hs = [...new Set(((p.parsed && p.parsed.hcodes) || []).map(h => h.toUpperCase()))];
+    const single = (p.comps || []).length <= 1;
+    cur.product = p.product || p.file || ''; cur.process = cur.process || p.work || ''; cur.hcodes = hs.join(' '); cur.cmrText = p.cmr || ''; cur.msdsId = p.id;
+    if (p.flam === 'O' || hs.some(h => /^H22[0-8]$/.test(h))) cur.form = 'vapor';
+    cur.comps = (p.comps || []).length ? p.comps.map(c => {
+      const o = C.parseOEL(c.twa || '');
+      return {name: c.name || c.en || '', cas: c.cas || '', conc: c.conc || (c.max != null ? String(c.max) : ''), cmr: !!c.s || (single && !!p.cmr),
+        oelValue: o.twa ? o.twa.value : '', oelUnit: o.twa ? (o.twa.unit === 'mg/m3' ? 'mg/m³' : 'ppm') : 'ppm', oelText: c.twa || '', link: null};
+    }) : [blankComp()];
+    autoLinkAll();
+    toForm(); msg(`‘${cur.product}’ 정보를 MSDS 관리대장에서 불러왔습니다. 성분별 CMR·노출기준을 원본과 확인하세요.`, 'ok');
+  });
+
+  /* ---------- 측정자료 연결 ---------- */
+  const normName = s => String(s || '').replace(/\s|\(.*?\)|[-·,]/g, '').toLowerCase();
+  function candidates(comp) {
+    const rs = D.reviewed();
+    const score = r => (comp.cas && r.cas && r.cas.replace(/\s/g, '') === comp.cas.replace(/\s/g, '') ? 4 : 0) + (comp.name && normName(r.factor) && (normName(r.factor).includes(normName(comp.name)) || normName(comp.name).includes(normName(r.factor))) ? 2 : 0) + (cur.process && r.process === cur.process ? 1 : 0);
+    return rs.map(r => ({r, s: score(r)})).sort((a, b) => b.s - a.s || String(b.r.date).localeCompare(String(a.r.date)));
+  }
+  function autoLinkAll() {
+    cur.comps.forEach(c => { if (c.link) return; const best = candidates(c)[0]; if (best && best.s >= 3) c.link = {id: best.r.id, rev: best.r.revision}; });
+  }
+
+  /* ---------- 계산 ---------- */
+  function evaluate(e) {
+    const physGrade = e.form === 'dust' ? Number(e.dust) || null : C.volatilityGrade(e.bp, e.useT);
+    const qtyGrade = C.quantityGrade(e.qty, e.qtyUnit);
+    const multi = (e.comps || []).filter(c => c.name || c.cas || c.oelValue).length > 1;
+    const rows = (e.comps && e.comps.length ? e.comps : [blankComp()]).map(c => {
+      const ls = D.linkState(c.link);
+      let ratio = null, linkMsg = ls.msg;
+      if (ls.ok) { const j = C.judgeMeasurement(ls.rec); if (j.ok) ratio = j.pct; else linkMsg = '측정자료 입력 오류'; }
+      const hz = C.hazard({cmr: c.cmr, oelValue: c.oelValue, oelUnit: c.oelUnit, hcodes: e.hcodes, hIsProduct: multi});
+      const ex = C.exposure({d1: e.d1, ratio, form: e.form, qtyGrade, physGrade, vent: e.vent});
+      const rk = C.risk(ex.level, hz.grade, {d1: e.d1, cmr: hz.method === 1});
+      return {c, hz, ex, rk, ratio, linkMsg, rec: ls.ok ? ls.rec : null};
+    });
+    const done = rows.filter(r => r.rk);
+    const worst = done.slice().sort((a, b) => b.rk.score - a.rk.score || (a.rk.ok ? 1 : -1))[0] || null;
+    return {rows, worst, complete: done.length === rows.length && rows.length > 0, qtyGrade, physGrade};
+  }
+
+  /* ---------- 화면 ---------- */
+  function ghsHtml(h, big) {
+    const p = C.pictograms(h);
+    if (!p.list.length) return '<span class="muted">H코드를 넣으면 GHS 그림문자가 자동으로 표시됩니다.</span>';
+    return `<div class="ghsrow">${p.list.map(g => `<figure class="${big ? 'big' : ''}" title="${esc(g.name)} · ${esc(g.by.join(', '))}">${IMG[g.code] ? `<img src="${IMG[g.code]}" alt="${g.code} ${esc(g.name)}">` : `<span class="noimg">${g.code}</span>`}<figcaption>${esc(g.name)}</figcaption></figure>`).join('')}
+      <div class="signal ${p.signal === '위험' ? 'danger' : ''}">신호어 <b>${esc(p.signal)}</b>${p.unknown.length ? `<br><small>그림문자 없음: ${esc(p.unknown.join(', '))}</small>` : ''}</div></div>`;
+  }
+  const lvl = (n, kind) => n ? `<span class="lvl l${n}">${n}</span>` : `<span class="chip warn">${kind}</span>`;
+  const riskTag = rk => rk ? `<span class="risk ${rk.cls}">${rk.score} · ${rk.label}</span>` : '<span class="chip warn">계산 불가</span>';
+
+  function renderAll() {
+    fromForm();
+    document.querySelectorAll('.vap').forEach(x => { x.hidden = cur.form === 'dust'; });
+    document.querySelectorAll('.dst').forEach(x => { x.hidden = cur.form !== 'dust'; });
+    $('ghs').innerHTML = ghsHtml(cur.hcodes);
+    const ev = evaluate(cur);
+    const q = ev.qtyGrade, p = ev.physGrade;
+    $('expoNote').className = 'judge';
+    $('expoNote').innerHTML = cur.d1 ? '직업병 유소견자 발생: 모든 성분의 노출수준 = 4'
+      : `하루 취급량 ${q ? `<b>${q}등급</b>(${['', '소', '중', '대'][q]})` : '<b>미입력</b>'} · ${cur.form === 'dust' ? '비산성' : '휘발성'} ${p ? `<b>${p}등급</b>(${['', '저', '중', '고'][p]})` : '<b>미입력</b>'}` +
+        (q && p ? ` → 표 값 ${C.MATRIX[cur.form === 'dust' ? 'dust' : 'vapor'][q][p]}${C.VENT[cur.vent] ? `, ${C.VENT_LABEL[cur.vent]} −${C.VENT[cur.vent]}` : ''} = 노출수준 <b>${Math.max(1, C.MATRIX[cur.form === 'dust' ? 'dust' : 'vapor'][q][p] - (C.VENT[cur.vent] || 0))}</b> (측정 결과를 연결한 성분은 측정값 우선)` : '');
+    const hs = C.normH(cur.hcodes), cmrH = hs.filter(h => ['H340', 'H341', 'H350', 'H351', 'H360', 'H361'].includes(h));
+    const multi = cur.comps.filter(c => c.name || c.cas || c.oelValue).length > 1;
+    $('cmrHint').hidden = !(multi && cmrH.length);
+    $('cmrHint').textContent = `제품에 CMR 문구(${cmrH.join(', ')})가 있습니다. 혼합물은 어느 성분이 CMR인지 MSDS 3항·15항에서 확인해 해당 성분의 ‘CMR’을 체크하세요. (체크한 성분은 유해성 4)`;
+
+    $('procList').innerHTML = [...new Set([...D.wem().records.map(r => r.process), ...D.charm().evals.map(x => x.process)].filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('');
+    $('compRows').innerHTML = ev.rows.map((r, i) => {
+      const cands = candidates(r.c);
+      const opts = `<option value="">측정 결과 없음 → 취급량으로</option>` + cands.map(({r: m}) => `<option value="${m.id}" ${r.c.link && r.c.link.id === m.id ? 'selected' : ''}>${esc(m.date)} · ${esc(m.process)} · ${esc(m.factor)} ${fmt(m.value)}${esc(m.unit)} / ${fmt(m.limit)}</option>`).join('');
+      return `<tr>
+        <td><input data-c="${i}" data-k="name" value="${esc(r.c.name)}" placeholder="성분명"></td>
+        <td><input data-c="${i}" data-k="cas" value="${esc(r.c.cas)}" style="width:105px"></td>
+        <td><input data-c="${i}" data-k="conc" value="${esc(r.c.conc)}" style="width:70px"></td>
+        <td><input type="checkbox" data-c="${i}" data-k="cmr" ${r.c.cmr ? 'checked' : ''} aria-label="CMR"></td>
+        <td class="oel"><input type="number" step="any" min="0" data-c="${i}" data-k="oelValue" value="${esc(r.c.oelValue)}" style="width:72px"><select data-c="${i}" data-k="oelUnit"><option ${r.c.oelUnit === 'ppm' ? 'selected' : ''}>ppm</option><option ${r.c.oelUnit === 'mg/m³' ? 'selected' : ''}>mg/m³</option></select>${r.c.oelText ? `<br><small title="${esc(r.c.oelText)}">MSDS: ${esc(r.c.oelText.slice(0, 40))}</small>` : ''}</td>
+        <td><select data-c="${i}" data-k="link" style="max-width:190px">${opts}</select>${r.linkMsg ? `<br><small class="bad-t">${esc(r.linkMsg)}</small>` : r.ratio != null ? `<br><small>기준 대비 ${r.ratio.toFixed(1)}%</small>` : ''}</td>
+        <td>${lvl(r.hz.grade, '정보 부족')}<br><small>${esc(r.hz.basis)}</small></td>
+        <td>${lvl(r.ex.level, '입력 필요')}<br><small>${esc(r.ex.basis)}</small></td>
+        <td>${riskTag(r.rk)}</td>
+        <td><button class="btn sm del" data-rm="${i}" type="button" aria-label="성분 삭제">✕</button></td></tr>`;
+    }).join('');
+
+    const w = ev.worst;
+    $('result').innerHTML = w ? `<div class="verdict ${w.rk.cls}"><div><span>제품 위험성</span><b>${w.rk.score}</b><em>${w.rk.label}</em></div><div><span>허용 여부</span><b class="t">${w.rk.accept}</b></div><div><span>관리기준</span><b class="t">${w.rk.action}</b></div><div><span>결정 성분</span><b class="t">${esc(w.c.name || '제품 전체')}</b><small>유해성 ${w.hz.grade} × 노출수준 ${w.ex.level}</small></div></div>${w.rk.note ? `<p class="note" style="margin-top:8px">${esc(w.rk.note)}</p>` : ''}${ev.complete ? '' : '<p class="bad-t" style="margin:8px 0 0">계산하지 못한 성분이 있습니다. 노출기준·H코드 또는 취급량을 채워야 확정할 수 있습니다.</p>'}`
+      : '<p class="muted">유해성(CMR·노출기준·H코드)과 노출수준(측정 결과 또는 하루 취급량·휘발성/비산성)을 입력하면 위험성이 계산됩니다.</p>';
+    const sg = w ? C.suggestions({risk: w.rk, hazard: w.hz, exposure: w.ex, ratio: w.ratio, vent: cur.vent, form: cur.form, hcodes: cur.hcodes}) : [];
+    $('sugg').innerHTML = sg.map((s, i) => `<button type="button" class="chip add" data-sg="${i}">＋ ${esc(s)}</button>`).join('');
+    $('sugg').dataset.items = JSON.stringify(sg);
+  }
+
+  function renderList() {
+    fillMsdsPick();
+    const evals = D.charm().evals.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    const res = evals.map(e => ({e, ev: evaluate(e)}));
+    const cnt = k => res.filter(x => x.ev.worst && x.ev.worst.rk.cls === k).length;
+    $('sum').innerHTML = [['평가', evals.length + '건', ''], ['매우 높음', cnt('vhigh') + '건', cnt('vhigh') ? 'bad' : ''], ['높음', cnt('high') + '건', cnt('high') ? 'warn' : ''],
+      ['다시 연결 필요', res.filter(x => x.ev.rows.some(r => r.linkMsg)).length + '건', res.some(x => x.ev.rows.some(r => r.linkMsg)) ? 'warn' : ''], ['작성중', evals.filter(e => e.status !== '확정').length + '건', '']]
+      .map(([k, v, c]) => `<div class="sum ${c}"><span>${k}</span><b>${v}</b></div>`).join('');
+    $('listRows').innerHTML = res.length ? res.map(({e, ev}) => {
+      const w = ev.worst, p = C.pictograms(e.hcodes);
+      return `<tr><td>${esc(e.date)}</td><td class="l"><b>${esc(e.product || '(제품명 없음)')}</b>${ev.rows.some(r => r.linkMsg) ? '<br><small class="bad-t">측정자료 다시 연결 필요</small>' : ''}</td><td class="l">${esc(e.process)}</td>
+        <td class="mini">${p.list.map(g => IMG[g.code] ? `<img src="${IMG[g.code]}" alt="${g.code}" title="${esc(g.name)}">` : g.code).join('')}</td>
+        <td>${w ? w.hz.grade : '—'}</td><td>${w ? w.ex.level : '—'}</td><td>${riskTag(w && w.rk)}</td><td>${w ? `${w.rk.accept}<br><small>${w.rk.action}</small>` : '—'}</td>
+        <td>${e.status === '확정' ? '<span class="chip ok">확정</span>' : '<span class="chip">작성중</span>'}</td><td><button class="btn sm ghost" data-open="${e.id}" type="button">열기</button></td></tr>`;
+    }).join('') : '<tr><td colspan="10" class="empty">아직 평가가 없습니다. ‘＋ 새 평가’를 누르고 MSDS 관리대장의 제품을 불러오세요.</td></tr>';
+  }
+
+  /* ---------- 저장·인쇄 ---------- */
+  const msg = (t, k = '') => { $('msg').textContent = t; $('msg').className = 'msg ' + k; };
+  $('saveBtn').addEventListener('click', () => {
+    fromForm();
+    if (!cur.product) { msg('제품명을 입력하세요.', 'bad'); return; }
+    const ev = evaluate(cur);
+    if (cur.status === '확정' && !ev.complete) { msg('모든 성분의 위험성이 계산돼야 확정할 수 있습니다.', 'bad'); return; }
+    if (cur.status === '확정' && ev.rows.some(r => r.linkMsg)) { msg('측정자료 연결을 다시 확인해야 확정할 수 있습니다.', 'bad'); return; }
+    if (cur.status === '확정' && !cur.assessor) { msg('확정하려면 평가자를 입력하세요.', 'bad'); return; }
+    cur = D.saveEval(cur); $('evId').textContent = `저장됨 · 마지막 수정 ${String(cur.updatedAt).slice(0, 10)}`; $('delBtn').hidden = false;
+    msg(cur.status === '확정' ? '확정 저장했습니다.' : '저장했습니다.', 'ok');
+  });
+  $('delBtn').addEventListener('click', () => { if (cur && cur.id && confirm(`‘${cur.product}’ 평가를 삭제할까요?`)) { D.removeEval(cur.id); cur = null; tab('list'); } });
+  $('newBtn').addEventListener('click', () => { newEval(); tab('edit'); });
+  $('printBtn').addEventListener('click', () => {
+    fromForm(); const ev = evaluate(cur), w = ev.worst;
+    $('sheet').innerHTML = `<h3>화학물질 위험성평가표 (CHARM)</h3>
+      <table class="hd"><tr><th>제품명</th><td>${esc(cur.product)}</td><th>공정(단위작업장소)</th><td>${esc(cur.process)}</td></tr>
+      <tr><th>평가일</th><td>${esc(cur.date)}</td><th>평가자</th><td>${esc(cur.assessor)}</td></tr>
+      <tr><th>유해·위험문구</th><td colspan="3">${esc(cur.hcodes)}${cur.cmrText ? ` · CMR: ${esc(cur.cmrText)}` : ''}</td></tr>
+      <tr><th>GHS 그림문자</th><td colspan="3">${ghsHtml(cur.hcodes, true)}</td></tr>
+      <tr><th>노출 조건</th><td colspan="3">${cur.d1 ? '직업병 유소견자 발생(노출수준 4) · ' : ''}하루 취급량 ${esc(cur.qty || '-')} ${esc(cur.qtyUnit)} · ${cur.form === 'dust' ? `비산성 ${esc(cur.dust || '-')}등급` : `끓는점 ${esc(cur.bp || '-')}℃ / 사용온도 ${esc(cur.useT)}℃`} · ${esc(C.VENT_LABEL[cur.vent])}</td></tr></table>
+      <table><thead><tr><th>성분명</th><th>CAS No.</th><th>함유량</th><th>유해성(근거)</th><th>노출수준(근거)</th><th>위험성</th><th>허용 여부</th></tr></thead><tbody>${ev.rows.map(r => `<tr><td class="l">${esc(r.c.name || '제품 전체')}</td><td>${esc(r.c.cas)}</td><td>${esc(r.c.conc)}</td><td class="l">${r.hz.grade || '-'} · ${esc(r.hz.basis)}</td><td class="l">${r.ex.level || '-'} · ${esc(r.ex.basis)}${r.rec ? ` (${esc(r.rec.date)} ${esc(r.rec.agency || '')})` : ''}</td><td>${r.rk ? r.rk.score + ' ' + r.rk.label : '-'}</td><td>${r.rk ? r.rk.accept : '-'}</td></tr>`).join('')}</tbody></table>
+      <table class="hd"><tr><th>제품 위험성</th><td>${w ? `${w.rk.score} (${w.rk.label}) · ${w.rk.accept} · ${w.rk.action}` : '계산 불가'}</td></tr><tr><th>개선대책</th><td style="white-space:pre-wrap">${esc(cur.controls)}</td></tr><tr><th>재평가 예정일</th><td>${esc(cur.reassess)}</td></tr></table>
+      <p class="sig">상태: ${esc(cur.status)}　　평가자: ${esc(cur.assessor) || '____________'}　　검토: ____________　　승인: ____________</p>`;
+    document.body.classList.add('print-sheet'); window.print(); setTimeout(() => document.body.classList.remove('print-sheet'), 500);
+  });
+
+  /* ---------- 입력 이벤트 ---------- */
+  document.getElementById('p-edit').addEventListener('input', e => {
+    const t = e.target;
+    if (t.dataset.c !== undefined) { const c = cur.comps[+t.dataset.c]; if (t.dataset.k === 'link') return; c[t.dataset.k] = t.type === 'checkbox' ? t.checked : t.value; if (t.dataset.k === 'name' || t.dataset.k === 'cas') return; }
+    if (t.id === 'eControls') { cur.controls = t.value; return; }
+    renderAllKeepFocus(t);
+  });
+  document.getElementById('p-edit').addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.c !== undefined && t.dataset.k === 'link') { const r = D.reviewed().find(x => x.id === t.value); cur.comps[+t.dataset.c].link = r ? {id: r.id, rev: r.revision} : null; }
+    if (t.id === 'eControls') return;
+    // change는 칸을 벗어날 때 생기므로 포커스를 되돌리지 않습니다(버튼 클릭을 막지 않도록).
+    if (t.dataset.c !== undefined && !['name', 'cas', 'link'].includes(t.dataset.k) && t.type !== 'checkbox' && t.tagName !== 'SELECT') return;
+    renderAll();
+  });
+  function renderAllKeepFocus(t) {
+    const key = t && (t.id || (t.dataset.c !== undefined ? `c${t.dataset.c}-${t.dataset.k}` : '')); const pos = t && t.selectionStart;
+    renderAll();
+    if (!key) return;
+    const el = t.id ? $(t.id) : document.querySelector(`[data-c="${t.dataset.c}"][data-k="${t.dataset.k}"]`);
+    if (el && el !== document.activeElement) { el.focus(); try { if (pos != null) el.setSelectionRange(pos, pos); } catch (e) { /* 숫자 칸 */ } }
+  }
+  document.addEventListener('click', e => {
+    const rm = e.target.closest('[data-rm]'), op = e.target.closest('[data-open]'), sg = e.target.closest('[data-sg]');
+    if (rm) { fromForm(); cur.comps.splice(+rm.dataset.rm, 1); if (!cur.comps.length) cur.comps.push(blankComp()); renderAll(); }
+    if (op) openEval(op.dataset.open);
+    if (sg) { const items = JSON.parse($('sugg').dataset.items || '[]'); const s = items[+sg.dataset.sg]; const ta = $('eControls'); if (s && !ta.value.includes(s)) { ta.value = (ta.value ? ta.value.replace(/\s+$/, '') + '\n' : '') + '- ' + s; cur.controls = ta.value; } }
+  });
+  $('addComp').addEventListener('click', () => { fromForm(); cur.comps.push(blankComp()); renderAll(); });
+
+  /* ---------- 기준표 ---------- */
+  $('guide').innerHTML = `
+    <h4>1) 유해성(중대성): 방법 1 → 2 → 3 순서</h4>
+    <p>방법 1: 발암성·생식세포변이원성·생식독성(CMR, 1A·1B·2) 물질 → <b>4</b><br>방법 2: 노출기준(TWA)</p>
+    <table><thead><tr><th>등급</th><th>분진 (mg/m³)</th><th>증기 (ppm)</th></tr></thead><tbody><tr><td>4 최대</td><td>0.01 이하</td><td>0.5 이하</td></tr><tr><td>3 대</td><td>0.01 초과 ~ 0.1 이하</td><td>0.5 초과 ~ 5 이하</td></tr><tr><td>2 중</td><td>0.1 초과 ~ 1 이하</td><td>5 초과 ~ 50 이하</td></tr><tr><td>1 소</td><td>1 초과 ~ 10 이하</td><td>50 초과 ~ 500 이하</td></tr></tbody></table>
+    <p class="muted">STEL·C만 있거나, 분진 10 mg/m³·증기 500 ppm 초과이거나, 노출기준이 없으면 방법 3(H코드)</p>
+    <table><thead><tr><th>등급</th><th>유해·위험문구(H코드)</th></tr></thead><tbody>${[4, 3, 2, 1].map(g => `<tr><td>${g}</td><td class="l">${C.H_GRADE[g].join(', ')}${g === 1 ? ' · 그 밖의 문구' : ''}</td></tr>`).join('')}</tbody></table>
+    <h4>2) 노출수준(가능성): 방법 1 → 2 → 3 순서</h4>
+    <p>방법 1: 직업병 유소견자(D1) 발생 → <b>4</b><br>방법 2: 작업환경측정 결과 ÷ 노출기준 × 100 → 100% 초과 <b>4</b> · 50% 초과~100% 이하 <b>3</b> · 10% 초과~50% 이하 <b>2</b> · 10% 이하 <b>1</b></p>
+    <p>방법 3: 하루 취급량 × 비산성/휘발성 → 표 값 − 밀폐·환기(국소배기 1, 원격조작·완전밀폐 2), 최소 1</p>
+    <table><thead><tr><th rowspan="2">하루 취급량</th><th colspan="3">비산성(분진)</th><th colspan="3">휘발성(액체)</th></tr><tr><th>고</th><th>중</th><th>저</th><th>고</th><th>중</th><th>저</th></tr></thead><tbody>${[3, 2, 1].map(q => `<tr><td>${['', '소 (g·mL, 1,000 미만)', '중 (kg·L, 1 이상 1,000 미만)', '대 (ton·㎥, 1 이상)'][q]}</td>${[3, 2, 1].map(p => `<td>${C.MATRIX.dust[q][p]}</td>`).join('')}${[3, 2, 1].map(p => `<td>${C.MATRIX.vapor[q][p]}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    <p class="muted">휘발성: 상온(20℃) 사용 시 끓는점 50℃ 미만 고 · 50~150℃ 중 · 150℃ 초과 저 / 그 밖의 온도 X℃는 (2X+10)℃ 미만 고 · (5X+50)℃ 이하 중 · 초과 저</p>
+    <h4>3) 위험성 = 노출수준 × 유해성</h4>
+    <table><thead><tr><th>위험성</th><th>수준</th><th>허용 여부</th><th>개선</th></tr></thead><tbody><tr><td>12~16</td><td>매우 높음</td><td>허용 불가능</td><td>즉시 개선</td></tr><tr><td>5~11</td><td>높음</td><td>허용 불가능</td><td>가능한 한 빨리 개선</td></tr><tr><td>3~4</td><td>보통</td><td>허용 가능 또는 불가능*</td><td>연간계획에 따라 개선</td></tr><tr><td>1~2</td><td>낮음</td><td>허용 가능</td><td>필요에 따라 개선</td></tr></tbody></table>
+    <p class="muted">* 위험성 4 중 직업병 유소견자(노출수준 4) 또는 CMR(유해성 4)이면 허용 불가능</p>`;
+
+  window.addEventListener('storage', e => { if (e.key === D.WK || e.key === D.CK || e.key === 'msds_reg') { if (document.getElementById('p-list').classList.contains('on')) renderList(); else if (cur) renderAll(); } });
+  const q = new URLSearchParams(location.search);
+  renderList();
+  if (q.get('new') === '1') { newEval(); tab('edit'); }
+})();
+
+</script>
+</body></html>
