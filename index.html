@@ -15,7 +15,7 @@ button,input{font:inherit}
 .hero{position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;color:#fff;border-radius:18px;padding:30px 34px;min-height:250px;background:var(--c1);box-shadow:0 6px 22px rgba(0,0,0,.08)}
 .hero .ph{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat;opacity:0;animation:fade 16s infinite}
 .hero .ph1{background-image:url(site-photo.jpg);background-position:60% 55%}
-.hero .ph2{background-image:url(site-photo2.jpg);background-position:60% 40%;animation-delay:8s}
+.hero .ph2{background-image:url(site-photo2.jpg);background-position:60% 48%;animation-delay:8s}
 @keyframes fade{0%{opacity:0}6%{opacity:1}50%{opacity:1}56%{opacity:0}100%{opacity:0}}
 .hero .ov{position:absolute;inset:0;background:linear-gradient(100deg,var(--c1) 0%,var(--c1) 6%,transparent 52%),linear-gradient(0deg,rgba(0,0,0,.42),rgba(0,0,0,0) 55%)}
 .hero>div:not(.ph):not(.ov){position:relative}
@@ -59,15 +59,28 @@ button,input{font:inherit}
 .air div{border-radius:11px;padding:10px 12px;background:var(--c1l);display:flex;justify-content:space-between;align-items:center}
 .air span{font-size:12.5px;color:#6b747d}.air b{font-size:15px}
 /* 바로가기 */
-.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
 .tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-height:178px;padding:22px 20px 20px;border:1px solid #e6e8eb;border-radius:18px;background:#fff;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s,border-color .15s}
 .tile:hover{transform:translateY(-3px);border-color:var(--c1);box-shadow:0 10px 24px rgba(0,0,0,.08)}
 .tile .ic{width:58px;height:58px;border-radius:16px;background:var(--c1);color:#fff;display:grid;place-items:center}
 .tile .tg{position:absolute;right:16px;top:18px;font-size:11.5px;font-weight:700;color:var(--c1d);background:var(--c1l);border-radius:99px;padding:3px 9px}
 .tile b{display:block;font-size:18px;font-weight:800;letter-spacing:-.5px;margin-top:auto}
 .tile small{display:block;font-size:13px;color:#6b747d;line-height:1.45}
-@media (max-width:1200px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1300px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}@media (max-width:1000px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:640px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{min-height:150px;padding:16px 14px}.tile .ic{width:46px;height:46px}.tile b{font-size:15.5px}.tile .tg{display:none}}
+/* 재직 근로자 현황 */
+.wk{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:0;background:#fff;border:1px solid #e6e8eb;border-radius:16px;margin-bottom:18px;overflow:hidden}
+.wk-h{display:flex;align-items:center;gap:8px;padding:14px 22px;color:var(--c1d);font-size:15px;white-space:nowrap;border-right:1px solid #eef0f2}
+.wk-h svg{color:var(--c1)}
+.wk-i{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;text-decoration:none;color:inherit;border-right:1px solid #eef0f2;transition:background .15s}
+.wk-i:last-child{border-right:0}.wk-i:hover{background:var(--c1l)}
+.wk-i span{font-size:13.5px;font-weight:700;color:#4a535c}.wk-i span small{display:block;font-size:11.5px;font-weight:500;color:#8a929a}
+.wk-i b{font-size:24px;font-weight:800;letter-spacing:-.5px}.wk-i b small{font-size:12px;font-weight:600;color:#8a929a;margin-left:2px}
+.wk-i.old b{color:#b26b00}.wk-i.vold b{color:#c0392b}.wk-i.vul b{color:#7a3fb0}
+.bkline{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin:14px 2px 0;font-size:12.5px;color:#8a929a}
+.bkline .lnk{border:0;background:none;padding:2px 0;color:#5b646d;font-size:12.5px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.bkline .lnk:hover{color:var(--c1)}
+@media (max-width:900px){.wk{grid-template-columns:repeat(2,minmax(0,1fr))}.wk-h{grid-column:1/-1;border-right:0;border-bottom:1px solid #eef0f2;padding:11px 16px}.wk-i{padding:11px 16px;border-bottom:1px solid #eef0f2}.wk-i:nth-child(odd){border-right:0}.wk-i b{font-size:21px}}
 /* 설정 */
 .set{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-top:16px}
 .sw{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
@@ -79,18 +92,34 @@ button,input{font:inherit}
 .note{font-size:12px;color:#7a838c;margin:16px 2px 0;line-height:1.7}
 @media (max-width:980px){.wx,.set{grid-template-columns:1fr}}
 @media (max-width:560px){.wrap{padding:20px 14px 40px}.hero h1{font-size:22px}.kv{grid-template-columns:repeat(3,1fr);gap:6px}.kv b{font-size:15px}.sw{grid-template-columns:repeat(5,1fr)}.sw button i{width:30px}.today{text-align:left}}
+/* 휴대폰에서만 현장명 줄바꿈 */
+.mbr{display:none}
+@media (max-width:700px){.mbr{display:inline}}
+/* 위쪽 흰 띠: 회사 CI + 날짜 */
+.hcard{border-radius:18px;overflow:hidden;box-shadow:0 6px 22px rgba(0,0,0,.08);margin-bottom:18px;background:#fff;border:1px solid #e3e6ea}
+.cibar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 26px;background:#fff;border-bottom:3px solid var(--c1)}
+.cibar .ci{height:28px;width:auto;display:block}
+.cibar .today{text-align:right;color:#5b646d;font-size:16px;font-weight:600;white-space:nowrap}
+.cibar .today b{display:inline;font-size:25px;font-weight:800;color:#1b2127;letter-spacing:-.4px;text-shadow:none}
+.cibar .today span{margin-left:8px;color:var(--c1);font-size:19px;font-weight:700}
+.hcard .hero{border-radius:0;margin:0;box-shadow:none}
+@media (max-width:700px){.cibar{padding:11px 16px}.cibar .ci{height:21px}.cibar .today{font-size:12px}.cibar .today b{font-size:15.5px}.cibar .today span{margin-left:4px;font-size:12.5px}}
 </style>
 </head>
 <body><script>siteNav()</script>
 <main class="wrap">
+  <div class="hcard">
+  <div class="cibar"><img class="ci" src="ci-hl.png" alt="HL D&amp;I Halla"><div class="today"><b id="tDate"></b><span id="tDay"></span></div></div>
   <section class="hero"><div class="ph ph1"></div><div class="ph ph2"></div><div class="ov"></div><span class="cap">현장 전경</span>
     <div>
       <div class="en">CONSTRUCTION SITE HEALTH MANAGEMENT</div>
       <h1 id="siteName"></h1>
       <div class="place"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="sitePlace"></span></div>
     </div>
-    <div class="today"><b id="tDate"></b><span id="tDay"></span></div>
   </section>
+  </div>
+
+  <section class="wk" id="wk" aria-label="재직 근로자 현황"></section>
 
   <section class="card" style="margin-bottom:18px">
     <div class="card-h"><h2>바로가기</h2><span class="muted">카드를 누르면 해당 화면으로 이동합니다</span></div>
@@ -120,20 +149,7 @@ button,input{font:inherit}
   </section>
 
 
-  <section class="set">
-    <div class="card">
-      <div class="card-h"><h2>화면 색상</h2><span class="muted" id="thName"></span></div>
-      <div class="sw" id="sw"></div>
-    </div>
-    <div class="card">
-      <div class="card-h"><h2>자료 백업</h2></div>
-      <div class="muted">모든 메뉴의 자료를 파일 하나(JSON)로 저장하거나, 그 파일로 되돌립니다. 한 달에 한 번쯤 받아 두세요.</div>
-      <div class="bk" style="margin-top:12px">
-        <button class="btn" id="fullBackup" type="button">⬇ 전체 백업</button>
-        <label class="btn" style="cursor:pointer">⬆ 백업 불러오기<input type="file" id="fullRestore" accept=".json,application/json" hidden></label>
-      </div>
-    </div>
-  </section>
+  <div class="bkline"><span>자료 백업</span><button class="lnk" id="fullBackup" type="button">⬇ 전체 백업</button><label class="lnk">⬆ 불러오기<input type="file" id="fullRestore" accept=".json,application/json" hidden></label></div>
 
   <p class="note">· 기상은 Open-Meteo 예보값(요죽5길 부근 격자)으로 현장 계측값이 아닙니다. 폭염 단계는 고용노동부 폭염 단계(체감온도 31·33·35·38℃), 한파는 기상청 한파특보 기준(아침 최저기온 −12℃·−15℃)을 참고해 표시합니다.<br>· 자료는 현장 공용 계정의 클라우드(Firebase)에 자동 저장되어, 어느 PC·휴대폰에서 로그인해도 같은 자료가 보입니다(왼쪽 아래 ‘☁ 저장됨’). 만일을 대비해 가끔 ‘전체 백업’ 파일도 보관해 주세요. (MSDS 원본 PDF 파일은 기기별로 저장되며 공유·백업되지 않습니다)</p>
 </main>
@@ -142,23 +158,21 @@ button,input{font:inherit}
 (function(){
 const $=id=>document.getElementById(id);
 const S=window.SITE;
-$('siteName').textContent=S.name; $('sitePlace').textContent=S.place;
+$('siteName').innerHTML=S.name.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace('신항 ','신항 <br class="mbr">'); $('sitePlace').textContent=S.place;
 const now=new Date(), DOW='일월화수목금토';
 $('tDate').textContent=`${now.getFullYear()}. ${now.getMonth()+1}. ${now.getDate()}.`;
 $('tDay').textContent=DOW[now.getDay()]+'요일';
 
+/* ---------- 재직 근로자 현황 ---------- */
+(function(){let W=[];try{W=JSON.parse(localStorage.getItem('workers_v1')||'[]')}catch(e){} if(!Array.isArray(W))W=[];
+ const t=new Date(),age=b=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(b||''))return null;const d=new Date(b+'T00:00');let a=t.getFullYear()-d.getFullYear();if(t.getMonth()<d.getMonth()||(t.getMonth()===d.getMonth()&&t.getDate()<d.getDate()))a--;return a};
+ const on=W.filter(w=>w.status!=='퇴직'),old=on.filter(w=>{const a=age(w.birth);return a!=null&&a>=60&&a<65}).length,vold=on.filter(w=>{const a=age(w.birth);return a!=null&&a>=65}).length,vul=on.filter(w=>(w.diseases||[]).length||w.diseaseEtc).length;
+ const it=(href,cls,l,sub,n)=>`<a class="wk-i ${cls}" href="${href}"><span>${l}${sub?` <small>${sub}</small>`:''}</span><b>${n}<small>명</small></b></a>`;
+ $('wk').innerHTML=`<div class="wk-h">${siteIcon('people',20)}<b>재직 근로자 현황</b></div>`+it('workers.html','','재직 근로자','',on.length)+it('workers.html#f=old','old','고령자','만 60~64세',old)+it('workers.html#f=vold','vold','초고령자','만 65세 이상',vold)+it('workers.html#f=vul','vul','취약근로자','지병 보유',vul);})();
+
 /* ---------- 바로가기 ---------- */
 $('tiles').innerHTML=SITE_MENU.filter(g=>g.g).flatMap(g=>g.items.map(it=>
   `<a class="tile" href="${it[0]}"><span class="ic">${siteIcon(it[2],28)}</span><span class="tg">${g.g}</span><span><b>${it[1]}</b><small>${it[3]||''}</small></span></a>`)).join('');
-
-/* ---------- 색상 ---------- */
-function drawSw(){
-  const cur=document.documentElement.getAttribute('data-theme');
-  $('sw').innerHTML=SITE_THEMES.map(t=>`<button type="button" data-t="${t.id}" class="${t.id===cur?'on':''}"><i><s style="background:${t.c1}"></s><s style="background:${t.c2}"></s><s style="background:${t.c1l}"></s></i>${t.name}</button>`).join('');
-  $('thName').textContent='현재: '+(SITE_THEMES.find(t=>t.id===cur)||{}).name;
-  $('sw').querySelectorAll('button').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.t,true);drawSw();});
-}
-drawSw();
 
 /* ---------- 기상 ---------- */
 const ICON={

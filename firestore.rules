@@ -1,0 +1,14 @@
+rules_version = '2';
+// 새만금항 신항 방파제(연장) 축조공사 보건관리 — Firestore 보안 규칙
+// 현장 공용 계정(gunsan@newport-hl.site)으로 로그인한 사람만 현장 자료를 읽고 쓸 수 있음
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /sites/gunsan/{document=**} {
+      allow read, write: if request.auth != null
+        && request.auth.token.email == 'gunsan@newport-hl.site';
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -355,7 +355,7 @@ const TIPS = {
   culture:"불합리한 지시나 불편한 분위기, 차별을 겪었다면 참지 말고 보건관리자나 고충처리 창구에 알려 주세요.",
 };
 const AGE_OPTS = ["20대 이하","30대","40대","50대","60대 이상"];
-const JOB_OPTS = ["형틀목공","철근","콘크리트·타설","조적·미장","방수","전기","설비·배관","도장","타일·석재","내장·수장","철거·해체","장비 운전","신호수·유도원","보통인부","관리·사무","기타"];
+const JOB_OPTS = ["해상","고압분사","DCM","사석쌓기","잠수부"];
 
 function r1(x){return Math.round(x*10)/10}
 function median(a){ if(!a.length) return 0; const s = [...a].sort((x,y)=>x-y), m = s.length>>1; return r1(s.length%2 ? s[m] : (s[m-1]+s[m])/2); }
@@ -475,7 +475,7 @@ ko:{
   levels:["정상","경계","고위험"],
   choices:["전혀 그렇지 않다","그렇지 않다","그렇다","매우 그렇다"],
   ages:["20대 이하","30대","40대","50대","60대 이상"],
-  jobs:["형틀목공","철근","콘크리트·타설","조적·미장","방수","전기","설비·배관","도장","타일·석재","내장·수장","철거·해체","장비 운전","신호수·유도원","보통인부","관리·사무","기타"],
+  jobs:["해상","고압분사","DCM","사석쌓기","잠수부"],jobDirect:"직접 입력",jobPh:"직접 입력하세요",
 },
 en:{
   langPick:"Language · 언어 선택", title:"Job Stress Survey",
@@ -499,7 +499,7 @@ en:{
   levels:["Normal","Caution","High risk"],
   choices:["Strongly disagree","Disagree","Agree","Strongly agree"],
   ages:["20s or younger","30s","40s","50s","60s or older"],
-  jobs:["Formwork carpenter","Rebar","Concrete pouring","Masonry/plastering","Waterproofing","Electrical","Plumbing/piping","Painting","Tile/stone","Interior finishing","Demolition","Equipment operator","Signal person/flagger","General laborer","Office/management","Other"],
+  jobs:["Marine work","High-pressure jet grouting","DCM (deep cement mixing)","Rubble mound placing","Diver"],jobDirect:"Enter directly",jobPh:"Type your work",
 },
 vi:{
   langPick:"Chọn ngôn ngữ · 언어 선택", title:"Khảo sát căng thẳng trong công việc",
@@ -523,7 +523,7 @@ vi:{
   levels:["Bình thường","Cần chú ý","Nguy cơ cao"],
   choices:["Hoàn toàn không đúng","Không đúng","Đúng","Rất đúng"],
   ages:["Dưới 30 tuổi","30–39 tuổi","40–49 tuổi","50–59 tuổi","Từ 60 tuổi"],
-  jobs:["Thợ cốp pha","Cốt thép","Đổ bê tông","Xây/trát","Chống thấm","Điện","Đường ống/cấp thoát nước","Sơn","Ốp lát gạch/đá","Hoàn thiện nội thất","Phá dỡ","Lái thiết bị","Xi nhan/điều tiết","Lao động phổ thông","Văn phòng/quản lý","Khác"],
+  jobs:["Công tác trên biển","Phun vữa áp lực cao","DCM (trộn xi măng sâu)","Xếp đá hộc","Thợ lặn"],jobDirect:"Nhập trực tiếp",jobPh:"Nhập công việc của bạn",
 },
 zh:{
   langPick:"选择语言 · 언어 선택", title:"职业压力问卷",
@@ -547,7 +547,7 @@ zh:{
   levels:["正常","注意","高风险"],
   choices:["完全不同意","不同意","同意","非常同意"],
   ages:["20多岁及以下","30多岁","40多岁","50多岁","60岁及以上"],
-  jobs:["模板木工","钢筋","混凝土浇筑","砌筑/抹灰","防水","电气","设备/管道","涂装","瓷砖/石材","室内装修","拆除","设备驾驶","信号员/引导员","普工","管理/办公","其他"],
+  jobs:["海上作业","高压喷射注浆","DCM(深层水泥搅拌)","抛石作业","潜水员"],jobDirect:"直接输入",jobPh:"请输入工种",
 },
 ru:{
   langPick:"Выбор языка · 언어 선택", title:"Опрос о стрессе на работе",
@@ -571,7 +571,7 @@ ru:{
   levels:["Норма","Внимание","Высокий риск"],
   choices:["Совсем не согласен","Не согласен","Согласен","Полностью согласен"],
   ages:["До 30 лет","30–39 лет","40–49 лет","50–59 лет","60 лет и старше"],
-  jobs:["Опалубщик","Арматурщик","Бетонные работы","Кладка/штукатурка","Гидроизоляция","Электромонтаж","Сантехника/трубопроводы","Покраска","Плитка/камень","Внутренняя отделка","Демонтаж","Оператор техники","Сигнальщик","Разнорабочий","Офис/управление","Другое"],
+  jobs:["Морские работы","Струйная цементация","DCM (глубинное смешивание)","Укладка каменной наброски","Водолаз"],jobDirect:"Ввести вручную",jobPh:"Введите вид работ",
 },
 si:{
   langPick:"භාෂාව තෝරන්න · 언어 선택", title:"රැකියා ආතති සමීක්ෂණය",
@@ -595,7 +595,7 @@ si:{
   levels:["සාමාන්‍ය","අවධානය","ඉහළ අවදානම"],
   choices:["කිසිසේත් එකඟ නැත","එකඟ නැත","එකඟයි","සම්පූර්ණයෙන්ම එකඟයි"],
   ages:["අවු. 30ට අඩු","අවු. 30–39","අවු. 40–49","අවු. 50–59","අවු. 60 හෝ වැඩි"],
-  jobs:["ෆෝම්වර්ක් වඩු","යකඩ (රීබාර්)","කොන්ක්‍රීට් දැමීම","ගඩොල් බැඳීම/බදාම","ජල ආරක්ෂණ","විදුලි","නළ/ජල නල","තීන්ත ආලේප","ටයිල්/ගල්","අභ්‍යන්තර නිමාව","කඩා ඉවත් කිරීම","යන්ත්‍ර ක්‍රියාකරු","සංඥා කරු","සාමාන්‍ය කම්කරු","කාර්යාල/කළමනාකරණ","වෙනත්"],
+  jobs:["මුහුදු වැඩ","අධි පීඩන ජෙට් ග්‍රවුටින්","DCM (ගැඹුරු සිමෙන්ති මිශ්‍රණය)","ගල් ඇතිරීම","කිමිදුම්කරු"],jobDirect:"අතින් ඇතුළත් කරන්න",jobPh:"ඔබේ වැඩ ඇතුළත් කරන්න",
 },
 ne:{
   langPick:"भाषा छान्नुहोस् · 언어 선택", title:"कामको तनाव सर्वेक्षण",
@@ -619,7 +619,7 @@ ne:{
   levels:["सामान्य","ध्यान दिनुपर्ने","उच्च जोखिम"],
   choices:["पूर्ण रूपमा असहमत","असहमत","सहमत","पूर्ण रूपमा सहमत"],
   ages:["३० वर्षभन्दा कम","३०–३९ वर्ष","४०–४९ वर्ष","५०–५९ वर्ष","६० वर्ष वा माथि"],
-  jobs:["फर्मवर्क सिकर्मी","छड (रिबार)","कंक्रिट ढलान","इँटा जोडाइ/प्लास्टर","वाटरप्रुफिङ","बिजुली","प्लम्बिङ/पाइप","रङरोगन","टायल/ढुङ्गा","भित्री फिनिसिङ","भत्काउने काम","उपकरण चालक","सिग्नल दिने","सामान्य मजदुर","कार्यालय/व्यवस्थापन","अन्य"],
+  jobs:["समुद्री काम","उच्च दबाब जेट ग्राउटिङ","DCM (गहिरो सिमेन्ट मिश्रण)","ढुङ्गा थुपार्ने काम","गोताखोर"],jobDirect:"आफैं लेख्नुहोस्",jobPh:"आफ्नो काम लेख्नुहोस्",
 },
 };
 const ITEMS_L = {
@@ -725,18 +725,18 @@ async function workerApp(siteId, siteObj){
       <label class="f">${t.age} <span style="color:var(--hi)">*</span></label>
       ${chips("age", t.ages, AGE_OPTS, i.age)}
       <label class="f">${t.company} <span style="color:var(--hi)">*</span></label>
-      ${comps.length ? `<select class="in" id="co"><option value="">${t.choose}</option>${comps.map(c=>`<option value="${esc(c)}" ${i.company===c?"selected":""}>${esc(c)}</option>`).join("")}<option value="기타" ${i.company==="기타"?"selected":""}>${t.other}</option></select>`
-                     : `<input class="in" id="co" value="${esc(i.company||"")}" placeholder="${esc(t.companyPh)}">`}
+      <input class="in" id="co" value="${esc(i.company||"")}" placeholder="${esc(t.companyPh)}" autocomplete="off">
       <label class="f">${t.job} <span style="color:var(--hi)">*</span></label>
-      <select class="in" id="jb"><option value="">${t.choose}</option>${JOB_OPTS.map((j,k)=>`<option value="${esc(j)}" ${i.job===j?"selected":""}>${esc(t.jobs[k])}${lang!=="ko"?" · "+esc(j):""}</option>`).join("")}</select>
+      <select class="in" id="jb"><option value="">${t.choose}</option>${JOB_OPTS.map((j,k)=>`<option value="${esc(j)}" ${i.job===j?"selected":""}>${esc(t.jobs[k])}${lang!=="ko"&&t.jobs[k]!==j?" · "+esc(j):""}</option>`).join("")}<option value="__direct" ${i.job&&!JOB_OPTS.includes(i.job)?"selected":""}>${esc(t.jobDirect||"직접 입력")}</option></select><input class="in" id="jbx" value="${esc(i.job&&!JOB_OPTS.includes(i.job)?i.job:"")}" placeholder="${esc(t.jobPh||"")}" style="margin-top:6px;${i.job&&!JOB_OPTS.includes(i.job)?"":"display:none"}">
       <div class="err" id="er"></div>
       <div class="row" style="margin-top:8px"><button class="btn" id="bk">${t.prev}</button><span class="sp"></span><button class="btn pri" id="nx" style="padding:13px 28px">${t.next}</button></div>
     </div></div>`;
     const keep = () => {
       if(!site.anonymous){ st.info.name = document.getElementById("nm").value.trim(); st.info.phone = document.getElementById("ph").value.trim(); }
-      st.info.company = document.getElementById("co").value.trim(); st.info.job = document.getElementById("jb").value;
+      st.info.company = document.getElementById("co").value.trim(); { const jb = document.getElementById("jb"); st.info.job = jb.value === "__direct" ? document.getElementById("jbx").value.trim() : jb.value; }
     };
     const ls = document.querySelector(".lgsel"); if(ls) ls.addEventListener("change", keep, {capture:true});
+    { const jbS = document.getElementById("jb"); if(jbS) jbS.addEventListener("change", () => { const x = document.getElementById("jbx"); x.style.display = jbS.value === "__direct" ? "" : "none"; if(jbS.value === "__direct") x.focus(); }); }
     document.querySelectorAll(".chips").forEach(g => g.addEventListener("click", e => {
       const b = e.target.closest(".chip"); if(!b) return;
       g.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b));

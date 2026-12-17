@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="site.css"><script src="site.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>근로자 이력관리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#1b2127;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;font-size:14.5px;line-height:1.5;word-break:keep-all;letter-spacing:-.2px}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:var(--c1);color:#fff}
+.top-in{max-width:1500px;margin:0 auto;padding:24px 28px 22px}
+.top .en{font-family:Montserrat,sans-serif;font-size:12px;letter-spacing:2.4px;color:var(--c2)}
+.top h1{margin:6px 0 4px;font-size:26px;font-weight:800;letter-spacing:-.6px}
+.top p{margin:0;color:rgba(255,255,255,.82);font-size:13.5px}
+.wrap{max-width:1500px;margin:0 auto;padding:18px 28px 60px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tab{border:1px solid #dfe3e6;background:#fff;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;color:#4a535c}
+.tab.on{background:var(--c1);border-color:var(--c1);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.st{background:#fff;border:1px solid #e3e6ea;border-radius:14px;padding:12px 16px;cursor:pointer;text-align:left;transition:border-color .15s}
+.st:hover,.st.on{border-color:var(--c1)}
+.st.on{box-shadow:inset 0 0 0 1px var(--c1)}
+.st span{display:block;font-size:12.5px;color:#6b747d;font-weight:600}
+.st b{font-size:24px;font-weight:800;letter-spacing:-.5px}
+.st small{font-size:12px;color:#8a929a;margin-left:3px}
+.st.old b{color:#b26b00}.st.vold b{color:#c0392b}.st.vul b{color:#7a3fb0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.in{border:1px solid #d5dae0;border-radius:9px;padding:8px 11px;background:#fff;min-width:0}
+.in:focus{outline:2px solid var(--c2);border-color:var(--c1)}
+.btn{border:1px solid #d5dae0;background:#fff;border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:700;white-space:nowrap}
+.btn:hover{border-color:var(--c1);color:var(--c1)}
+.btn.pri{background:var(--c1);border-color:var(--c1);color:#fff}.btn.pri:hover{background:var(--c1d);color:#fff}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+.btn.del{color:#b23b3b}
+.sp{flex:1}
+.card{background:#fff;border:1px solid #e3e6ea;border-radius:14px;overflow:hidden}
+.tw{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px;min-width:1280px}
+.t th{background:#f3f5f7;color:#4a535c;font-weight:700;font-size:12.5px;padding:9px 8px;border-bottom:1px solid #e3e6ea;text-align:center;white-space:nowrap}
+.t th.grp{border-bottom:1px solid #e3e6ea;background:#eceff2}
+.t td{padding:9px 8px;border-bottom:1px solid #eef0f2;text-align:center;vertical-align:middle}
+.t tr.row{cursor:pointer}.t tr.row:hover td{background:#f8f9fa}
+.t tr.out td{color:#9aa1a8}
+.t td.l{text-align:left}
+.t .nm{font-weight:700}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.p-on{background:#e6f4ec;color:#23744a}.p-off{background:#eef0f2;color:#7a838c}
+.p-old{background:#fdf1dc;color:#9a5c00}.p-vold{background:#fde8e4;color:#b3311d}.p-vul{background:#f2e9fb;color:#6a33a0}
+.dz{font-size:12.5px;color:#6a33a0}
+.ex{font-size:12.5px;line-height:1.35}.ex b{font-weight:700}.ex span{color:#6b747d}
+.muted{color:#8a929a;font-size:12.5px}
+.empty{padding:50px 20px;text-align:center;color:#8a929a}
+.cnt{font-weight:700;color:var(--c1)}
+.due{color:#c0392b;font-weight:700}
+/* 입력 창 */
+dialog{border:0;border-radius:18px;padding:0;width:min(920px,96vw);max-height:92vh;box-shadow:0 24px 70px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(20,26,32,.45)}
+.dh{display:flex;align-items:center;gap:10px;padding:16px 22px;border-bottom:1px solid #eef0f2;position:sticky;top:0;background:#fff;z-index:2}
+.dh h2{margin:0;font-size:18px;font-weight:800}
+.db{padding:16px 22px;overflow:auto;max-height:calc(92vh - 130px)}
+.df{display:flex;gap:8px;padding:12px 22px;border-top:1px solid #eef0f2;background:#fafbfc;position:sticky;bottom:0}
+.sec{margin:6px 0 10px;font-size:13px;font-weight:800;color:var(--c1)}
+.g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px;margin-bottom:14px}
+.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:#4a535c}
+.f .in{font-weight:400;font-size:14px;width:100%}
+.f.w2{grid-column:span 2}.f.w4{grid-column:1/-1}
+.agebox{display:flex;align-items:center;gap:8px;min-height:38px;font-size:14px;font-weight:700;color:#1b2127}
+.exams{display:grid;grid-template-columns:110px 1fr 1fr 1.6fr;gap:8px 10px;align-items:center;margin-bottom:14px}
+.exams .h{font-size:12px;font-weight:700;color:#6b747d}
+.exams .k{font-weight:800;font-size:13.5px}
+/* 질환 복수 선택 */
+.ms{position:relative}
+.ms>button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:6px;font-weight:400;font-size:14px;cursor:pointer}
+.ms>button .ph{color:#9aa1a8}
+.ms .pop{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid #d5dae0;border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.12);padding:6px;z-index:5;display:none}
+.ms.open .pop{display:block}
+.ms label{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;font-weight:500;font-size:14px;cursor:pointer;color:#1b2127}
+.ms label:hover{background:#f3f5f7}
+.ms input[type=checkbox]{width:17px;height:17px;accent-color:var(--c1)}
+.ms .etc{margin:4px 8px 6px;width:calc(100% - 16px)}
+@media (max-width:900px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.g{grid-template-columns:repeat(2,minmax(0,1fr))}.exams{grid-template-columns:1fr 1fr}.exams .h{display:none}.exams .k{grid-column:1/-1;margin-top:4px}.wrap,.top-in{padding-left:14px;padding-right:14px}}
+@media print{.tabs,.bar,.stats,.top,.btn{display:none!important}body{background:#fff}.card{border:0}table.t{min-width:0;font-size:9pt}}
+</style>
+</head>
+<body><script>siteNav()</script>
+<header class="top"><div class="top-in">
+  <div class="en">WORKER HISTORY MANAGEMENT</div>
+  <h1>근로자 이력관리</h1>
+  <p>재직·퇴직, 고령자(만 60세 이상)·초고령자(만 65세 이상)·취약근로자(지병 보유)를 한곳에서 관리하고 건강상담 기록과 연결합니다.</p>
+</div></header>
+<main class="wrap">
+  <div class="tabs"><button class="tab on" data-tab="all" type="button">전체 근로자</button><button class="tab" data-tab="vul" type="button">취약근로자 관리</button></div>
+  <div class="stats" id="stats"></div>
+  <div class="bar">
+    <input class="in" id="q" placeholder="이름·소속·공종 검색" style="width:220px">
+    <select class="in" id="fStatus"><option value="재직">재직만</option><option value="퇴직">퇴직만</option><option value="">재직+퇴직</option></select>
+    <span class="sp"></span>
+    <button class="btn" id="xlsx" type="button">엑셀로 내보내기</button>
+    <button class="btn pri" id="add" type="button">＋ 근로자 추가</button>
+  </div>
+  <div class="card"><div class="tw" id="list"></div></div>
+  <p class="muted" style="margin-top:10px">· 구분은 생년월일로 만 나이를 자동 계산해 정합니다 (만 60~64세 고령자, 만 65세 이상 초고령자). 질환을 하나라도 고르면 취약근로자로 분류됩니다.<br>· 상담 횟수·최근 상담일은 ‘건강상담 및 사후관리’에 저장된 기록에서 이름과 생년월일이 같은 기록을 찾아 보여줍니다.</p>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="frm" autocomplete="off">
+  <div class="dh"><h2 id="dTitle">근로자 추가</h2><span class="sp"></span><span id="dBadges"></span></div>
+  <div class="db">
+    <div class="sec">기본 정보</div>
+    <div class="g">
+      <label class="f">재직 여부<select class="in" name="status"><option>재직</option><option>퇴직</option></select></label>
+      <label class="f">관리번호<input class="in" name="no" inputmode="numeric" placeholder="비우면 자동"></label>
+      <label class="f">소속(협력회사)<input class="in" name="company" placeholder="업체명 직접 입력"></label>
+      <label class="f">공종<input class="in" name="work" data-work="1"></label>
+      <label class="f">성명<input class="in" name="name" required></label>
+      <label class="f">성별<select class="in" name="sex"><option value="">선택</option><option>남</option><option>여</option></select></label>
+      <label class="f">생년월일<input class="in" type="date" name="birth"></label>
+      <div class="f">만 나이 · 구분<div class="agebox" id="ageBox">-</div></div>
+      <label class="f">연락처<input class="in" name="phone" inputmode="tel" placeholder="010-0000-0000"></label>
+      <label class="f">국적<input class="in" name="nation" list="nations" placeholder="대한민국"></label>
+      <div class="f w2">질환 여부 (여러 개 선택)<div class="ms" id="ms"><button type="button" class="in" id="msBtn"><span class="ph">해당 없음</span><span>▾</span></button>
+        <div class="pop" id="msPop"></div></div></div>
+    </div>
+    <div class="sec">교육 · 자격 · 채용</div>
+    <div class="g">
+      <label class="f">기초안전보건교육 이수일<input class="in" type="date" name="eduDate"></label>
+      <label class="f w2">기타 자격증 취득<input class="in" name="certs" placeholder="예) 잠수기능사, 굴착기운전기능사"></label>
+      <label class="f">채용일<input class="in" type="date" name="hireDate"></label>
+    </div>
+    <div class="sec">건강진단</div>
+    <div class="exams">
+      <span class="h"></span><span class="h">검진일</span><span class="h">결과(판정)</span><span class="h">사후관리</span>
+      <span class="k">배치전 건강진단</span><input class="in" type="date" name="pre_date"><input class="in" name="pre_result" list="results"><input class="in" name="pre_follow" list="follows">
+      <span class="k">일반 건강진단</span><input class="in" type="date" name="gen_date"><input class="in" name="gen_result" list="results"><input class="in" name="gen_follow" list="follows">
+      <span class="k">특수 건강진단</span><input class="in" type="date" name="spe_date"><input class="in" name="spe_result" list="results"><input class="in" name="spe_follow" list="follows">
+    </div>
+    <div class="sec">비고</div>
+    <textarea class="in" name="note" rows="2" style="width:100%"></textarea>
+  </div>
+  <div class="df">
+    <button class="btn del" id="dDel" type="button">삭제</button>
+    <button class="btn" id="dConsult" type="button">건강상담 기록 쓰기 →</button>
+    <span class="sp"></span>
+    <button class="btn" value="cancel" formnovalidate>취소</button>
+    <button class="btn pri" id="dSave" type="button">저장</button>
+  </div>
+</form></dialog>
+<datalist id="nations"><option>대한민국</option><option>베트남</option><option>중국</option><option>우즈베키스탄</option><option>네팔</option><option>스리랑카</option><option>캄보디아</option><option>인도네시아</option><option>필리핀</option><option>태국</option><option>미얀마</option><option>몽골</option></datalist>
+<datalist id="results"><option>A (정상)</option><option>B (경계)</option><option>C1</option><option>C2</option><option>D1</option><option>D2</option><option>R</option><option>CN</option><option>DN</option><option>업무수행 적합</option><option>조건부 적합</option></datalist>
+<datalist id="follows"><option>필요 없음</option><option>건강상담</option><option>추적검사</option><option>보호구 착용</option><option>근무 중 치료</option><option>근로시간 단축</option><option>작업 전환</option></datalist>
+
+<script>
+(function(){
+'use strict';
+const KEY='workers_v1', CONSULT_KEY='eunchong_busan_aftercare_v1_history';
+const DISEASES=['고혈압','당뇨','고지혈증','심혈관계질환','간장질환'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let W=[]; try{W=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(W))W=[]}catch(e){W=[]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(W))}catch(e){alert('저장하지 못했습니다.')}};
+let tab='all', filt='', editing=null;
+
+/* 만 나이 · 구분 */
+function age(b){ if(!/^\d{4}-\d{2}-\d{2}$/.test(b||''))return null; const d=new Date(b+'T00:00'),t=new Date(); let a=t.getFullYear()-d.getFullYear(); if(t.getMonth()<d.getMonth()||(t.getMonth()===d.getMonth()&&t.getDate()<d.getDate()))a--; return a; }
+function cls(w){ const a=age(w.birth); return a==null?'':a>=65?'초고령자':a>=60?'고령자':''; }
+const dz=w=>[...(w.diseases||[]),...(w.diseaseEtc?[w.diseaseEtc]:[])];
+const vul=w=>dz(w).length>0;
+function badges(w){ const c=cls(w); return (c?`<span class="pill ${c==='초고령자'?'p-vold':'p-old'}">${c}</span> `:'')+(vul(w)?'<span class="pill p-vul">취약</span>':''); }
+
+/* 건강상담 기록 연결 */
+function consults(){ try{const h=JSON.parse(localStorage.getItem(CONSULT_KEY)||'[]');return Array.isArray(h)?h.filter(x=>x&&x.state):[]}catch(e){return []} }
+function cinfo(w,H){ const m=H.filter(x=>(x.state.name||'').trim()===(w.name||'').trim()&&(!w.birth||!x.state.birth||x.state.birth===w.birth)).sort((a,b)=>String(b.state.date).localeCompare(String(a.state.date)));
+  return {n:m.length,last:m[0]?m[0].state.date:'',next:m[0]?(m[0].state.followDate||''):''}; }
+
+function stats(){
+  const on=W.filter(w=>w.status!=='퇴직');
+  const S=[['재직','재직 근로자',on.length,''],['old','고령자 <small>만 60~64세</small>',on.filter(w=>cls(w)==='고령자').length,'old'],['vold','초고령자 <small>만 65세 이상</small>',on.filter(w=>cls(w)==='초고령자').length,'vold'],['vul','취약근로자 <small>지병 보유</small>',on.filter(vul).length,'vul'],['퇴직','퇴직',W.length-on.length,'']];
+  $('stats').innerHTML=S.map(([k,l,n,c])=>`<button type="button" class="st ${c} ${filt===k?'on':''}" data-f="${k}"><span>${l}</span><b>${n}</b><small>명</small></button>`).join('');
+  $('stats').querySelectorAll('.st').forEach(b=>b.onclick=()=>{const k=b.dataset.f; filt=filt===k?'':k; if(k==='퇴직'){$('fStatus').value=filt?'퇴직':'재직'} else if(filt){$('fStatus').value='재직'} if(k==='vul'&&filt){setTab('vul');return} render();});
+}
+function rows(){
+  const q=$('q').value.trim(), st=$('fStatus').value;
+  return W.filter(w=>(!st||((w.status||'재직')===st))&&(!q||[w.name,w.company,w.work].some(v=>(v||'').includes(q)))
+    &&(!filt||filt==='재직'||filt==='퇴직'||(filt==='old'&&cls(w)==='고령자')||(filt==='vold'&&cls(w)==='초고령자')||(filt==='vul'&&vul(w))))
+   .sort((a,b)=>(+a.no||1e9)-(+b.no||1e9));
+}
+const ex=(d,r,f)=>d||r||f?`<div class="ex"><b>${esc(d||'-')}</b><br><span>${esc([r,f].filter(Boolean).join(' · '))}</span></div>`:'<span class="muted">-</span>';
+function render(){
+  stats(); const R=rows(), H=consults(), today=new Date().toISOString().slice(0,10);
+  if(tab==='vul'){
+    const V=R.filter(vul);
+    $('list').innerHTML=V.length?`<table class="t" style="min-width:980px"><tr><th>관리번호</th><th>구분</th><th>성명</th><th>소속</th><th>공종</th><th>만 나이</th><th>질환</th><th>상담 횟수</th><th>최근 상담일</th><th>다음 상담 예정</th><th></th></tr>${V.map(w=>{const c=cinfo(w,H),a=age(w.birth);
+      return `<tr class="row" data-id="${w.id}"><td>${esc(w.no)}</td><td>${badges(w)}</td><td class="nm">${esc(w.name)}</td><td>${esc(w.company)}</td><td>${esc(w.work)}</td><td>${a??'-'}</td><td class="l dz">${esc(dz(w).join(', '))}</td><td class="cnt">${c.n}</td><td>${esc(c.last||'-')}</td><td class="${c.next&&c.next<today?'due':''}">${esc(c.next||(c.n?'-':'상담 필요'))}</td><td><button class="btn sm" type="button" data-consult="${w.id}">상담 쓰기</button></td></tr>`}).join('')}</table>`
+      :'<div class="empty">지병이 있는 재직 근로자가 없습니다.<br>근로자 정보에서 ‘질환 여부’를 고르면 이곳에 나옵니다.</div>';
+  } else {
+    $('list').innerHTML=R.length?`<table class="t"><tr><th rowspan="2">관리번호</th><th rowspan="2">구분</th><th rowspan="2">소속</th><th rowspan="2">공종</th><th rowspan="2">성명</th><th rowspan="2">성별</th><th rowspan="2">만 나이</th><th rowspan="2">생년월일</th><th rowspan="2">연락처</th><th rowspan="2">질환 여부</th><th rowspan="2">기초교육<br>이수일</th><th rowspan="2">채용일</th><th class="grp" colspan="3">건강진단 (검진일 · 결과 · 사후관리)</th><th rowspan="2">상담</th></tr><tr><th>배치전</th><th>일반</th><th>특수</th></tr>
+      ${R.map(w=>{const c=cinfo(w,H),a=age(w.birth);return `<tr class="row ${w.status==='퇴직'?'out':''}" data-id="${w.id}"><td><span class="pill ${w.status==='퇴직'?'p-off':'p-on'}">${esc(w.status||'재직')}</span> ${esc(w.no)}</td><td>${badges(w)}</td><td>${esc(w.company)}</td><td>${esc(w.work)}</td><td class="nm">${esc(w.name)}</td><td>${esc(w.sex)}</td><td>${a??'-'}</td><td>${esc(w.birth)}</td><td>${esc(w.phone)}</td><td class="l dz">${esc(dz(w).join(', '))}</td><td>${esc(w.eduDate)}</td><td>${esc(w.hireDate)}</td><td>${ex(w.pre_date,w.pre_result,w.pre_follow)}</td><td>${ex(w.gen_date,w.gen_result,w.gen_follow)}</td><td>${ex(w.spe_date,w.spe_result,w.spe_follow)}</td><td>${c.n?`<span class="cnt">${c.n}회</span><br><span class="muted">${esc(c.last)}</span>`:'<span class="muted">-</span>'}</td></tr>`}).join('')}</table>`
+      :'<div class="empty">등록된 근로자가 없습니다.<br>오른쪽 위 ‘＋ 근로자 추가’를 눌러 등록하세요.</div>';
+  }
+  $('list').querySelectorAll('tr.row').forEach(tr=>tr.onclick=e=>{ if(e.target.dataset.consult)return; open(W.find(w=>w.id===tr.dataset.id)); });
+  $('list').querySelectorAll('[data-consult]').forEach(b=>b.onclick=e=>{e.stopPropagation(); goConsult(b.dataset.consult);});
+}
+function setTab(t){ tab=t; document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); render(); }
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{ if(b.dataset.tab!=='vul'&&filt==='vul')filt=''; setTab(b.dataset.tab); });
+$('q').oninput=render; $('fStatus').onchange=render;
+
+/* 질환 복수 선택 */
+let sel=[], etc='';
+function drawMs(){
+  $('msPop').innerHTML=DISEASES.map(d=>`<label><input type="checkbox" value="${d}" ${sel.includes(d)?'checked':''}>${d}</label>`).join('')+`<input class="in etc" id="msEtc" placeholder="그 밖의 질환 (직접 입력)" value="${esc(etc)}">`;
+  $('msPop').querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>{sel=DISEASES.filter(d=>$('msPop').querySelector(`input[value="${d}"]`).checked);msLabel();});
+  $('msEtc').oninput=e=>{etc=e.target.value;msLabel();}; msLabel();
+}
+function msLabel(){ const all=[...sel,...(etc.trim()?[etc.trim()]:[])]; $('msBtn').firstElementChild.outerHTML=all.length?`<span>${esc(all.join(', '))}</span>`:'<span class="ph">해당 없음</span>'; liveAge(); }
+$('msBtn').onclick=()=>$('ms').classList.toggle('open');
+document.addEventListener('click',e=>{ if(!$('ms').contains(e.target))$('ms').classList.remove('open'); });
+
+/* 입력 창 */
+const F=()=>$('frm').elements;
+function liveAge(){ const b=F().birth.value, a=age(b), tmp={birth:b,diseases:sel,diseaseEtc:etc.trim()}; $('ageBox').innerHTML=a==null?'<span class="muted">생년월일을 넣으면 자동 계산</span>':`만 ${a}세 ${badges(tmp)||'<span class="muted">(일반)</span>'}`; $('dBadges').innerHTML=badges(tmp); }
+function open(w){
+  editing=w||null; const f=F(); $('frm').reset();
+  ['status','no','company','work','name','sex','birth','phone','nation','eduDate','certs','hireDate','pre_date','pre_result','pre_follow','gen_date','gen_result','gen_follow','spe_date','spe_result','spe_follow','note'].forEach(k=>{ if(f[k]) f[k].value=w?(w[k]||''):(k==='status'?'재직':''); });
+  f.work.dispatchEvent(new Event('ws-sync')); sel=w?[...(w.diseases||[])]:[]; etc=w?(w.diseaseEtc||''):''; drawMs();
+  $('dTitle').textContent=w?`${w.name} — 근로자 정보`:'근로자 추가'; $('dDel').style.display=w?'':'none'; $('dConsult').style.display=w?'':'none';
+  liveAge(); $('dlg').showModal();
+}
+F().birth.addEventListener('input',liveAge); F().birth.addEventListener('change',liveAge);
+$('add').onclick=()=>open(null);
+$('dSave').onclick=()=>{
+  const f=F(); if(!f.name.value.trim()){alert('성명을 입력해 주세요.');f.name.focus();return}
+  const o=editing||{id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
+  ['status','no','company','work','name','sex','birth','phone','nation','eduDate','certs','hireDate','pre_date','pre_result','pre_follow','gen_date','gen_result','gen_follow','spe_date','spe_result','spe_follow','note'].forEach(k=>o[k]=(f[k].value||'').trim());
+  if(!o.no) o.no=String(Math.max(0,...W.map(w=>+w.no||0))+1);
+  o.diseases=[...sel]; o.diseaseEtc=etc.trim(); o.updatedAt=new Date().toISOString();
+  if(!editing) W.push(o); save(); $('dlg').close(); render();
+};
+$('dDel').onclick=()=>{ if(!editing||!confirm(`${editing.name} 님의 정보를 삭제할까요?\n(퇴직자는 삭제 대신 ‘재직 여부’를 퇴직으로 바꾸면 기록이 남습니다)`))return; W=W.filter(w=>w!==editing); save(); $('dlg').close(); render(); };
+$('dConsult').onclick=()=>{ if(editing) goConsult(editing.id); };
+function goConsult(id){ location.href='aftercare.html#worker='+encodeURIComponent(id); }
+
+/* 엑셀 내보내기 (인원관리대장 형태) */
+$('xlsx').onclick=async()=>{
+  if(!window.XLSX){ await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);}).catch(()=>{}); }
+  if(!window.XLSX){ alert('엑셀 도구를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'); return; }
+  const R=rows(), H=[['<인원관리대장> '+((window.SITE&&SITE.name)||'')],['재직여부','관리번호','구분','소속','공종','성명','성별','연령(만)','생년월일','연락처','국적','질환여부','기초안전보건교육 이수일','기타 자격증','채용일','배치전 검진일','배치전 결과','배치전 사후관리','일반 검진일','일반 결과','일반 사후관리','특수 검진일','특수 결과','특수 사후관리','비고']];
+  R.forEach(w=>H.push([w.status||'재직',w.no,cls(w),w.company,w.work,w.name,w.sex,age(w.birth)??'',w.birth,w.phone,w.nation,dz(w).join(', '),w.eduDate,w.certs,w.hireDate,w.pre_date,w.pre_result,w.pre_follow,w.gen_date,w.gen_result,w.gen_follow,w.spe_date,w.spe_result,w.spe_follow,w.note]));
+  const ws=XLSX.utils.aoa_to_sheet(H); ws['!cols']=H[1].map((h,i)=>({wch:[8,8,8,14,10,10,5,7,11,14,10,22,13,18,11,11,10,12,11,10,12,11,10,12,20][i]})); ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:24}}];
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'인원관리대장');
+  const d=new Date(); XLSX.writeFile(wb,`인원관리대장_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.xlsx`);
+};
+if(/[?&#]tab=vul/.test(location.href))tab='vul';
+const m=location.href.match(/[?&#]f=(old|vold|vul)/); if(m){filt=m[1]; if(filt==='vul')tab='vul';}
+setTab(tab);
+})();
+</script>
+</body>
+</html>

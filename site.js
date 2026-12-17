@@ -17,6 +17,9 @@
     lat: 35.9645, lon: 126.5945   // 군산 오식도동(요죽5길) 부근 — 기상 예보용 대략 좌표
   };
 
+  /* ---------------- 공종 목록 (모든 서식 공통) ---------------- */
+  SITE.works = ['해상', '고압분사', 'DCM', '사석쌓기', '잠수부'];
+
   /* ---------------- 1) 전용 저장 공간 ---------------- */
   var P = 'smg:';
   try {
@@ -80,6 +83,7 @@
 
   /* ---------------- 3) 공통 메뉴 ---------------- */
   var I = {
+    people: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.8" cy="9.3" r="2.5"/><path d="M15.6 14.2c2.6.1 4.3 1.8 4.9 4.6"/>',
     home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
     care: '<path d="M20.8 8.6a5 5 0 0 0-8.8-3.2 5 5 0 0 0-8.8 3.2c0 5.6 8.8 11.4 8.8 11.4s8.8-5.8 8.8-11.4z"/><path d="M8 11.5h2.2l1.3-2.2 1.8 4.4 1.3-2.2H17"/>',
     cardio: '<path d="M12 21s-8.5-5.4-8.5-11.2A4.6 4.6 0 0 1 12 7.2a4.6 4.6 0 0 1 8.5 2.6C20.5 15.6 12 21 12 21z"/><path d="M12 7.2V4M9.5 3.5h5"/>',
@@ -95,6 +99,7 @@
   var MENU = W.SITE_MENU = [
     { g: '', items: [['index.html', '대시보드', 'home']] },
     { g: '건강관리', items: [
+      ['workers.html', '근로자 이력관리', 'people', '재직·고령자·취약근로자·건강진단 이력'],
       ['aftercare.html', '건강상담 및 사후관리', 'care', '상담 기록·사후관리·보호구 교육'],
       ['cardio.html', '뇌심혈관 위험평가', 'cardio', '검진 수치로 발병위험도 자동 계산'],
       ['stress.html', '직무스트레스 평가', 'stress', 'KOSS 단축형 · 근로자 QR 설문'],
@@ -128,3 +133,57 @@
     D.body.insertBefore(box, D.body.firstChild);
   };
 })(window);
+
+/* ---------------- 공종 칸 → 드롭다운 (목록 + 직접 입력) ---------------- */
+(function (W) {
+  'use strict';
+  var D = W.document;
+  var SEL = ['#e_trade', '#eProcess', 'input[data-k="dae"]', 'input[data-work]'];   // 교육일지 공종 · CHARM 공정 · 위험성평가 공종(대)
+  var CUSTOM = '__direct';
+  var css = D.createElement('style');
+  css.textContent = '@media screen{.ws-hide{display:none!important}.ws-sel+input:not(.ws-hide){margin-top:6px}}' +
+    '.ws-sel{width:100%;box-sizing:border-box;cursor:pointer}@media print{.ws-sel{display:none!important}}';
+  (D.head || D.documentElement).appendChild(css);
+  var fire = function (el) { ['input', 'change'].forEach(function (t) { el.dispatchEvent(new Event(t, { bubbles: true })); }); };
+  var list = [];
+  function sync(o) {
+    var v = (o.inp.value || '').trim(), works = W.SITE.works;
+    if (!v) { o.sel.value = o.direct ? CUSTOM : ''; }
+    else if (works.indexOf(v) >= 0) { o.sel.value = v; o.direct = false; }
+    else { o.sel.value = CUSTOM; o.direct = true; }
+    o.inp.classList.toggle('ws-hide', o.sel.value !== CUSTOM);
+    o.last = o.inp.value;
+  }
+  function enhance(inp) {
+    if (inp.dataset.ws) return; inp.dataset.ws = '1';
+    var sel = D.createElement('select');
+    sel.className = (inp.className ? inp.className + ' ' : '') + 'ws-sel';
+    sel.setAttribute('aria-label', '공종 선택');
+    sel.innerHTML = '<option value="">공종 선택</option>' + W.SITE.works.map(function (w) { return '<option value="' + w + '">' + w + '</option>'; }).join('') +
+      '<option value="' + CUSTOM + '">직접 입력</option>';
+    inp.parentNode.insertBefore(sel, inp);
+    if (!inp.placeholder) inp.placeholder = '공종을 직접 입력하세요';
+    var o = { inp: inp, sel: sel, direct: false, last: null };
+    sel.addEventListener('change', function (e) {
+      e.stopPropagation();
+      if (sel.value === CUSTOM) {
+        o.direct = true; if (W.SITE.works.indexOf(inp.value.trim()) >= 0) { inp.value = ''; fire(inp); }
+        inp.classList.remove('ws-hide'); inp.focus();
+      } else { o.direct = false; inp.value = sel.value; inp.classList.add('ws-hide'); fire(inp); }
+      o.last = inp.value;
+    });
+    sel.addEventListener('input', function (e) { e.stopPropagation(); });
+    inp.addEventListener('input', function () { o.last = inp.value; });
+    inp.addEventListener('ws-sync', function () { sync(o); });
+    sync(o); list.push(o);
+  }
+  function scan() { SEL.forEach(function (q) { D.querySelectorAll(q).forEach(enhance); }); }
+  function start() {
+    scan();
+    new MutationObserver(function () { clearTimeout(start.t); start.t = setTimeout(scan, 30); }).observe(D.body, { childList: true, subtree: true });
+    // 화면이 공종 값을 다시 채운 경우(불러오기 등)에 맞춰 드롭다운도 바꿈
+    setInterval(function () { list = list.filter(function (o) { return D.contains(o.inp); }); list.forEach(function (o) { if (o.inp.value !== o.last && D.activeElement !== o.inp) sync(o); }); }, 700);
+  }
+  D.readyState === 'loading' ? D.addEventListener('DOMContentLoaded', start) : start();
+})(window);
+

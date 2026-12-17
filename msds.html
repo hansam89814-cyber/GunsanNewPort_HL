@@ -98,7 +98,7 @@ body{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif
   <div class="panel">
     <div class="defaults defaults2">
       <div class="f"><label for="dSite">현장명 (엑셀 시트 이름)</label><input id="dSite"></div>
-      <div class="f"><label>협력업체 (기본값)</label><div id="dVendorBox"></div><input id="dVendor" type="hidden"></div>
+      <div class="f"><label for="dVendor">협력업체 (기본값)</label><input id="dVendor" placeholder="업체명 직접 입력" autocomplete="off"></div>
       <div class="f"><label>공종 (기본값)</label><div id="dWorkBox"></div><input id="dWork" type="hidden"></div>
       <span class="legend">새로 올리는 MSDS에 기본값이 들어갑니다. 제품별로 다시 고칠 수 있습니다.</span>
     </div>
@@ -790,12 +790,7 @@ const DEFAULT_SITE_NAME = '새만금항 신항 방파제(연장) 축조공사';
 /* 협력업체 목록: 이 현장에서 직접 입력한 업체가 저장되어 다음부터 목록에 나옴 */
 let COMPANIES = (() => { try { return JSON.parse(localStorage.getItem('msds_vendors') || '[]'); } catch (e) { return []; } })();
 function rememberVendor(v) { v = (v || '').trim(); if (!v || COMPANIES.includes(v)) return; COMPANIES.push(v); COMPANIES.sort((a, b) => a.localeCompare(b, 'ko')); try { localStorage.setItem('msds_vendors', JSON.stringify(COMPANIES)); } catch (e) { } }
-const WORKS = {
-  '공통·가설': ['가설공사', '비계공사', '시스템비계', '시스템동바리', '안전시설물공사', '가설사무실·숙소', '가설울타리(가설방음벽)', '가설전기', '가설용수', '가설도로', '세륜·환경시설', '비산먼지 방지시설', '타워크레인 설치·해체', '건설용 리프트(호이스트)', '측량', '계측관리', '현장 정리·청소', '준공청소', '양중작업', '용접작업', '장비 정비·유지'],
-  '건축': ['철거공사', '해체공사', '석면해체·제거공사', '토공사', '흙막이공사', '파일(기초말뚝)공사', '기초공사', '철근콘크리트공사', '거푸집공사', '갱폼공사', '알루미늄폼(알폼)공사', '철근공사', '콘크리트공사', '철골공사', '철골 내화피복공사', '데크플레이트공사', 'PC(프리캐스트)공사', '조적공사', '미장공사', '견출공사', '방수공사', '타일공사', '석공사', '목공사', '수장공사', '경량철골(천장)공사', '석고보드공사', '건식벽체공사', '도장공사', '외벽 뿜칠공사', '금속공사', '창호공사', '유리공사', '커튼월공사', '판넬(샌드위치패널)공사', '지붕공사', '홈통공사', '단열공사', '실링(코킹)공사', '도배공사', '바닥재공사', '에폭시·바닥코팅공사', '액체방수·우레탄방수', '시트방수', '실내건축(인테리어)공사', '가구공사', '주방가구공사', '욕실(UBR)공사', '승강기설치공사', '주차장 바닥공사', '부대토목공사', '외부 조경·포장'],
-  '토목': ['토공사(절토·성토)', '벌개제근', '발파공사', '암 굴착(브레이커)', '터널공사(NATM)', '터널 굴착·발파', '숏크리트공사', '록볼트공사', '터널 라이닝·방수', '개착식 구조물공사', '지하차도공사', '교량공사', '교량 하부공(교각·교대)', '교량 상부공(거더 설치)', 'PSC 거더공사', '강교공사', '교면방수·포장', '교량받침·신축이음', '현장타설말뚝(RCD·올케이싱)', 'PHC 파일공사', '강관파일공사', '흙막이(CIP·SCW·H-Pile)', '지하연속벽(슬러리월)', '지반그라우팅', '연약지반개량', '옹벽공사', '보강토옹벽', '비탈면 보강(사면보호)', '낙석방지시설', '배수공사', '암거(박스컬버트)공사', '관로공사', '상수도공사', '하수도공사(우수·오수)', '노반공사', '보조기층공사', '아스팔트 포장공사', '콘크리트 포장공사', '차선도색', '방호울타리(가드레일)', '중앙분리대', '방음벽공사', '교통안전시설(표지판)', '도로조명·신호', '하천·호안공사', '준설공사', '항만공사', '철도 궤도공사', '철근 가공·조립', '강재 가설구조물'],
-  '설비·전기·소방·조경': ['기계설비공사', '위생설비공사', '배관공사', '냉난방(공조)공사', '덕트공사', '보온공사', '가스설비공사', '소방설비공사', '소방전기공사', '전기공사', '통신공사', '정보통신공사', 'CCTV·보안설비', '태양광설비', '조경공사', '조경식재', '조경시설물'],
-};
+const WORKS = { '공종': (window.SITE && SITE.works) || ['해상', '고압분사', 'DCM', '사석쌓기', '잠수부'] };
 const WORK_OPTS = Object.entries(WORKS).flatMap(([g, l]) => l.map(v => ({ v, g })));
 /* 대장에 이미 쓴 협력업체(직접 입력한 업체 포함)도 목록에 함께 보여줌 */
 function vendorOpts() {
@@ -1110,7 +1105,7 @@ function render() {
     return `<div class="card">
     <div class="top"><span class="ttl">${no}. ${esc(p.product || '(제품명)')}${p.parsed && p.parsed.ocr ? ' <span class="badge b-warn">스캔본 글자인식 — 원본과 꼭 대조</span>' : ''}${p.parsed && p.parsed.comp && p.parsed.comp.loose && !p.parsed.ocr ? ' <span class="badge b-warn">표 모양이 특이해 CAS 기준으로 읽음 — 확인 필요</span>' : ''}${!VIEW && p.vendor ? ` <span class="badge b-info">${esc(p.vendor)}</span>` : ''}</span><span class="src">${esc(p.file || '직접 입력')} ${p.hasPdf ? `<a class="btn sm" style="text-decoration:none" href="warning.html#pdf=${encodeURIComponent(p.id)}">경고표지·관리요령 만들기</a>` : ''} <button class="btn sm" onclick="delProd(${pi})">삭제</button></span></div>
     <div class="hd">
-      ${fieldP(pi, 'product', '제품명', 'wide')}${fieldP(pi, 'maker', '제조업체')}<div class="f"><label>협력업체</label><div class="cbHost" data-cp="${pi}" data-ck="vendor"></div></div><div class="f"><label>공종</label><div class="cbHost" data-cp="${pi}" data-ck="work"></div></div>
+      ${fieldP(pi, 'product', '제품명', 'wide')}${fieldP(pi, 'maker', '제조업체')}${fieldP(pi, 'vendor', '협력업체')}<div class="f"><label>공종</label><div class="cbHost" data-cp="${pi}" data-ck="work"></div></div>
       ${fieldP(pi, 'use', '사용 용도', 'wide')}
       <div class="f"><label>인화성</label><select data-p="${pi}" data-k="flam"><option ${p.flam === 'O' ? 'selected' : ''}>O</option><option value="" ${p.flam !== 'O' ? 'selected' : ''}>-</option></select></div>
       ${fieldP(pi, 'rev', 'MSDS 개정일자', '', 'date')}${fieldP(pi, 'cmr', 'CMR(발암·변이·생식)', 'wide')}
@@ -1384,8 +1379,8 @@ const dSite = document.getElementById('dSite'), dVendor = document.getElementByI
   dSite.value = d.site || DEFAULT_SITE_NAME;
   dVendor.value = d.vendor || ''; dWork.value = d.work || '';
   dSite.onchange = save;
+  dVendor.oninput = save; dVendor.onchange = () => { dVendor.value = dVendor.value.trim(); save(); };
   const drawDefaults = () => {
-    combo(document.getElementById('dVendorBox'), vendorOpts(), dVendor.value, v => { dVendor.value = v; rememberVendor(v); save(); drawDefaults(); }, '업체 선택·검색');
     combo(document.getElementById('dWorkBox'), workOpts(), dWork.value, v => { dWork.value = v; save(); drawDefaults(); }, '공종 선택·검색');
   };
   drawDefaults();
