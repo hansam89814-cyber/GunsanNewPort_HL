@@ -81,6 +81,9 @@ dialog::backdrop{background:rgba(20,26,32,.45)}
 .ms label{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;font-weight:500;font-size:14px;cursor:pointer;color:#1b2127}
 .ms label:hover{background:#f3f5f7}
 .ms input[type=checkbox]{width:17px;height:17px;accent-color:var(--c1)}
+.cert{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 34px;gap:8px;margin-bottom:6px;align-items:center}
+.cert .x{border:0;background:none;color:#b23b3b;cursor:pointer;font-size:16px}
+.ct{font-size:12.5px;line-height:1.4;text-align:left}.ct span{color:#6b747d}
 .ms .etc{margin:4px 8px 6px;width:calc(100% - 16px)}
 @media (max-width:900px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.g{grid-template-columns:repeat(2,minmax(0,1fr))}.exams{grid-template-columns:1fr 1fr}.exams .h{display:none}.exams .k{grid-column:1/-1;margin-top:4px}.wrap,.top-in{padding-left:14px;padding-right:14px}}
 @media print{.tabs,.bar,.stats,.top,.btn{display:none!important}body{background:#fff}.card{border:0}table.t{min-width:0;font-size:9pt}}
@@ -127,8 +130,12 @@ dialog::backdrop{background:rgba(20,26,32,.45)}
     <div class="sec">교육 · 자격 · 채용</div>
     <div class="g">
       <label class="f">기초안전보건교육 이수일<input class="in" type="date" name="eduDate"></label>
-      <label class="f w2">기타 자격증 취득<input class="in" name="certs" placeholder="예) 잠수기능사, 굴착기운전기능사"></label>
       <label class="f">채용일<input class="in" type="date" name="hireDate"></label>
+      <input type="hidden" name="certs">
+      <div class="f w4">기타 자격증 취득 · 취득일
+        <div id="certBox"></div>
+        <div><button class="btn sm" id="certAdd" type="button">＋ 자격증 추가</button></div>
+      </div>
     </div>
     <div class="sec">건강진단</div>
     <div class="exams">
@@ -196,8 +203,8 @@ function render(){
       return `<tr class="row" data-id="${w.id}"><td>${esc(w.no)}</td><td>${badges(w)}</td><td class="nm">${esc(w.name)}</td><td>${esc(w.company)}</td><td>${esc(w.work)}</td><td>${a??'-'}</td><td class="l dz">${esc(dz(w).join(', '))}</td><td class="cnt">${c.n}</td><td>${esc(c.last||'-')}</td><td class="${c.next&&c.next<today?'due':''}">${esc(c.next||(c.n?'-':'상담 필요'))}</td><td><button class="btn sm" type="button" data-consult="${w.id}">상담 쓰기</button></td></tr>`}).join('')}</table>`
       :'<div class="empty">지병이 있는 재직 근로자가 없습니다.<br>근로자 정보에서 ‘질환 여부’를 고르면 이곳에 나옵니다.</div>';
   } else {
-    $('list').innerHTML=R.length?`<table class="t"><tr><th rowspan="2">관리번호</th><th rowspan="2">구분</th><th rowspan="2">소속</th><th rowspan="2">공종</th><th rowspan="2">성명</th><th rowspan="2">성별</th><th rowspan="2">만 나이</th><th rowspan="2">생년월일</th><th rowspan="2">연락처</th><th rowspan="2">질환 여부</th><th rowspan="2">기초교육<br>이수일</th><th rowspan="2">채용일</th><th class="grp" colspan="3">건강진단 (검진일 · 결과 · 사후관리)</th><th rowspan="2">상담</th></tr><tr><th>배치전</th><th>일반</th><th>특수</th></tr>
-      ${R.map(w=>{const c=cinfo(w,H),a=age(w.birth);return `<tr class="row ${w.status==='퇴직'?'out':''}" data-id="${w.id}"><td><span class="pill ${w.status==='퇴직'?'p-off':'p-on'}">${esc(w.status||'재직')}</span> ${esc(w.no)}</td><td>${badges(w)}</td><td>${esc(w.company)}</td><td>${esc(w.work)}</td><td class="nm">${esc(w.name)}</td><td>${esc(w.sex)}</td><td>${a??'-'}</td><td>${esc(w.birth)}</td><td>${esc(w.phone)}</td><td class="l dz">${esc(dz(w).join(', '))}</td><td>${esc(w.eduDate)}</td><td>${esc(w.hireDate)}</td><td>${ex(w.pre_date,w.pre_result,w.pre_follow)}</td><td>${ex(w.gen_date,w.gen_result,w.gen_follow)}</td><td>${ex(w.spe_date,w.spe_result,w.spe_follow)}</td><td>${c.n?`<span class="cnt">${c.n}회</span><br><span class="muted">${esc(c.last)}</span>`:'<span class="muted">-</span>'}</td></tr>`}).join('')}</table>`
+    $('list').innerHTML=R.length?`<table class="t"><tr><th rowspan="2">관리번호</th><th rowspan="2">구분</th><th rowspan="2">소속</th><th rowspan="2">공종</th><th rowspan="2">성명</th><th rowspan="2">성별</th><th rowspan="2">만 나이</th><th rowspan="2">생년월일</th><th rowspan="2">연락처</th><th rowspan="2">질환 여부</th><th rowspan="2">기초교육<br>이수일</th><th rowspan="2">자격증<br>(취득일)</th><th rowspan="2">채용일</th><th class="grp" colspan="3">건강진단 (검진일 · 결과 · 사후관리)</th><th rowspan="2">상담</th></tr><tr><th>배치전</th><th>일반</th><th>특수</th></tr>
+      ${R.map(w=>{const c=cinfo(w,H),a=age(w.birth);return `<tr class="row ${w.status==='퇴직'?'out':''}" data-id="${w.id}"><td><span class="pill ${w.status==='퇴직'?'p-off':'p-on'}">${esc(w.status||'재직')}</span> ${esc(w.no)}</td><td>${badges(w)}</td><td>${esc(w.company)}</td><td>${esc(w.work)}</td><td class="nm">${esc(w.name)}</td><td>${esc(w.sex)}</td><td>${a??'-'}</td><td>${esc(w.birth)}</td><td>${esc(w.phone)}</td><td class="l dz">${esc(dz(w).join(', '))}</td><td>${esc(w.eduDate)}</td><td>${certCell(w)}</td><td>${esc(w.hireDate)}</td><td>${ex(w.pre_date,w.pre_result,w.pre_follow)}</td><td>${ex(w.gen_date,w.gen_result,w.gen_follow)}</td><td>${ex(w.spe_date,w.spe_result,w.spe_follow)}</td><td>${c.n?`<span class="cnt">${c.n}회</span><br><span class="muted">${esc(c.last)}</span>`:'<span class="muted">-</span>'}</td></tr>`}).join('')}</table>`
       :'<div class="empty">등록된 근로자가 없습니다.<br>오른쪽 위 ‘＋ 근로자 추가’를 눌러 등록하세요.</div>';
   }
   $('list').querySelectorAll('tr.row').forEach(tr=>tr.onclick=e=>{ if(e.target.dataset.consult)return; open(W.find(w=>w.id===tr.dataset.id)); });
@@ -224,6 +231,7 @@ function liveAge(){ const b=F().birth.value, a=age(b), tmp={birth:b,diseases:sel
 function open(w){
   editing=w||null; const f=F(); $('frm').reset();
   ['status','no','company','work','name','sex','birth','phone','nation','eduDate','certs','hireDate','pre_date','pre_result','pre_follow','gen_date','gen_result','gen_follow','spe_date','spe_result','spe_follow','note'].forEach(k=>{ if(f[k]) f[k].value=w?(w[k]||''):(k==='status'?'재직':''); });
+  drawCerts(w?certsOf(w):[]);
   f.work.dispatchEvent(new Event('ws-sync')); sel=w?[...(w.diseases||[])]:[]; etc=w?(w.diseaseEtc||''):''; drawMs();
   $('dTitle').textContent=w?`${w.name} — 근로자 정보`:'근로자 추가'; $('dDel').style.display=w?'':'none'; $('dConsult').style.display=w?'':'none';
   liveAge(); $('dlg').showModal();
@@ -234,6 +242,7 @@ $('dSave').onclick=()=>{
   const f=F(); if(!f.name.value.trim()){alert('성명을 입력해 주세요.');f.name.focus();return}
   const o=editing||{id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
   ['status','no','company','work','name','sex','birth','phone','nation','eduDate','certs','hireDate','pre_date','pre_result','pre_follow','gen_date','gen_result','gen_follow','spe_date','spe_result','spe_follow','note'].forEach(k=>o[k]=(f[k].value||'').trim());
+  o.certList=readCerts(); o.certs=certStr(o.certList);
   if(!o.no) o.no=String(Math.max(0,...W.map(w=>+w.no||0))+1);
   o.diseases=[...sel]; o.diseaseEtc=etc.trim(); o.updatedAt=new Date().toISOString();
   if(!editing) W.push(o); save(); $('dlg').close(); render();
@@ -246,7 +255,7 @@ function goConsult(id){ location.href='aftercare.html#worker='+encodeURIComponen
 $('xlsx').onclick=async()=>{
   if(!window.XLSX){ await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);}).catch(()=>{}); }
   if(!window.XLSX){ alert('엑셀 도구를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'); return; }
-  const R=rows(), H=[['<인원관리대장> '+((window.SITE&&SITE.name)||'')],['재직여부','관리번호','구분','소속','공종','성명','성별','연령(만)','생년월일','연락처','국적','질환여부','기초안전보건교육 이수일','기타 자격증','채용일','배치전 검진일','배치전 결과','배치전 사후관리','일반 검진일','일반 결과','일반 사후관리','특수 검진일','특수 결과','특수 사후관리','비고']];
+  const R=rows(), H=[['<인원관리대장> '+((window.SITE&&SITE.name)||'')],['재직여부','관리번호','구분','소속','공종','성명','성별','연령(만)','생년월일','연락처','국적','질환여부','기초안전보건교육 이수일','기타 자격증 (취득일)','채용일','배치전 검진일','배치전 결과','배치전 사후관리','일반 검진일','일반 결과','일반 사후관리','특수 검진일','특수 결과','특수 사후관리','비고']];
   R.forEach(w=>H.push([w.status||'재직',w.no,cls(w),w.company,w.work,w.name,w.sex,age(w.birth)??'',w.birth,w.phone,w.nation,dz(w).join(', '),w.eduDate,w.certs,w.hireDate,w.pre_date,w.pre_result,w.pre_follow,w.gen_date,w.gen_result,w.gen_follow,w.spe_date,w.spe_result,w.spe_follow,w.note]));
   const ws=XLSX.utils.aoa_to_sheet(H); ws['!cols']=H[1].map((h,i)=>({wch:[8,8,8,14,10,10,5,7,11,14,10,22,13,18,11,11,10,12,11,10,12,11,10,12,20][i]})); ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:24}}];
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'인원관리대장');
@@ -255,7 +264,19 @@ $('xlsx').onclick=async()=>{
 if(/[?&#]tab=vul/.test(location.href))tab='vul';
 const m=location.href.match(/[?&#]f=(old|vold|vul)/); if(m){filt=m[1]; if(filt==='vul')tab='vul';}
 setTab(tab);
+/* ---------- 자격증 (여러 개 · 취득일) ---------- */
+function certsOf(w){if(Array.isArray(w.certList))return w.certList.filter(c=>c.name||c.date);
+  return String(w.certs||'').split(/[,，]/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(.*?)\s*\((\d{4}-\d{2}-\d{2})\)$/);return m?{name:m[1],date:m[2]}:{name:x,date:''}})}
+const certStr=L=>L.map(c=>c.name+(c.date?` (${c.date})`:'')).join(', ');
+function certCell(w){const L=certsOf(w);return L.length?'<div class="ct">'+L.map(c=>`${esc(c.name)}${c.date?` <span>${esc(c.date)}</span>`:''}`).join('<br>')+'</div>':'<span class="muted">-</span>'}
+function certRow(c={}){const d=document.createElement('div');d.className='cert';
+  d.innerHTML=`<input class="in cn" placeholder="자격증명 (예: 잠수기능사)" value="${esc(c.name||'')}"><input class="in cd" type="date" value="${esc(c.date||'')}" title="취득일"><button class="x" type="button" title="삭제">✕</button>`;
+  d.querySelector('.x').onclick=()=>{d.remove();if(!document.querySelector('#certBox .cert'))$('certBox').appendChild(certRow())};return d}
+function drawCerts(L){const b=$('certBox');b.innerHTML='';(L.length?L:[{}]).forEach(c=>b.appendChild(certRow(c)))}
+function readCerts(){return[...document.querySelectorAll('#certBox .cert')].map(d=>({name:d.querySelector('.cn').value.trim(),date:d.querySelector('.cd').value})).filter(c=>c.name||c.date)}
+$('certAdd').onclick=()=>{const r=certRow();$('certBox').appendChild(r);r.querySelector('.cn').focus()};
 })();
+
 </script>
 </body>
 </html>
