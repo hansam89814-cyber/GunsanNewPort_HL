@@ -70,6 +70,13 @@
   W.applyTheme(tid);
   // 근로자 설문 화면(QR로 접속)은 메뉴 없이
   if (/(?:^|[?&])c=/.test(W.location.search) && /stress\.html$/.test(W.location.pathname)) D.documentElement.classList.add('wk');
+  // 현장 공용 계정 로그인 + 클라우드 자동 저장 (근로자 QR 설문 화면은 제외)
+  if (!D.documentElement.classList.contains('wk') && D.readyState === 'loading') {
+    ['https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
+     'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
+     'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js',
+     'site-sync.js'].forEach(function (u) { D.write('<script src="' + u + '"><\/script>'); });
+  }
 
   /* ---------------- 3) 공통 메뉴 ---------------- */
   var I = {
