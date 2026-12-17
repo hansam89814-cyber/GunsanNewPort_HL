@@ -106,7 +106,9 @@
   };
   var SHORT = W.SITE_SHORT = {"index.html": "대시보드", "aftercare.html": "건강상담·사후관리", "cardio.html": "뇌심혈관 위험평가", "stress.html": "직무스트레스 평가", "health.html": "보건일지", "risk.html": "보건 위험성평가", "charm.html": "화학물질 위험성평가", "msds.html": "MSDS 관리대장", "warning.html": "경고표지·관리요령", "edu.html": "MSDS 교육일지", "rules.html": "보건기준 핵심정리"};
   W.siteNav = function () {
-    if (D.getElementById('snTop') || !D.body) return;
+    if (D.getElementById('snTop') || D.getElementById('madeBy') || !D.body) return;
+    var mb = D.createElement('div'); mb.id = 'madeBy'; mb.className = 'made-by'; mb.textContent = 'Made by 한샘';
+    D.body.appendChild(mb);
     var page = (W.location.pathname.split('/').pop() || 'index.html').toLowerCase();
     if (page === 'index.html' || page === '') return;          // 대시보드에서는 메뉴 없음
     var cur = '';

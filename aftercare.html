@@ -179,34 +179,5 @@ function apply(){if(busy||!review.length)return;if(!el('sameWorker').checked){st
 el('ocr').onclick=()=>el('review').showModal();el('closeReview').onclick=()=>{if(!busy)el('review').close()};el('review').addEventListener('cancel',e=>{if(busy)e.preventDefault()});el('ocrFiles').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length){el('sameWorker').checked=false;el('reviewRows').innerHTML='';el('ocrRaw').textContent='';el('ocrWarnings').textContent='';status('');openFiles(f);}};el('ocrGroups').onchange=e=>{const [a,b]=e.target.value.split(':');el('ocrStart').value=a;el('ocrEnd').value=b;el('sameWorker').checked=false;review=[];rSnapshot=null;renderReview();preview(+a-1)};for(const k of ['ocrStart','ocrEnd'])el(k).oninput=()=>{el('sameWorker').checked=false;review=[];rSnapshot=null;renderReview();};el('ocrPage').onchange=e=>preview(+e.target.value-1);el('ocrPrev').onclick=()=>preview(active-1);el('ocrNext').onclick=()=>preview(active+1);el('ocrForce').onclick=()=>{if(busy||!pages[active])return;pages[active].force=true;el('ocrPageHint').textContent='이 페이지는 이미지 OCR로 다시 읽습니다.'};el('ocrRotate').onclick=async()=>{if(busy||!pages[active])return;const p=pages[active],c=await imageFor(p),d=newCanvas(c.height,c.width),g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);p.adjusted=d;p.force=true;preview(active);};el('ocrCorrect').onclick=()=>{if(busy||!pages[active])return;regionMode=false;correcting=true;points=[];el('ocrPageHint').textContent='용지의 왼쪽 위 → 오른쪽 위 → 오른쪽 아래 → 왼쪽 아래 순서로 클릭하세요.'};el('ocrReset').onclick=()=>{if(busy||!pages[active])return;delete pages[active].adjusted;pages[active].force=!pages[active].items.length;preview(active);};el('ocrCanvas').onclick=async e=>{if((!correcting&&!regionMode)||busy)return;const c=el('ocrCanvas'),r=c.getBoundingClientRect(),p={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};points.push(p);const g=c.getContext('2d');g.fillStyle='#be332b';g.beginPath();g.arc(p.x*c.width,p.y*c.height,5,0,Math.PI*2);g.fill();if(regionMode&&points.length===2){regionMode=false;busy=true;try{const src=await imageFor(pages[active]),[a,b]=points,x=Math.min(a.x,b.x)*src.width,y=Math.min(a.y,b.y)*src.height,w=Math.abs(a.x-b.x)*src.width,h=Math.abs(a.y-b.y)*src.height;if(w<8||h<8)throw Error('인식 영역이 너무 작습니다.');const scale=Math.max(1,Math.min(4,140/h)),dst=newCanvas(w*scale,h*scale);dst.getContext('2d').drawImage(src,x,y,w,h,0,0,dst.width,dst.height);const result=await recognize(contrast(dst,false),7);const k=el('ocrRegionField').value;let v=result.text.trim().replace(/\s+/g,' ');if(k==='birth')v=HealthOCR.dob(v)||HealthOCR.date(v)||v;else if(k==='join'||k==='followDate')v=HealthOCR.date(v)||v;else if(k==='overall'||k==='fitness')v=v.replace(/\s/g,'');let i=review.findIndex(r=>r.k===k);const item={k,label:labels[k]||k,v,alt:'',meta:'직접 지정한 영역에서 추출 · 원본 검수 필요',checked:false};if(i<0)review.push(item);else review[i]=item;rSnapshot={name:state.name,birth:state.birth,date:state.date,activeId};renderReview();status('선택 영역의 후보를 확인하세요.');say('영역 인식 완료');}catch(e){say(e.message)}finally{busy=false;preview(active)}return;}if(points.length===4){try{const sign=points.map((a,i)=>{const b=points[(i+1)%4],d=points[(i+2)%4];return (b.x-a.x)*(d.y-b.y)-(b.y-a.y)*(d.x-b.x)});if(!sign.every(s=>s>.015))throw Error('모서리는 왼쪽 위부터 시계방향으로 넓게 선택해 주세요.');const p=pages[active];p.adjusted=rectify(await imageFor(p),points);p.force=true;preview(active);}catch(err){say(err.message);preview(active)}correcting=false;}};el('ocrRegion').onclick=()=>{if(busy||!pages[active])return;if(!el('sameWorker').checked||active+1<+el('ocrStart').value||active+1>+el('ocrEnd').value){say('동일 근로자의 범위 확인 후 범위 안에서 선택하세요.');return;}correcting=false;regionMode=true;points=[];el('ocrPageHint').textContent='인식할 칸의 왼쪽 위와 오른쪽 아래를 클릭하세요.'};el('ocrGo').onclick=analyze;el('applyReview').onclick=apply;
 })();
 
-</script><datalist id="eunchong-company-list">
-<option value="주식회사 옥토"></option>
-<option value="(주)뉴신영"></option>
-<option value="재호건설(주)"></option>
-<option value="성웅피앤씨"></option>
-<option value="태인엔지니어링"></option>
-<option value="누리플랜"></option>
-<option value="세일이엔에스(주)"></option>
-<option value="윤창기공(주)"></option>
-<option value="(주)가온제이에스건설"></option>
-<option value="(주)신보"></option>
-<option value="주식회사 무경"></option>
-<option value="디엠이엔씨(주)"></option>
-<option value="신우씨엠(주)"></option>
-<option value="(주)약동산업"></option>
-<option value="(주)삼진일렉스"></option>
-<option value="도평건기(주)"></option>
-<option value="토우코리아"></option>
-<option value="나우엔지니어링(주)"></option>
-<option value="유피이엔씨(주)"></option>
-<option value="도현이앤씨"></option>
-<option value="(주)성지제강"></option>
-<option value="(주)아람이앤에스"></option>
-<option value="세움건설"></option>
-<option value="(주)대혜건축"></option>
-<option value="엠아이티기업(주)"></option>
-<option value="(주)다온단열"></option>
-<option value="근우이엔비"></option>
-<option value="뷰산실업"></option>
-</datalist>
+</script><datalist id="eunchong-company-list"></datalist>
 </body></html>

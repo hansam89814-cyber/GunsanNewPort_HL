@@ -695,11 +695,38 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   /* ---------- 5-4. 개정일자·CMR ---------- */
   function revDate(all) {
-    const re = /(최종\s*개정\s*일자|개정\s*일\s*자|개정일|Revision\s*date)[^0-9]{0,25}(\d{4})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/gi; let m, best = '';
-    while ((m = re.exec(all))) { const d = `${m[2]}-${m[3].padStart(2, '0')}-${m[4].padStart(2, '0')}`; if (d > best) best = d; }
-    if (!best) { const w = /(최초\s*)?작\s*성\s*일\s*(자)?[^0-9]{0,15}(\d{4})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/.exec(all); if (w) best = `${w[3]}-${w[4].padStart(2, '0')}-${w[5].padStart(2, '0')}`; }
+    // MSDS 개정일자 찾기: 글자 사이 띄어쓰기("개 정 일 자"), 다양한 표현·날짜 형식 허용
+    const T = String(all || '').replace(/\u00a0/g, ' ');
+    const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+    const now = new Date(); const maxD = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const ok = (y, mo, d) => { y = +y; mo = +mo; d = +d; if (y < 100) y += 2000; if (y < 1985 || mo < 1 || mo > 12 || d < 1 || d > 31) return ''; const v = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`; return v <= maxD ? v : ''; };
+    const firstDate = w => {
+      const P = [
+        [/(\d{4})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/, m => ok(m[1], m[2], m[3])],
+        [/(?<!\d)(\d{4})(\d{2})(\d{2})(?!\d)/, m => ok(m[1], m[2], m[3])],
+        [/(?<!\d)(\d{1,2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{4})(?!\d)/, m => (+m[1] > 12 ? ok(m[3], m[2], m[1]) : ok(m[3], m[1], m[2]) || ok(m[3], m[2], m[1]))],
+        [/(?<![A-Za-z])(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s*(\d{1,2}),?\s*(\d{4})/i, m => ok(m[3], MON[m[1].slice(0, 3).toLowerCase()], m[2])],
+        [/(?<!\d)(\d{1,2})\s*(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?,?\s*(\d{4})/i, m => ok(m[3], MON[m[2].slice(0, 3).toLowerCase()], m[1])],
+        [/(?<!\d)(\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})(?![\d.])/, m => ok(m[1], m[2], m[3])]
+      ];
+      let best = null;
+      for (const [re, f] of P) { const m = re.exec(w); if (m) { const v = f(m); if (v && (!best || m.index < best.i)) best = { i: m.index, v }; } }
+      return best ? best.v : '';
+    };
+    const S = '\\s*';
+    const sp = t => t.split('').join(S);
+    const REV = [sp('최종개정일') + '(?:' + S + '자)?', sp('최근개정일') + '(?:' + S + '자)?', sp('개정년월일'), sp('개정일') + '(?:' + S + '[자시])?', sp('수정일') + '(?:' + S + '자)?', sp('갱신일') + '(?:' + S + '자)?',
+      'Revis(?:ion|ed)\\s*(?:date|on)?', 'Rev\\.?\\s*date', 'Date\\s*of\\s*(?:last\\s*)?revision', 'Last\\s*(?:revised|updated)', sp('최근개정'), sp('개정') + '(?!' + S + '(?:번' + S + '호|차' + S + '수|사' + S + '항|내' + S + '용))'];
+    const pick = labels => {
+      const re = new RegExp('(?:' + labels.join('|') + ')', 'gi'); let m, best = '';
+      while ((m = re.exec(T))) { const v = firstDate(T.slice(m.index + m[0].length, m.index + m[0].length + 120)); if (v && v > best) best = v; }
+      return best;
+    };
+    let best = pick(REV);
+    if (!best) best = pick([sp('최초작성일') + '(?:' + S + '자)?', sp('작성일') + '(?:' + S + '자)?', 'Issue\\s*date', 'Date\\s*of\\s*issue', 'Prepared\\s*(?:on|date)?']);
     return best;
   }
+
   function cmr(hcodes) {
     const M = { H350: '발암성1', H351: '발암성2', H340: '생식세포변이원성1', H341: '생식세포변이원성2', H360: '생식독성1', H361: '생식독성2', H362: '수유독성' };
     return [...new Set(hcodes.map(h => M[h.slice(0, 4)]).filter(Boolean))].join(', ');
