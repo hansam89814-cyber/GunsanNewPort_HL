@@ -129,10 +129,24 @@
     MENU.forEach(function (g) { g.items.forEach(function (it) { if (it[0] === page) cur = it[1]; }); });
     var h = '<div class="sn-bar" id="snTop" role="navigation" aria-label="대시보드로 이동"><div class="sn-in">' +
       '<a class="sn-home" href="index.html">' + svg('home', 17) + '<span>대시보드</span></a>' +
+      '<div class="sn-menu" id="snMenu"><button type="button" class="sn-mbtn" id="snMbtn" aria-haspopup="true" aria-expanded="false">' +
+        '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>' +
+        '<span>바로가기</span><i class="sn-caret">▾</i></button>' +
+        '<div class="sn-pop" id="snPop" role="menu">' + MENU.filter(function (g) { return g.g; }).map(function (g) {
+          return '<div class="sn-grp"><div class="sn-gt">' + g.g + '</div>' + g.items.map(function (it) {
+            return '<a role="menuitem" href="' + it[0] + '"' + (it[0] === page ? ' class="on" aria-current="page"' : '') + '>' + svg(it[2], 16) + '<span>' + it[1] + '</span></a>';
+          }).join('') + '</div>';
+        }).join('') + '</div></div>' +
       '<span class="sn-path"><span class="sn-app">현장 보건관리</span>' + (cur ? '<span class="sn-sep">›</span><b>' + cur + '</b>' : '') + '</span>' +
       '<span class="sn-site">' + SITE.name + '</span></div></div>';
     var box = D.createElement('div'); box.className = 'sn-root'; box.innerHTML = h;
     D.body.insertBefore(box, D.body.firstChild);
+    // 바로가기 메뉴 열고 닫기
+    var menu = D.getElementById('snMenu'), btn = D.getElementById('snMbtn');
+    var setOpen = function (on) { menu.classList.toggle('open', on); btn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+    btn.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!menu.classList.contains('open')); });
+    D.addEventListener('click', function (e) { if (!menu.contains(e.target)) setOpen(false); });
+    D.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
   };
 })(window);
 
