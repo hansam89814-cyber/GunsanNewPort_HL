@@ -262,7 +262,7 @@ function makeMsg(force){
   const bad=AIR && /나쁨/.test(AIR.g10+AIR.g25);
   if(bad) T.push('😷 미세먼지 나쁨: 옥외작업 시 KF94 마스크 착용, 작업 후 손·얼굴 씻기');
   if(!T.length) T.push('물 자주 마시기, 몸 상태가 안 좋으면 바로 관리자에게 알리기');
-  L.push('','✅ 오늘의 건강수칙', ...T.map(t=>/^[^가-힣A-Za-z0-9]/.test(t)?t:'- '+t),'','오늘도 안전하게! 몸이 안 좋으면 보건관리자에게 바로 알려 주세요.');
+  L.push('','✅ 오늘의 건강수칙', ...T.map(t=>/^[^가-힣A-Za-z0-9]/.test(t)?t:'- '+t),'','오늘도 안전하게! 몸이 안 좋으면 안전관리자에게 바로 알려 주세요.');
   $('kTxt').value=L.join('\n'); kEdited=false;
 }
 $('kTxt').addEventListener('input',()=>{kEdited=true});
