@@ -58,6 +58,13 @@ button,input{font:inherit}
 .air{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .air div{border-radius:11px;padding:10px 12px;background:var(--c1l);display:flex;justify-content:space-between;align-items:center}
 .air span{font-size:12.5px;color:#6b747d}.air b{font-size:15px}
+/* 카톡 공유 메시지 */
+.kmsg{margin-bottom:16px}
+.kbtns{display:flex;gap:8px;flex-wrap:wrap}.kbtns [hidden]{display:none!important}
+.btn.pri{background:#fee500;border-color:#fee500;color:#191919}.btn.pri:hover{background:#f5dc00;border-color:#f5dc00;color:#191919}
+#kTxt{width:100%;box-sizing:border-box;border:1px solid #e1e5e8;border-radius:12px;background:#f7f8fa;padding:14px 16px;font:14px/1.65 'Noto Sans KR','Malgun Gothic',sans-serif;color:#1b2127;resize:vertical;margin-bottom:8px}
+#kTxt:focus{outline:none;border-color:var(--c2);background:#fff}
+@media (max-width:700px){.kmsg .card-h{flex-wrap:wrap}}
 /* 바로가기 */
 .tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
 .tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-height:178px;padding:22px 20px 20px;border:1px solid #e6e8eb;border-radius:18px;background:#fff;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s,border-color .15s}
@@ -148,6 +155,13 @@ button,input{font:inherit}
     </div>
   </section>
 
+  <section class="card kmsg">
+    <div class="card-h"><h2><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c-4.7 0-8.5 3-8.5 6.7 0 2.4 1.6 4.5 4 5.7L6.8 20l4.1-2.6c.4 0 .7.1 1.1.1 4.7 0 8.5-3 8.5-6.8S16.7 4 12 4z"/></svg></span>카톡 공유용 메시지</h2>
+      <div class="kbtns"><button class="btn" id="kRe" type="button">↻ 다시 만들기</button><button class="btn" id="kShare" type="button" hidden>공유하기</button><button class="btn pri" id="kCopy" type="button">📋 복사하기</button></div></div>
+    <textarea id="kTxt" rows="15" spellcheck="false" aria-label="카톡 공유용 메시지"></textarea>
+    <div class="muted" id="kTip">‘복사하기’를 누른 뒤 카카오톡 대화방에 붙여넣기(Ctrl+V) 하세요. 글은 보내기 전에 직접 고칠 수 있어요.</div>
+  </section>
+
 
   <div class="bkline"><span>자료 백업</span><button class="lnk" id="fullBackup" type="button">⬇ 전체 백업</button><label class="lnk">⬆ 불러오기<input type="file" id="fullRestore" accept=".json,application/json" hidden></label></div>
 
@@ -203,6 +217,7 @@ async function loadWx(){
   try{
     const w=await (await fetch(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=3&wind_speed_unit=ms`)).json();
     const c=w.current, d=w.daily, [txt,k]=wcode(c.weather_code);
+    WX={c,d,txt};
     $('nowIcon').innerHTML=ic(k,40); $('nowT').innerHTML=`${r1(c.temperature_2m)}<small>℃</small>`; $('nowD').textContent=txt;
     $('kFeel').textContent=r1(c.apparent_temperature)+'℃'; $('kHum').textContent=r1(c.relative_humidity_2m)+'%'; $('kWind').textContent=(Math.round(c.wind_speed_10m*10)/10)+' m/s';
     const b=[heat(c.apparent_temperature),cold(d.temperature_2m_min[0],c.apparent_temperature)].filter(Boolean);
@@ -212,14 +227,56 @@ async function loadWx(){
     $('days').innerHTML=d.time.map((t,i)=>{const [tx,kk]=wcode(d.weather_code[i]);const dt=new Date(t+'T00:00');
       return `<div class="day"><div class="n">${['오늘','내일','모레'][i]} <span class="muted">${dt.getMonth()+1}/${dt.getDate()}</span></div><div class="i">${ic(kk,30)}</div><div class="tt"><span>${r1(d.temperature_2m_min[i])}°</span> / <em>${r1(d.temperature_2m_max[i])}°</em></div><div class="pp">${tx} · 강수 ${d.precipitation_probability_max[i]??'-'}%</div></div>`;}).join('');
     $('wxTime').textContent='예보 기준 '+String(c.time).replace('T',' ');
+    makeMsg();
   }catch(e){ $('nowD').textContent='기상 정보를 불러오지 못했습니다'; $('wxTime').textContent='인터넷 연결을 확인한 뒤 새로고침을 눌러 주세요.'; }
   try{
     const a=await (await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&current=pm10,pm2_5`)).json();
     const p10=a.current.pm10,p25=a.current.pm2_5,g10=pmG(p10,'10'),g25=pmG(p25,'25');
+    AIR={p10,p25,g10:g10[1],g25:g25[1]};
     $('air').innerHTML=`<div><span>미세먼지 PM10</span><b>${r1(p10)} <span class="bd ${g10[0]}" style="padding:2px 9px;font-size:12px">${g10[1]}</span></b></div><div><span>초미세먼지 PM2.5</span><b>${r1(p25)} <span class="bd ${g25[0]}" style="padding:2px 9px;font-size:12px">${g25[1]}</span></b></div>`;
   }catch(e){ $('air').innerHTML=''; }
+  makeMsg();
 }
-$('wxRe').onclick=loadWx; loadWx(); setInterval(loadWx,30*60*1000);
+
+/* ---------- 카톡 공유용 메시지 ---------- */
+let WX=null, AIR=null, kEdited=false;
+function makeMsg(force){
+  if(!WX || (kEdited && !force)) return;
+  const {c,d,txt}=WX, feel=c.apparent_temperature, min=d.temperature_2m_min[0], wind=c.wind_speed_10m;
+  const now=new Date(), p=v=>String(v).padStart(2,'0');
+  const day=`${now.getMonth()+1}/${now.getDate()}(${'일월화수목금토'[now.getDay()]}) ${p(now.getHours())}:${p(now.getMinutes())}`;
+  const L=[`[${S.short} 현장 기상] ${day}`,'',
+    `🌡 현재 ${r1(c.temperature_2m)}℃ (${txt}) / 체감 ${r1(feel)}℃`,
+    `💧 습도 ${r1(c.relative_humidity_2m)}% · 💨 바람 ${Math.round(wind*10)/10} m/s`,
+    `📅 오늘 최저 ${r1(min)}° / 최고 ${r1(d.temperature_2m_max[0])}° · 강수확률 ${d.precipitation_probability_max[0]??'-'}%`];
+  if(AIR) L.push(`😷 미세먼지 ${AIR.g10}(${r1(AIR.p10)}) · 초미세먼지 ${AIR.g25}(${r1(AIR.p25)})`);
+  const T=[];
+  if(feel>=38) T.push('🚨 체감 38℃ 이상(폭염 위험): 긴급작업 외 옥외작업 중지','2시간마다 20분 이상 휴식, 시원한 물·그늘 쉼터 이용');
+  else if(feel>=35) T.push('🔥 체감 35℃ 이상(폭염 경고): 오후 2~5시 옥외작업 중지','2시간마다 20분 이상 휴식, 시원한 물·그늘 쉼터 이용');
+  else if(feel>=33) T.push('🔥 체감 33℃ 이상(폭염 주의): 2시간마다 20분 이상 휴식','작업시간 조정·옥외작업 단축, 시원한 물 자주 마시기');
+  else if(feel>=31) T.push('☀️ 체감 31℃ 이상(폭염 관심): 물 자주 마시고 그늘에서 쉬기');
+  if(feel>=31) T.push('어지러움·두통·구역질이 있으면 바로 작업을 멈추고 알리기');
+  if(min<=-12) T.push(`❄️ 아침 최저 ${r1(min)}℃ (${min<=-15?'한파경보':'한파주의보'} 수준): 옥외작업 시간 줄이고 쉼터에서 자주 몸 녹이기`);
+  else if(feel<=0) T.push(`❄️ 체감 ${r1(feel)}℃ (한랭 유의): 쉼터에서 자주 몸 녹이기`);
+  if(min<=-12 || feel<=0) T.push('방한복·장갑·방한모·귀마개 착용, 젖은 옷·장갑은 바로 갈아입기','따뜻한 물 자주 마시기, 손발 저림·심한 떨림은 바로 알리기');
+  if(min<=-12 || feel<=0) T.push('혈압약 드시는 분은 꼭 챙겨 드시고, 아침 추위에 갑자기 힘쓰는 일 피하기');
+  if(wind>=10) T.push('💨 강풍(10 m/s 이상): 해상·고소·인양작업 전 작업 가능 여부 확인');
+  const bad=AIR && /나쁨/.test(AIR.g10+AIR.g25);
+  if(bad) T.push('😷 미세먼지 나쁨: 옥외작업 시 KF94 마스크 착용, 작업 후 손·얼굴 씻기');
+  if(!T.length) T.push('물 자주 마시기, 몸 상태가 안 좋으면 바로 관리자에게 알리기');
+  L.push('','✅ 오늘의 건강수칙', ...T.map(t=>/^[^가-힣A-Za-z0-9]/.test(t)?t:'- '+t),'','오늘도 안전하게! 몸이 안 좋으면 보건관리자에게 바로 알려 주세요.');
+  $('kTxt').value=L.join('\n'); kEdited=false;
+}
+$('kTxt').addEventListener('input',()=>{kEdited=true});
+$('kRe').onclick=()=>makeMsg(true);
+$('kCopy').onclick=async()=>{
+  const t=$('kTxt').value; let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(e){ $('kTxt').select(); try{ok=document.execCommand('copy')}catch(_){} }
+  const b=$('kCopy'); b.textContent=ok?'✔ 복사됨':'복사 실패 — 직접 선택해 복사하세요'; setTimeout(()=>b.textContent='📋 복사하기',2000);
+};
+if(navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent)){ $('kShare').hidden=false; $('kShare').onclick=()=>navigator.share({text:$('kTxt').value}).catch(()=>{}); $('kTip').textContent='‘공유하기’를 누르고 카카오톡을 고르면 바로 보낼 수 있어요. 글은 보내기 전에 직접 고칠 수 있어요.'; }
+
+$('wxRe').onclick=()=>{kEdited=false;loadWx()}; loadWx(); setInterval(loadWx,30*60*1000);
 
 /* ---------- 전체 백업·복원 ---------- */
 const APP='saemangeum-health-backup';
