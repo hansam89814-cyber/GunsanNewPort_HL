@@ -210,7 +210,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   /* ---------- 2. 기본 정보 ---------- */
   function afterLabel(L, re, stop) {
     const i = findLine(L, re); if (i < 0) return '';
-    const m = L[i].text.split(re)[1] || '';
+    const mm = re.exec(L[i].text), m = mm ? L[i].text.slice(mm.index + mm[0].length) : '';
     let v = m.replace(/^[\s:：\-·]+/, '').trim();
     if (!v || v.length < 2) { for (let j = i + 1; j < Math.min(i + 4, L.length); j++) { const t = L[j].text.replace(/^[\s\-·:]+/, '').trim(); if (t && !(stop && stop.test(t))) { v = t; break; } } }
     return v.replace(/\s{2,}/g, ' ').slice(0, 80);
@@ -327,7 +327,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     // 헤더 줄 찾기 (CAS 포함)
     const heads = [];
     const isHead = t => !casIn(t) && !/^\s*CAS\s*(번호|No\.?)?\s*[:：]?\s*(영업\s*비밀|비공개|자료\s*없음)/i.test(t) &&
-      (/CAS/i.test(t) || (/식별\s*번호|식별$|^식별|고유\s*번호/.test(t) && /(물질|성분)\s*명|명칭|화학\s*물질|화학\s*명/.test(t)));
+      (/CAS/i.test(t) || (/식별\s*번호|식별자?$|^식별|식별자|고유\s*번호/.test(t) && /(물질|성분)\s*명|명칭|화학\s*물질|화학\s*명/.test(t)));
     R.forEach((l, i) => { if (isHead(l.text) && /명|함유|함\s*량|%|농도|번호|No|Name|Conc/i.test(l.text.replace(/CAS/ig, ''))) heads.push(i); });
     if (!heads.length) {
       const lab = labelComps(R);
@@ -481,7 +481,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       return keys;
     };
     const mention = (t, c) => { const tt = t.replace(/\s+/g, ''); return keyOf(c).some(k => k && (k.includes('-') ? t.replace(/[–‐]/g, '-').replace(/(\d)\s*-\s*/g, '$1-').includes(k) || tt.includes(k.replace(/\s+/g, '')) : tt.includes(k))); };
-    const HEAD = [['p', /허용\s*기준/], ['m', /작업환경\s*측정/], ['e', /특수\s*건강\s*진단/], ['k', /관리\s*대상/], ['s', /특별\s*관리/], ['h', /허가\s*대상/], ['b', /(제조\s*등?\s*)?금지\s*(유해)?\s*물질/]];
+    const HEAD = [['p', /허용\s*기준/], ['m', /작업환경\s*측정/], ['e', /특수\s*건강\s*(?:진단|검진)/], ['k', /관리\s*대상/], ['s', /특별\s*관리/], ['h', /허가\s*대상/], ['b', /(제조\s*등?\s*)?금지\s*(유해)?\s*물질/]];
     const res = {};
     const R0 = c => res[c.cas || c.nameKo] = res[c.cas || c.nameKo] || { m: '', e: '', k: false, s: false, h: false, b: false, p: false, txt: [] };
     // 표 형식(물질명·CAS·규제현황): CAS 기준 앵커 + 가까운 줄 배정
@@ -506,7 +506,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       });
       Object.values(res).forEach(r => { const blob = r.txt.join(' ');
         if (/작업환경\s*측정/.test(blob)) r.m = /광물성/.test((blob.match(/작업환경[^)]*\)/) || [''])[0]) ? '6M(광물성 분진)' : periodM((blob.match(/작업환경[^)]*\)/) || [''])[0]) || '6M';
-        if (/특수\s*건강\s*진단/.test(blob)) { const part = (blob.match(/특수\s*건강\s*진단[^)]*\)/) || [blob])[0]; r.e = /광물성/.test(part) ? '24M(광물성분진)' : periodM(part) || '확인'; }
+        if (/특수\s*건강\s*(?:진단|검진)/.test(blob)) { const part = (blob.match(/특수\s*건강\s*(?:진단|검진)[^)]*\)/) || [blob])[0]; r.e = /광물성/.test(part) ? '24M(광물성분진)' : periodM(part) || '확인'; }
         r.k = /관리\s*대상\s*유해/.test(blob); r.p = /허용\s*기준/.test(blob); r.s = /특별\s*관리\s*물질/.test(blob); r.h = /허가\s*대상/.test(blob); r.b = /제조\s*등?\s*금지/.test(blob);
       });
       const HZ0 = iHz >= 0 ? T.slice(iHz, (T.findIndex((t, k) => k > iHz && /^\s*[라마바]\s*[.．]|폐기물\s*관리법/.test(t)) + 1 || T.length + 1) - 1) : [];
@@ -529,7 +529,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         const neg = /해당\s*(없음|안\s*됨|사항\s*없음)|비해당/.test(blob) && !/해당됨/.test(blob);
         let hit = false;
         if (/작업환경\s*측정/.test(blob)) { r.m = r.m || (/광물성/.test(blob) ? '6M(광물성 분진)' : periodM(blob.split(/특수\s*건강/)[0]) || '6M'); hit = true; }
-        if (/특수\s*건강\s*진단/.test(blob)) { const part = blob.slice(blob.search(/특수\s*건강\s*진단/)); r.e = r.e || (/광물성/.test(part) ? '24M(광물성분진)' : (/진단\s*주기\s*\(?\s*(\d+)/.exec(part) || /주기\s*[:：]?\s*(\d+)\s*개월/.exec(part) || [])[1] ? ((/진단\s*주기\s*\(?\s*(\d+)/.exec(part) || /주기\s*[:：]?\s*(\d+)\s*개월/.exec(part))[1] + 'M') : '확인'); hit = true; }
+        if (/특수\s*건강\s*(?:진단|검진)/.test(blob)) { const part = blob.slice(blob.search(/특수\s*건강\s*(?:진단|검진)/)); r.e = r.e || (/광물성/.test(part) ? '24M(광물성분진)' : (/진단\s*주기\s*\(?\s*(\d+)/.exec(part) || /주기\s*[:：]?\s*(\d+)\s*개월/.exec(part) || [])[1] ? ((/진단\s*주기\s*\(?\s*(\d+)/.exec(part) || /주기\s*[:：]?\s*(\d+)\s*개월/.exec(part))[1] + 'M') : '확인'); hit = true; }
         if (/관리\s*대상\s*유해/.test(blob)) { r.k = true; hit = true; }
         if (/허용\s*기준\s*(설정|대상)/.test(blob) && !/허용\s*기준[^,]*해당\s*없/.test(blob)) { r.p = true; hit = true; }
         if (/특별\s*관리\s*물질/.test(blob) && !/특별\s*관리\s*물질\s*[:：]?\s*해당\s*없/.test(blob)) { r.s = true; hit = true; }
@@ -542,21 +542,32 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         }
       });
     }
-    // 성분이 하나뿐인데 15번에 물질명·CAS 없이 규제만 적혀 있으면 그 성분의 규제로 봄
-    if (comps.length === 1 && !Object.keys(res).length) {
+    // 15번에 3번 성분표에 없는 물질 이름이 적힌 경우(예: "다음과 같은 성분이 등재되어 있음: 산화철 [별표 21]")
+    const others = [];
+    { const blob = T.join(' ').replace(/\s+/g, ' '), BT = { 12: '관리대상', 19: '허용기준', 21: '작업환경측정', 22: '특수건강진단' };
+      const re = /등재되어\s*있음\s*[:：]\s*(.+?)\s*(?:규칙\s*)?\[\s*별표\s*(\d+)\s*\]/g; let m;
+      while ((m = re.exec(blob))) {
+        const nm = m[1].replace(/\s*물질을.*$/, '').replace(/\s*(산업안전보건|규칙).*$/, '').trim(); if (!nm || nm.length > 40) continue;
+        const inComp = comps.some(c => [c.nameKo, c.nameEn].some(n => n && n.replace(/\s+/g, '').includes(nm.replace(/\s+/g, ''))));
+        if (inComp) continue;
+        const what = BT[m[2]] || ('별표' + m[2]); const o = others.find(x => x.nm === nm);
+        if (o) { if (!o.w.includes(what)) o.w.push(what); } else others.push({ nm, w: [what] });
+      } }
+    // 성분이 하나뿐인데 15번에 물질명·CAS 없이 규제만 적혀 있으면 그 성분의 규제로 봄 (다른 물질 이름이 적혀 있으면 제외)
+    if (comps.length === 1 && !Object.keys(res).length && !others.length) {
       const blob = OHS.slice(1).join(' ').replace(/\s+/g, ' '), r = R0(comps[0]);
       r.txt.push(blob);
       const no = re => new RegExp(re.source + '[^,)]{0,12}(해당\\s*없|비해당)').test(blob);
       if (/작업환경\s*측정/.test(blob) && !no(/작업환경\s*측정/)) r.m = /광물성/.test(blob) ? '6M(광물성 분진)' : periodM((blob.match(/작업환경\s*측정[^)]*\)?/) || [''])[0]) || '6M';
-      if (/특수\s*건강\s*진단/.test(blob) && !no(/특수\s*건강\s*진단/)) { const part = (blob.match(/특수\s*건강\s*진단[^)]*\)?/) || [''])[0]; r.e = /광물성/.test(part) ? '24M(광물성분진)' : periodM(part) || '확인'; }
-      r.k = /관리\s*대상\s*유해/.test(blob) && !no(/관리\s*대상\s*유해\s*물질/);
+      if (/특수\s*건강\s*(?:진단|검진)/.test(blob) && !no(/특수\s*건강\s*(?:진단|검진)/)) { const part = (blob.match(/특수\s*건강\s*(?:진단|검진)[^)]*\)?/) || [''])[0]; r.e = /광물성/.test(part) ? '24M(광물성분진)' : periodM(part) || '확인'; }
+      r.k = /관리\s*대상\s*유해/.test(blob) && !no(/관리\s*대상\s*유해\s*(화학\s*)?물질/);
       r.p = /허용\s*기준\s*(설정|대상)/.test(blob) && !no(/허용\s*기준\s*(설정|대상)\s*물질/);
       r.s = /특별\s*관리\s*물질/.test(blob) && !no(/특별\s*관리\s*물질/);
       r.h = /허가\s*대상/.test(blob) && !no(/허가\s*대상\s*물질/);
       r.b = /제조\s*등?\s*금지/.test(blob) && !no(/제조\s*등?\s*금지\s*물질/);
     }
     const HZ = iHz >= 0 ? T.slice(iHz, (T.findIndex((t, k) => k > iHz && /^\s*[라마바]\s*[.．]|폐기물\s*관리법/.test(t)) + 1 || T.length + 1) - 1) : [];
-    return { byCas: res, hazmat: HZ.join(' ').replace(/\s+/g, ' ').trim() };
+    return { byCas: res, hazmat: HZ.join(' ').replace(/\s+/g, ' ').trim(), others };
   }
 
   /* ---------- 5. 위험물 지정수량 ---------- */
@@ -750,9 +761,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (opt && opt.ocr) pages = ocrMerge(pages);
     const L = lines(tokens(pages));
     const all = L.map(l => l.text).join('\n');
-    const product = (afterLabel(L, /제\s*품\s*명(?!\s*및)/) || (fileName || '').replace(/\.pdf$/i, '')).replace(/\s*(색\s*상|제품\s*코드|품\s*번)\s*[:：]?\s*$/, '').trim();
-    const maker = ([/회\s*사\s*명/, /제\s*조\s*(자|회사|사)\s*(명)?\s*[:：]/, /제\s*조\s*자\s*정\s*보/, /(공\s*급\s*자|수\s*입\s*자)\s*(명)?\s*[:：]/, /공급자\s*\/?\s*유통자\s*정보/].map(re => afterLabel(L, re)).find(v => v && /[가-힣A-Za-z]{2}/.test(v) && !/^\(?(제조자|수입자|공급자|유통|정보)/.test(v)) || '').replace(/\s*(긴급|전화|주\s*소|TEL|FAX|☎).*$/i, '').trim();
-    const use = ([/(?<!권고\s*)용\s*도\s*[:：]/, /권고\s*용도\s*[:：]/].map(re => afterLabel(L, re)).find(v => v && v.length > 1) || '').replace(/\s*(사용상의\s*제한|제품의\s*권고).*$/, '').trim();
+    let pn0 = afterLabel(L, /제\s*품\s*명(?!\s*및)/);
+    if (/^(제품\s*(형태|코드|번호)|화학\s*물질\s*명|용도)\s*[:：]/.test(pn0)) pn0 = afterLabel(L, /화학\s*물질\s*명\s*[:：]/) || '';
+    const product = (pn0 || (fileName || '').replace(/\.pdf$/i, '')).replace(/\s*(색\s*상|제품\s*코드|품\s*번)\s*[:：]?\s*$/, '').trim();
+    const maker = ([/회\s*사\s*명/, /제\s*조\s*(자|회사|사)\s*(명)?\s*[:：]/, /제\s*조\s*자\s*정\s*보/, /(공\s*급\s*자|수\s*입\s*자)\s*(명)?\s*[:：]/, /공급자\s*\/?\s*유통자\s*정보/].map(re => afterLabel(L, re)).find(v => v && /[가-힣A-Za-z]{2}/.test(v) && !/^\(?(제조자|수입자|공급자|유통|정보)/.test(v)) || '').replace(/\s*(긴급|전화|주\s*소|TEL|FAX|☎).*$/i, '').replace(/\s+(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충청|충북|충남|전라|전북|전남|경상|경북|경남|제주)\S*\s.*$/, '').trim();
+    const use = ([/(?<!권고\s*)용\s*도\s*[:：]/, /권고\s*용도\s*[:：]/, /알려진\s*사용\s*방법/, /제품\s*기술\s*[:：]/].map(re => afterLabel(L, re)).find(v => v && v.length > 1) || '').replace(/\s*(사용상의\s*제한|제품의\s*권고).*$/, '').trim();
     const hcodes = [...new Set((all.match(/\bH3[456]\d[A-Za-z]{0,2}\b|\bH\d{3}\b/g) || []))];
     const flam = hcodes.some(h => /^H2(2[0-8])$/.test(h)) || /인화성\s*(액체|가스|에어로졸|고체)\s*[:：]?\s*구분/.test(all);
     const isAerosol = hcodes.some(h => /^H22[23]$|^H229$|^H280$/.test(h)) || /에어로졸\s*[:：]?\s*구분|고압가스/.test(all);
@@ -761,15 +774,18 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const isWeld = /용접/.test(product + use + all.slice(0, 3000));
     let comp = parseComps(L);
     if (comp.error || !Object.values(comp.rows || {}).flat().length || (opt && opt.ocr && !comp.single)) { const cl = casLineComps(L, opt && opt.ocr ? 2 : null); if (cl.length) comp = { single: true, models: ['함유량'], rows: { '함유량': cl }, loose: true }; }
+    const CUT = /\s*(공급자의\s*현재\s*지식|작업장\s*노출\s*한계|보고되어야\s*하는\s*추가|추가\s*성분이\s*함유).*$/;
+    if (comp.rows) Object.values(comp.rows).flat().forEach(c => { ['nameKo', 'nameEn', 'full'].forEach(k => { if (c[k]) c[k] = c[k].replace(CUT, '').trim(); }); });
     const flat = comp.rows ? Object.values(comp.rows).flat() : [];
     const rg = regs(L, flat);
+    const others = (rg.others || []).map(o => `${o.nm}(${o.w.join('·')})`);
     const hz = hazmat(rg.hazmat, flam, fp, isAerosol, isWeld);
     const chem = chemAct(L, flat), expo = exposure(L, flat);
     const s2 = secStart(L, 2), s3 = secStart(L, 3, Math.max(0, s2));
     const sec2 = s2 >= 0 ? L.slice(s2, s3 > s2 ? s3 : s2 + 120).map(l => l.text).join('\n') : all;
     const h2 = [...new Set(sec2.match(/\bH3[456]\d[A-Za-z]{0,2}\b/g) || [])];
     const cmrTxt = cmr(h2) || [['발암성', /발암성\s*[:：\-]?\s*구분\s*(1A|1B|1|2)/], ['생식세포변이원성', /생식세포\s*변이원성\s*[:：\-]?\s*구분\s*(1A|1B|1|2)/], ['생식독성', /생식\s*독성\s*[:：\-]?\s*구분\s*(1A|1B|1|2)/]].map(([n, re]) => { const m = re.exec(sec2); return m ? n + m[1] : ''; }).filter(Boolean).join(', ');
-    return { allText: all.slice(0, 6000), product, maker, use, hcodes, flam, fp, isAerosol, isWeld, comp, regs: rg.byCas, hazmatText: rg.hazmat, hazmat: hz, chem, expo, rev: revDate(all), cmr: cmrTxt };
+    return { allText: all.slice(0, 6000), product, maker, use, hcodes, flam, fp, isAerosol, isWeld, comp, regs: rg.byCas, hazmatText: rg.hazmat, hazmat: hz, chem, expo, rev: revDate(all), cmr: cmrTxt, others };
   }
   const API = { parse, casValid, concMax, lines, tokens, _t: { secStart, secRe, parseComps, labelComps, casLineComps } }; // _t: 점검용
   if (typeof module !== 'undefined') module.exports = API; else G.MSDS = API;
@@ -1058,7 +1074,7 @@ function judge(c, regs) {
   });
   ['m', 'e'].forEach(k => {
     const a = r ? r[k] : '', b = d ? d[k] : '';
-    out[k] = (MYDB[c.cas] && MYDB[c.cas][k] !== undefined) ? MYDB[c.cas][k] : (a || b || '');
+    out[k] = (MYDB[c.cas] && MYDB[c.cas][k] !== undefined) ? MYDB[c.cas][k] : ((a && a !== '확인') ? a : (b || a || ''));
     if (r && d && !!a !== !!b) out.diff.push(k);
   });
   out.p = !!((r && r.p) || (d && d.p));
@@ -1111,6 +1127,7 @@ function render() {
       ${fieldP(pi, 'rev', 'MSDS 개정일자', '', 'date')}${fieldP(pi, 'cmr', 'CMR(발암·변이·생식)', 'wide')}
       ${models ? `<div class="f wide"><label>제품(모델) 선택 — 이 MSDS에 ${models.length}개 제품이 있음</label><select onchange="setModel(${pi},this.value)">${models.map(m => `<option ${m === p.model ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>` : ''}
     </div>
+    ${p.parsed && p.parsed.others && p.parsed.others.length ? `<div class="hz" style="background:#fff7e6;color:#8a5a00;font-size:13px;line-height:1.55">⚠ MSDS 15번에 3번 성분표에 없는 물질이 규제 대상으로 적혀 있어요: <b>${esc(p.parsed.others.join(', '))}</b> — MSDS 원본을 확인하고, 필요하면 아래 ‘+ 성분 추가’로 넣으세요.</div>` : ''}
     <div class="hz"><b>법적 최대보관수량(위험물 지정수량)</b>
       <input style="width:220px" data-p="${pi}" data-k="hzCls" value="${esc(p.hzCls)}" placeholder="위험물 분류">
       <input style="width:110px" data-p="${pi}" data-k="hzQty" value="${esc(p.hzQty)}" placeholder="지정수량">
