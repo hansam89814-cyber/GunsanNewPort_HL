@@ -117,14 +117,14 @@ legend small{font-weight:400;color:#6b7a75;margin-left:6px}
   const SUBKW_SRC = {
     4: [['눈에\\s*들어갔을\\s*때|눈\\s*접촉|눈에\\s*접촉|안구\\s*접촉|눈\\s*(?=[:：])|(?:화학물질이\\s*)?눈에\\s*들어간\\s*경우(?=\\s*[:：]?\\s*$)', '눈'],
       ['피부에\\s*접촉했을\\s*때|피부\\s*접촉|피부에\\s*접촉|피부\\s*(?=[:：])|(?:화학물질이\\s*)?피부에\\s*(?:닿은|묻은|접촉한)\\s*경우(?=\\s*[:：]?\\s*$)', '피부'],
-      ['흡입했을\\s*때|흡입\\s*시|흡입\\s*(?=[:：])|호흡기\\s*(?=[:：])|흡입(?:한|하였을|했을)\\s*경우(?=\\s*[:：]?\\s*$)', '흡입'],
+      ['흡입했을\\s*때|흡입\\s*시|흡입\\s*(?=[:：])|흡입\\s*$|호흡기\\s*(?=[:：])|흡입(?:한|하였을|했을)\\s*경우(?=\\s*[:：]?\\s*$)', '흡입'],
       ['먹었을\\s*때|삼켰을\\s*때|섭취\\s*시|섭취\\s*(?=[:：])|경구\\s*(?=[:：])|삼켰을\\s*경우|(?:삼킨|먹은|섭취한|삼켰을)\\s*경우(?=\\s*[:：]?\\s*$)', '섭취'],
       ['기타\\s*의사|의사의\\s*주의\\s*사항|급성\\s*및\\s*지연성(?:의)?\\s*가장\\s*중요한\\s*증상|즉각적인\\s*의료\\s*조치\\s*및\\s*특별\\s*치료', '의사']],
-    5: [['적절한\\s*\\(?\\s*및?\\s*부적절한\\s*\\)?\\s*소화제|적절한.{0,10}소화제', '소화제'], ['화학물질(?:로부터\\s*생기는|에서\\s*기인하는)\\s*특정\\s*유해성|특정\\s*유해성', '특정유해성'],
+    5: [['적절한\\s*\\(?\\s*및?\\s*부적절한\\s*\\)?\\s*소화제|적절한.{0,10}소화제', '소화제'], ['화학물질로부터\\s*생기는\\s*특(?=\\s*[:：])|화학물질(?:로부터\\s*생기는|에서\\s*기인하는)\\s*특정\\s*유해성|특정\\s*유해성', '특정유해성'],
       ['화재\\s*진압\\s*시\\s*착용할\\s*보호구[^\\n]*|화재\\s*진압\\s*시|소방관을\\s*위한\\s*특별\\s*보호\\s*조치|소방\\s*시\\s*보호', '진압']],
     6: [['인체를\\s*보호하기\\s*위해\\s*필요한\\s*조치\\s*사항\\s*및\\s*보호구|인체를\\s*보호|개인\\s*예방\\s*조치(?:\\s*,\\s*보호\\s*장비\\s*및\\s*비상\\s*절차)?', '인체'], ['환경을\\s*보호하기\\s*위해\\s*필요한\\s*조치사항|환경을\\s*보호|환경\\s*예방\\s*조치', '환경'],
       ['정화\\s*또는\\s*제거\\s*방법|봉쇄\\s*및\\s*정화(?:\\s*방법\\s*및\\s*재료)?', '정화']],
-    7: [['안전\\s*취급\\s*요령', '취급'], ['안전한\\s*저장\\s*방법(?:\\s*\\([^)]*\\))?|저장\\s*방법\\s*(?=[:：])|비호환성을\\s*포함한\\s*안전한\\s*보관(?:을\\s*위한\\s*조건)?|안전한\\s*보관(?:을\\s*위한\\s*조건)?|보관\\s*조건', '저장']],
+    7: [['안전\\s*취급\\s*요령', '취급'], ['안전한\\s*저장\\s*방법\\s*\\(\\s*피해야|안전한\\s*저장\\s*방법(?:\\s*\\([^)]*\\))?|저장\\s*방법\\s*(?=[:：])|비호환성을\\s*포함한\\s*안전한\\s*보관(?:을\\s*위한\\s*조건)?|안전한\\s*보관(?:을\\s*위한\\s*조건)?|보관\\s*조건', '저장']],
     8: [['화학물질의\\s*노출기준', '노출기준'], ['적절한\\s*공학적\\s*관리', '공학'], ['개인\\s*보호구|개인\\s*보호\\s*장비|개인\\s*보호\\s*조치', '보호구']],
   };
   const SUBKW = {};
@@ -242,7 +242,9 @@ legend small{font-weight:400;color:#6b7a75;margin-left:6px}
     perPage.forEach((cs, pi) => {
       let prev = null;
       for (const c of cs) {
-        let t = c.text;
+        let t = c.text.replace(/[\u0000-\u001f]/g, '').replace(/^\s*[:：]\s*/, '').replace(/^착용할\s*보호\s*[:：]\s*/, '').replace(/(호흡기)\s+구$/, '$1').replace(/\s정\s*유해성$/, '').replace(/(^|\s)(할\s*조건을\s*포함함\)|한\s*조치\s*사항\s*및\s*보호구|한\s*조치\s*사항)(?=\s|$)/g, ' ').trim();
+        if (!t) continue;
+        { const mh = HEAD.exec(undoubleHeading(t)); if (mh && cur && +mh[1] === cur && R(SEC_KEYS[cur]).test(mh[2].replace(/\s+/g, ''))) continue; }
         const key = t.replace(/[\d\s]+/g, '');
         if ((PAGEPAT.test(t) && !(cur === 1 && /^\d{1,6}$/.test(t))) || ((freq[key] || 0) >= rep && pages.length >= 3 && cur >= 2 && !HEAD.test(t))) continue;
         const n = isHeading(t, cur);
@@ -251,7 +253,7 @@ legend small{font-weight:400;color:#6b7a75;margin-left:6px}
         const ents = sections[cur];
         const base = { page: pi, y: c.y };
         let hit = null;
-        if (SUBKW[cur]) t = t.replace(/^\s*[●○◎■□▪•·ㆍ※*▶▷◆◇-]+\s*/, '');
+        if (SUBKW[cur]) t = t.replace(/^\s*[●○◎■□▪•·ㆍ※*▶▷◆◇-]+\s*/, '').replace(/^[가-하](?=(?:인체를|환경을|정화|적절한|화학물질로부터|화재\s*진압|안전취급|안전한))/, '');
         for (const [rx, name] of (SUBKW[cur] || [])) {
           const m = rx.exec(t);
           if (m) { hit = [name, m[1].trim(), (m[m.length - 1] || '').trim()]; break; }
@@ -259,7 +261,7 @@ legend small{font-weight:400;color:#6b7a75;margin-left:6px}
         if (hit) {
           sub = hit[1]; grp = ''; ckey = hit[0];
           ents.push({ ...base, kind: 'sub', text: hit[1], sub, grp: '', key: hit[0] });
-          const rest = hit[2] ? markSub(lstrip(hit[2], ' :：-')).trim() : '';
+          const rest = hit[2] ? markSub(lstrip(hit[2].replace(/^[^:：.。]{0,25}[:：]\s*/, ''), ' :：-')).trim() : '';
           if ([...rest].length >= 4 && /[가-힣A-Za-z]/.test(rest)) ents.push({ ...base, kind: 'item', text: rest, sub, grp: '', x1: c.x1, key: hit[0] });
           prev = ents[ents.length - 1].kind === 'item' ? ents[ents.length - 1] : null;
           continue;
@@ -282,6 +284,8 @@ legend small{font-weight:400;color:#6b7a75;margin-left:6px}
       }
     });
     for (const n of [4, 5, 6, 7, 8]) {
+      const S0 = sections[n];
+      for (let i = S0.length - 2; i >= 0; i--) { const e = S0[i], f = S0[i + 1]; if (e.kind === 'item' && f.kind === 'item' && e.sub === f.sub && /\s구$/.test(e.text) && /^\(/.test(f.text)) { e.text = e.text.replace(/\s구$/, '') + ' ' + f.text; S0.splice(i + 1, 1); } }
       const out = [];
       for (const e of sections[n]) {
         if (e.kind === 'item' && [...e.text].length > 50) {
@@ -342,6 +346,7 @@ legend small{font-weight:400;color:#6b7a75;margin-left:6px}
         const t = texts[i];
         if (/^(?:제조자|공급자|제조\/?공급자|공급자\s*\/\s*유통|수입)/.test(t) && /정보/.test(t)) {
           for (const nx of texts.slice(i + 1, i + 4)) if (COREG.test(nx) && !LABELS.test(nx) && [...nx].length < 60) { info.company = nx; break; }
+          if (!info.company) for (const nx of texts.slice(i, i + 3)) { const mz = /^(?:.*?정보\s*[:：]\s*)?([^:：()]{2,40}?)\s*\(\s*\d{5}\s*\)\s*(.+)$/.exec(nx); if (mz && !LABELS.test(mz[1])) { info.company = mz[1].trim(); if (!info.address) info.address = mz[2].replace(/\s*이메일.*$/, '').trim(); break; } }
         }
       }
     }
@@ -349,6 +354,7 @@ legend small{font-weight:400;color:#6b7a75;margin-left:6px}
     if (!info.phone) for (const t of texts) { const m = PHONE.exec(t); if (m) { info.phone = m[1].replace(/\s+/g, ''); break; } }
     if (!info.phone) for (const t of texts) { const m = /(\+82[\s-]*\d{1,2}[\s-]*\d{3,4}[\s-]*\d{4})/.exec(t); if (m) { info.phone = m[1].trim(); break; } }
     if (!info.address) for (const t of texts) if (/[가-힣]+(?:시|군|구)\s.*(?:로|길|동|읍|면)\s*\d/.test(t) && [...t].length < 90) { info.address = t; break; }
+    if (/^(제품\s*(형태|코드|번호)|기타\s*식별)/.test(info.product)) { const k = texts.findIndex(t => /^화학\s*물질\s*명/.test(t)); if (k >= 0) info.product = strip(texts[k].replace(/^화학\s*물질\s*명\s*/, ''), ' :：-') || nextval(k) || info.product; }
     const c0 = info.company;
     const mm = /\s*[:：]?\s*(?=\(우\)|\(?\d{5}\)\s|\d{5}\s+[가-힣]+(?:시|도|군|구))/.exec(c0);
     if (mm && mm.index > 0) {
@@ -361,6 +367,9 @@ legend small{font-weight:400;color:#6b7a75;margin-left:6px}
     info.address = info.address.replace(/\s*(?:전화|팩스|TEL|FAX)\s*[:：].*$/i, '').trim();
     info.company = info.company.replace(/\s*(?:주\s*소|본사\s*및\s*지방영업소|긴급\s*전화.*)\s*$/, '').trim();
     info.address = info.address.replace(/\s*(?:긴급\s*전화\s*번호?|전화\s*번호?|TEL).*$/i, '').trim();
+    info.address = info.address.replace(/^\s*[:：]\s*/, '').replace(/\s*이메일\s*(주소)?.*$/, '').trim();
+    if (!info.company) { const mc = /^(\S*(?:\(주\)|㈜|주식회사)\S*)\s+(.+)$/.exec(info.address); if (mc) { info.company = mc[1]; info.address = mc[2]; } }
+    info.address = info.address.replace(PHONE, '').replace(/\s+(?:[A-Z]\s+)?(?:전화|팩스)\s*$/, '').trim();
     for (const k in info) info[k] = info[k].replace(/\s+/g, ' ').trim();
     return info;
   }
@@ -527,10 +536,20 @@ legend small{font-weight:400;color:#6b7a75;margin-left:6px}
     if (!ghs.length && s2.H.length) {
       const est = [];
       for (const h of s2.H) for (const part of h.code.split('+')) { const g = H_TO_GHS[part.startsWith('H') ? part : 'H' + part]; if (g && !est.includes(g)) est.push(g); }
+      const hc = s2.H.flatMap(h => h.code.split('+').map(p => p.startsWith('H') ? p : 'H' + p));
+      const g7 = hc.filter(c => /^H(302|312|332|315|317|319|335|336|420)$/.test(c)).filter(c => !(est.includes('GHS05') && /^H(315|319)$/.test(c)) && !(hc.includes('H334') && c === 'H317'));
+      if (g7.length && !est.includes('GHS06') && !est.includes('GHS07')) est.push('GHS07');
+      if (hc.some(c => /^H27[0-2]$/.test(c)) && !est.includes('GHS03')) est.push('GHS03');
+      est.sort();
       ghs = est; ghsEst = est.length > 0;
     }
     const [cands, defaults] = buildCandidates(sections);
-    const [ppe, ppeReason] = detectPpe(sections[8]);
+    let [ppe, ppeReason] = detectPpe(sections[8]);
+    if (ppe === 'dust' && /구분 없이|찾지 못해/.test(ppeReason)) {
+      const s9 = (sections[9] || []).map(e => e.text).join(' '), hcs = s2.H.map(h => h.code).join(' ');
+      const liquid = /H22[4-6]|H33[2-6]|H304/.test(hcs) && !/H2(70|80|81)/.test(hcs);
+      if (liquid && !/(물리적\s*상태|외관|성상|형태)\s*[:：]?\s*(고체|분말|분진|가루|solid|powder)/i.test(s9)) { ppe = 'gas'; ppeReason = "8항에 방독/방진 구분이 없고 액체(유기용제) 제품 → 방독마스크 그림 적용. 원본 확인 필요"; }
+    }
     const [hsel, psel] = defaultLabelSelection(s2.H, s2.P);
     return { label_default: { H: hsel, ...psel }, info, sec2: s2, ghs, ghs_unknown: unknown, ghs_estimated: ghsEst, ghs_warn: ghsConsistency(s2.H.map(h => h.code), ghs), cands, defaults, ppe, ppe_reason: ppeReason, nImages: imgs.length };
   }
