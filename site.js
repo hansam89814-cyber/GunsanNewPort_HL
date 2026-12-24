@@ -104,7 +104,7 @@
       ['aftercare.html', '건강상담 및 사후관리', 'care', '상담 기록·사후관리·보호구 교육'],
       ['cardio.html', '뇌심혈관 위험평가', 'cardio', '검진 수치로 발병위험도 자동 계산'],
       ['stress.html', '직무스트레스 평가', 'stress', 'KOSS 단축형 · 근로자 QR 설문']] },
-    { g: '위험성평가', items: [
+    { g: '위험성평가', hub: ['riskhub.html', '위험성평가', 'risk', '보건 위험성평가 · 화학물질 위험성평가'], items: [
       ['risk.html', '보건 위험성평가', 'risk', '공종별 보건 위험성평가표'],
       ['charm.html', '화학물질 위험성평가', 'charm', 'CHARM 방식 위험성 추정·결정']] },
     { g: '화학물질', items: [
@@ -119,7 +119,7 @@
   var svg = W.siteIcon = function (n, sz) {
     return '<svg aria-hidden="true" width="' + (sz || 19) + '" height="' + (sz || 19) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + (I[n] || I.rules) + '</svg>';
   };
-  var SHORT = W.SITE_SHORT = {"index.html": "대시보드", "aftercare.html": "건강상담·사후관리", "cardio.html": "뇌심혈관 위험평가", "stress.html": "직무스트레스 평가", "health.html": "보건일지", "risk.html": "보건 위험성평가", "charm.html": "화학물질 위험성평가", "msds.html": "MSDS 관리대장", "warning.html": "경고표지·관리요령", "edu.html": "MSDS 교육일지", "spedu.html": "특별안전교육일지", "eduhub.html": "교육일지", "rules.html": "보건기준 핵심정리", "workenv.html": "작업환경측정", "workers.html": "근로자 이력관리"};
+  var SHORT = W.SITE_SHORT = {"index.html": "대시보드", "aftercare.html": "건강상담·사후관리", "cardio.html": "뇌심혈관 위험평가", "stress.html": "직무스트레스 평가", "health.html": "보건일지", "risk.html": "보건 위험성평가", "charm.html": "화학물질 위험성평가", "msds.html": "MSDS 관리대장", "warning.html": "경고표지·관리요령", "edu.html": "MSDS 교육일지", "spedu.html": "특별안전교육일지", "eduhub.html": "교육일지", "riskhub.html": "위험성평가", "rules.html": "보건기준 핵심정리", "workenv.html": "작업환경측정", "workers.html": "근로자 이력관리"};
   W.siteNav = function () {
     if (D.getElementById('snTop') || D.getElementById('madeBy') || !D.body) return;
     var mb = D.createElement('div'); mb.id = 'madeBy'; mb.className = 'made-by'; mb.textContent = 'Made by 한샘';
@@ -142,11 +142,11 @@
       '<span class="sn-site">' + SITE.name + '</span></div></div>';
     var box = D.createElement('div'); box.className = 'sn-root'; box.innerHTML = h;
     D.body.insertBefore(box, D.body.firstChild);
-    // 교육일지 묶음 탭 (같은 묶음 페이지끼리 바로 이동)
+    // 묶음 탭 (교육일지·위험성평가 등 hub가 있는 묶음끼리 바로 이동)
     MENU.forEach(function (g) {
-      if (g.g !== '교육일지' || !g.items.some(function (it) { return it[0] === page; })) return;
+      if (!g.hub || !g.items.some(function (it) { return it[0] === page; })) return;
       var tb = D.createElement('div'); tb.className = 'sn-tabs'; tb.setAttribute('role', 'tablist');
-      tb.innerHTML = (g.hub ? '<a class="sn-tl" href="' + g.hub[0] + '">교육일지 ›</a>' : '<span class="sn-tl">교육일지</span>') + g.items.map(function (it) {
+      tb.innerHTML = '<a class="sn-tl" href="' + g.hub[0] + '">' + g.g + ' ›</a>' + g.items.map(function (it) {
         return '<a role="tab" href="' + it[0] + '"' + (it[0] === page ? ' class="on" aria-selected="true"' : '') + '>' + svg(it[2], 16) + '<span>' + it[1] + '</span></a>';
       }).join('');
       box.appendChild(tb);
