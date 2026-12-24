@@ -183,7 +183,7 @@ $('tDay').textContent=DOW[now.getDay()]+'요일';
  $('wk').innerHTML=`<div class="wk-h">${siteIcon('people',20)}<b>재직 근로자 현황</b></div>`+it('workers.html','','재직 근로자','',on.length)+it('workers.html#f=old','old','고령자','만 60~64세',old)+it('workers.html#f=vold','vold','초고령자','만 65세 이상',vold)+it('workers.html#f=vul','vul','취약근로자','지병 보유',vul);})();
 
 /* ---------- 바로가기 ---------- */
-$('tiles').innerHTML=SITE_MENU.filter(g=>g.g).flatMap(g=>g.items.map(it=>
+$('tiles').innerHTML=SITE_MENU.filter(g=>g.g).flatMap(g=>(g.hub?[g.hub]:g.items).map(it=>
   `<a class="tile" href="${it[0]}"><span class="ic">${siteIcon(it[2],28)}</span><span class="tg">${g.g}</span><span><b>${it[1]}</b><small>${it[3]||''}</small></span></a>`)).join('');
 
 /* ---------- 기상 ---------- */

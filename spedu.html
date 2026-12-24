@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko" translate="no"><head><meta charset="utf-8">
+<link rel="stylesheet" href="site.css"><script src="site.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" content="notranslate">
+<title>특별안전교육일지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#111827;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;font-size:15px;word-break:keep-all}
+.ptitle{max-width:1200px;margin:0 auto;padding:26px 24px 0}
+.ptitle h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.ptitle p{margin:4px 0 0;font-size:14px;color:#4b5563}
+main{max-width:1200px;margin:0 auto;padding:20px 24px 70px;display:flex;flex-direction:column;gap:16px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px 22px}
+.card h2{margin:0 0 12px;font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 small{font-size:12.5px;font-weight:500;color:#6b7280}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid #d1d5db;background:#fff;color:#111827;border-radius:9px;padding:8px 14px;font:600 14px 'Noto Sans KR',sans-serif;cursor:pointer;min-height:40px}
+.btn:hover{background:#f3f4f6}
+.btn.pri{background:var(--c1,#34434f);border-color:var(--c1,#34434f);color:#fff}
+.btn.pri:hover{background:var(--c1d,#1f2a33)}
+.btn.del{color:#b42318;border-color:#f3c3be}
+.btn.sm{padding:4px 10px;min-height:32px;font-size:13px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#4b5563;font-weight:600}
+input,select,textarea{font:14px 'Noto Sans KR','Malgun Gothic',sans-serif;border:1px solid #d1d5db;border-radius:8px;padding:8px 10px;color:#111827;background:#fff;min-height:40px}
+textarea{resize:vertical;line-height:1.55}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--c2,#95aabd);border-color:var(--c1,#34434f)}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:800px){.g4,.g3{grid-template-columns:1fr 1fr}}
+table.ed{width:100%;border-collapse:collapse;font-size:14px}
+table.ed th{background:#f3f4f6;font-weight:700;font-size:13px;padding:8px 6px;border:1px solid #e5e7eb;white-space:nowrap}
+table.ed td{border:1px solid #e5e7eb;padding:4px}
+table.ed td input,table.ed td select{width:100%;border:0;min-height:36px;padding:6px}
+table.ed td.n{text-align:center;color:#6b7280;width:34px}
+.tm{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.tm select,.tm input{width:auto!important;min-height:34px!important;border:1px solid #e5e7eb!important;border-radius:6px;padding:4px 6px!important}
+.tm .out{font-size:12.5px;color:#374151;flex-basis:100%}
+.blk{border:1px solid #e5e7eb;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.blk .hd{display:flex;align-items:center;gap:8px;font-weight:800}
+.blk .hd .no{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--c1,#34434f);color:#fff;align-items:center;justify-content:center;font-size:14px}
+.blks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:900px){.blks{grid-template-columns:minmax(0,1fr)}}
+.blk>*{min-width:0;max-width:100%}.blk select{width:100%}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.ph{border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.ph img{width:100%;height:170px;object-fit:cover;background:#f3f4f6}
+.ph .meta{padding:8px;display:flex;flex-direction:column;gap:6px}
+.ph .meta input{min-height:34px;padding:6px 8px;font-size:13px}
+.muted{font-size:12.5px;color:#6b7280}
+.pill{display:inline-block;background:var(--c1l,#dde3e9);color:var(--c1d,#1f2a33);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700}
+#printArea{display:none}
+
+/* ===== 출력 양식 (A4 세로) ===== */
+.pg{width:210mm;height:296mm;padding:12mm 12mm 10mm;margin:0 auto;background:#fff;color:#000;font-family:'Malgun Gothic','Noto Sans KR',sans-serif;position:relative;overflow:hidden;page-break-after:always;break-after:page}
+.pg:last-child{page-break-after:auto;break-after:auto}
+.f1{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9.5pt}
+.f1 td{border:1px solid #000;padding:1mm 1.4mm;vertical-align:middle;text-align:center;overflow:hidden}
+.f1 .ttl{font-size:17pt;font-weight:800;letter-spacing:6px}
+.f1 .sub{text-align:left;font-size:9pt;vertical-align:bottom;border-top:0}
+.f1 .hd{background:#f2f2f2;font-weight:700}
+.f1 .lt{text-align:left;vertical-align:top;white-space:pre-wrap;line-height:1.45;font-size:8.6pt}
+.f1 .wt{font-weight:700;font-size:8.8pt;text-align:left}
+.f1 .pre{white-space:pre-line;font-size:8.6pt;line-height:1.3}
+.pt{text-align:center;font-size:20pt;font-weight:800;letter-spacing:14px;margin:4mm 0 5mm}
+.pbox{border:1px solid #000;padding:4mm 5mm}
+.pbox+.pbox{border-top:0}
+.pimg{border:1px solid #000;height:105mm;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff}
+.pimg img{max-width:100%;max-height:100%;object-fit:contain}
+.pcap{width:100%;border-collapse:collapse;margin-top:3mm;font-size:10pt;table-layout:fixed}
+.pcap td{border:1px solid #000;padding:1.2mm 2mm;text-align:center}
+.lst{width:100%;border-collapse:collapse;font-size:10pt;table-layout:fixed}
+.lst td,.lst th{border:1px solid #000;height:8.6mm;text-align:center;padding:0 2mm}
+.lst th{background:#f2f2f2}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  body{background:#fff}
+  .ptitle,main,.sn-root,#madeBy{display:none!important}
+  #printArea{display:block!important}
+  .pg{margin:0}
+}
+#preview .pg{box-shadow:0 2px 14px rgba(0,0,0,.12);margin:0 auto 18px;transform-origin:top left}
+#previewWrap{overflow:auto;background:#e5e7eb;border-radius:10px;padding:16px;max-height:80vh}
+</style>
+</head><body><script>siteNav()</script>
+<div class="ptitle"><h1>특별안전교육일지</h1><p>작업별 특별교육 내용 자동 입력 · 일지 / 사진대지 A4 출력</p></div>
+<main>
+  <section class="card">
+    <h2>저장된 일지 <small id="cnt"></small></h2>
+    <div class="bar">
+      <select id="list" style="min-width:280px;flex:1"></select>
+      <button class="btn" id="bNew" type="button">+ 새 일지</button>
+      <button class="btn" id="bCopy" type="button">복사해서 새로</button>
+      <button class="btn pri" id="bSave" type="button">저장</button>
+      <button class="btn del" id="bDel" type="button">삭제</button>
+      <button class="btn pri" id="bPrint" type="button">🖨 인쇄</button>
+    </div>
+    <div class="muted" id="saveMsg" style="margin-top:8px"></div>
+  </section>
+
+  <section class="card">
+    <h2>기본 정보</h2>
+    <div class="grid g4">
+      <label class="f">교육일자<input type="date" id="date"></label>
+      <label class="f">날씨<div class="bar"><input id="weather" placeholder="맑음" style="flex:1"><button class="btn sm" id="bWx" type="button">자동</button></div></label>
+      <label class="f">교육장소 (사진대지)<input id="place" placeholder="안전교육장"></label>
+      <label class="f">첨부<input id="attach" placeholder="1. 교육참석자 명단 2. 교육사진 3. 교육자료"></label>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <label class="f">결재 · 기안<input id="ap1" placeholder="이름 (비워두면 서명란만)"></label>
+      <label class="f">결재 · 검토<input id="ap2" placeholder="이름"></label>
+      <label class="f">결재 · 승인<input id="ap3" placeholder="이름"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>교육 현황 <small>최대 5줄 · 인원은 자동 합계</small></h2>
+    <div style="overflow-x:auto">
+    <table class="ed"><thead><tr><th>No</th><th style="width:12%">교육의 구분</th><th>업체명</th><th>공종(작업명)</th><th style="width:7%">인원(명)</th><th style="width:26%">교육시간</th><th>교육실시자</th></tr></thead>
+    <tbody id="rows"></tbody>
+    <tfoot><tr><td colspan="4" style="text-align:right;font-weight:700;padding-right:10px">합 계</td><td id="sum" style="text-align:center;font-weight:800"></td><td colspan="2"></td></tr></tfoot></table>
+    </div>
+    <datalist id="dlCat"><option value="특별교육"><option value="채용시교육"><option value="작업내용변경시교육"><option value="정기교육"></datalist>
+    <datalist id="dlWork"></datalist>
+    <datalist id="dlCo"></datalist>
+  </section>
+
+  <section class="card">
+    <h2>교육 내용 <small>작업을 고르면 법정 교육내용이 채워져요 · 내용은 고칠 수 있어요</small></h2>
+    <div class="blk" style="margin-bottom:12px">
+      <div class="hd">공통사항 교육내용 <button class="btn sm" id="bCommon" type="button" style="margin-left:auto">기본 내용으로</button></div>
+      <textarea id="common" rows="7"></textarea>
+    </div>
+    <div class="blks" id="blks"></div>
+  </section>
+
+  <section class="card">
+    <h2>교육 사진 <small>사진대지에 2장씩 들어가요 · 최대 8장</small></h2>
+    <div class="bar" style="margin-bottom:10px"><label class="btn" style="display:inline-flex;align-items:center">📷 사진 추가<input type="file" id="phIn" accept="image/*" multiple hidden></label><span class="muted">사진은 자동으로 줄여서 저장해요.</span></div>
+    <div class="photos" id="photos"></div>
+  </section>
+
+
+  <section class="card">
+    <h2>출력 미리보기</h2>
+    <div id="previewWrap"><div id="preview"></div></div>
+  </section>
+</main>
+<div id="printArea"></div>
+<script>
+const CODES = {"items": [["고압실내작업 (잠함·잠수작업 등 높은 기압에서 하는 작업)", "1. 고기압 장해의 인체에 미치는 영향에 관한 사항\n2. 작업시간․작업방법 및 절차에 관한 사항\n3. 압기공법에 관한 기초지식 및 보호구 착용에 관한 사항\n4. 이상 시 응급조치에 관한 사항\n5. 기타 안전보건관리에 필요한 사항"], ["아세틸렌 용접장치 또는 가스집합 용접장치를 사용하는 금속의 용접·용단 또는 가열작업", "1. 용접 흄, 분진 및 유해광선 등의 유해성에 관한 사항\n  - 알레르기성 피부 반응, 장기간 노출시 호흡기 손상\n2. 가스용접기, 압력조정기, 호스 및 취관두 등의 기기점검에 관한 사항\n  - 사용전 가스누설유무 검사 (비눗물)\n  - 호스 정기적 검사, 균열시 교체\n3. 작업방법·순서 및 응급처치에 관한 사항\n  - 용접, 절단작업은 유자격자가 실시\n  - 작업장소 주변 인화성물질, 필요시 유해가스, 산소농도측정 등 조치\n4. 안전기 및 보호구 취급에 관한 사항\n  - 자가호흡장비, 보안면, 보호장갑\n5. 화재예방 및 초기대응에 관한사항\n   - 불꽃비산 방지 장치 및 소화기 배치 후 작업\n   - 화기감시자 배치 및 비상연락망 구축 \n6.  그 밖에 안전·보건관리에 필요한 사항"], ["밀폐된 장소(탱크내 또는 환기가 특히 불량한 좁은 장소를 말한다)에서 행하는 용접작업 또는 습한 장소 에서 행하는 전기 용접장치", "1. 작업순서․안전작업방법 및 수칙에 관한 사항\n2. 환기설비에 관한 사항\n3. 전격방지 및 보호구 착용에 관한 사항\n4. 질식 시 응급조치에 관한 사항\n5. 작업환경점검에 관한 사항\n6. 기타 안전보건관리에 필요한 사항"], ["폭발성․발화성 및 인화성 물질의 제조 및 취급작업", "1. 폭발성․발화성 및 인화성물질의 성상이나 성질에 관한 사항\n2. 폭발한계․발화점 및 인화점 등에 관한 사항\n3. 취급방법 및 안전수칙에 관한 사항\n4. 이상발견시의 응급처치 및 대피요령에 관한 사항\n5. 화기․정전기․충격 및 자연발화 등의 위험방지에 관한 사항\n6. 작업순서, 취급주의사항 및 방호거리 등에 관한 사항\n7. 기타 안전보건관리에 필요한 사항"], ["액화석유가스·수소가스 등 인화성 가스 또는 폭발성 물질 중 가스의 발생장치 취급 작업", "1. 취급가스의 상태 및 성질에 관한 사항\n2. 발생장치 등의 위험 방지에 관한 사항\n3. 고압가스 저장설비 및 안전취급방법에 관한 사항\n4. 설비 및 기구의 점검 요령\n5. 그 밖에 안전·보건관리에 필요한 사항"], ["목재가공용 기계(등근톱기계,띠톱기계, 대패기계, 모떼기 기계 및 루타에 한하며 휴대용을 제외한다)를 5대이상 보유한 사업장에서의 당해 기계에 의한 작업", "1. 목재가공용 기계의 특성과 위험성에 관한 사항\n2. 방호장치 종류와 구조 및 취급에 관한 사항\n3. 안전기준에 관한 사항\n4. 안전작업방법 및 목재 취급에 관한 사항\n5. 기타 안전보건관리에 필요한 사항"], ["1톤 이상의 크레인을 사용하는 작업 또는 1톤 이하의 크레인 또는 호이스트를 5대 이상 보유한 사업장에서의 당해 기계에 의한 작업", "1. 방호장치의 종류, 기능 및 취급에 관한 사항\n2. 걸고리․와이어로프 및 비상정지장치 등의 기계․기구 점검에 관한 사항\n3. 화물의 취급 및 작업방법에 관한 사항\n4. 작업신호 및 공동작업에 관한 사항\n5. 기타 안전보건관리에 필요한 사항"], ["건설용 리프트, 곤돌라를 이용한 작업", "1. 방호장치 기능 및 사용에 관한 사항\n2. 기계․기구․달기체인 및 와이어 등의 점검에 관한 사항\n3. 화물의 권상․권하작업방법 및 안전작업지도에 관한 사항\n4. 기계․기구의 특성 및 동작원리에 관한 사항\n5. 기타 안전보건관리에 필요한 사항"], ["전압이 75볼트 이상의 정전 및 활선작업", "1. 전기의 위험성 및 전격방지에 관한 사항\n2. 당해 설비의 보수 및 점검에 관한 사항\n3. 정전작업․활선작업시의 안전작업방법 및 순서에 관한 사항\n4. 절연용 보호구 및 활선작업용 기구 등의 사용에 관한 사항\n5. 기타 안전보건관리에 필요한 사항"], ["콘크리트 파쇄기를 사용하여 행하는 파쇄작업(2미터 이상인 구축물의 파쇄작업에 한한다)", "1. 콘크리트 해체요령과 방호거리에 관한 사항\n2. 작업안전조치 및 안전기준에 관한 사항\n3. 파쇄기의 조작 및 공통작업 신호에 관한 사항\n4. 보호구 및 방호가드 등에 관한 사항\n5. 기타 안전보건관리에 필요한 사항"], ["굴착면의 높이가 2미터 이상이 되는 지반굴착(터널 및 수직갱외의 갱굴착을 제외한다)작업", "1. 지반의 형태구조 및 굴착요령에 관한 사항\n2. 지반의 붕괴재해 예방에 관한 사항\n3. 붕괴방지용 구조물 설치 및 작업방법에 관한 사항\n4. 보호구 종류 및 사용에 관한 사항\n5. 기타 안전보건관리에 필요한 사항"], ["흙막이 지보공의 보강 또는 동바리의 설치 또는 해체작업", "1. 작업안전점검 요령과 방법에 관한 사항\n2. 동바리의 운반․취급 및 설치 시 안전작업에 관한 사항\n3. 해체작업순서와 안전기준에 관한 사항\n4. 보호구 취급 및 사용에 관한 사항\n5. 기타 안전보건관리에 필요한 사항"], ["터널안에서의 굴착작업(굴착용 기계를 굴착작업중 근로자가 칼날밑에 접근하지 아니하고 행하는 작업을 제외한다) 또는 동작업에 있어서의 터널 거푸집 지보공의 조립 또는 콘크리트 작업", "1. 작업환경의 점검요령과 방법에 관한 사항\n2. 붕괴방지용 구조물 설치 및 안전작업방법에 관한 사항\n3. 재료의 운반 및 취급설치의 안전기준에 관한 사항\n4. 보호구의 종류 및 사용에 관한 사항\n5. 기타 안전보건관리에 필요한 사항"], ["굴착면의 높이가 2미터 이상이 되는 암석의 굴착작업", "1. 폭발물 취급요령과 대피요령에 관한 사항\n2. 안전거리 및 안전기준에 관한 사항\n3. 방호물의 설치 및 기준에 관한 사항\n4. 보호구 작업신호 등에 관한 사항\n5. 기타 안전보건관리에 필요한 사항"], ["높이가 2미터 이상인 물건을 쌓거나 무너뜨리는 작업(하역기계에 의하여서만 행하는 작업을 제외한다)", "1. 원부재료의 취급방법 및 요령에 관한 사항\n2. 물건의 위험성․낙하 및 붕괴재해예방에 관한 사항\n3. 적재방법 및 전도방지에 관한 사항\n4. 보호구 착용에 관한 사항\n5. 기타 안전보건관리에 필요한 사항"], ["허가 및 관리대상 유해물질의 제조 또는 취급작업", "1. 취급물질의 성질 및 상태에 관한 사항\n2. 유해물질이 인체에 미치는 영향\n3. 국소배기장치 및 안전설비에 관한 사항\n4. 안전작업방법 및 보호구 사용에 관한 사항\n5. 그 밖에 안전·보건관리에 필요한 사항"], ["거푸집 동바리의 조립 또는 해체작업", "1. 동바리의 조립방법 및 작업절차에 관한 사항\n2. 조립재료의 취급방법 및 설치기준에 관한 사항\n3. 조립해체시의 사고예방에 관한 사항\n4. 보호구 착용 및 점검, 기타 안전보건관리에 필요한 사항"], ["비계의 조립, 해체 또는 변경 작업", "1. 비계의 조립순서 방법에 관한 사항\n2. 비계작업의 재료취급 및 설치에 관한 사항\n3. 추락재해방지에 관한 사항\n4. 보호구 착용에 관한 사항\n5. 기타 안전보건관리에 필요한 사항"], ["건축물의 골조, 교량의 상부 구조 또는 탑의 금속제의 부재에 의하여 구성되는 것(5미터 이상인 것에 한한다)의 조립, 해체 또는 변경작업", "1. 건립 및 버팀대의 설치순서에 관한 사항\n2. 조립해체시의 추락재해 및 위험요인에 관한 사항\n3. 건립용 기계의 조작 및 작업신호에 관한 사항\n4. 안전장구 착용 및 해체순서에 관한 사항\n5. 기타 안전보건관리에 필요한 사항"], ["처마높이가 5미터 이상인 목조건축물의 구조부재의 조립이나 건축물의 지붕 또는 외벽밑에서의 설치작업", "1. 붕괴․추락 및 재해방지에 관한 사항\n2. 부재의 강도․재질 및 특성에 관한 사항\n3. 조립설치 순서 및 안전작업방법에 관한 사항\n4. 보호구 착용 및 작업점검에 관한 사항\n5. 기타 안전보건관리에 필요한 사항"], ["콘크리트 인공구조물(그 높이가 2미터 이상인 것만 해당한다)의 해체 또는 파괴작업", "1. 콘크리트 해체기계의 점검에 관한 사항\n2. 파괴 시의 안전거리 및 대피 요령에 관한 사항\n3. 작업방법·순서 및 신호 방법 등에 관한 사항\n4. 해체·파괴 시의 작업안전기준 및 보호구에 관한 사항\n5. 그 밖에 안전·보건관리에 필요한 사항"], ["타워크레인을 설치(상승작업을 포함한다)·해체하는 작업", "1. 붕괴·추락 및 재해 방지에 관한 사항\n2. 설치·해체 순서 및 안전작업방법에 관한 사항\n3. 부재의 구조·재질 및 특성에 관한 사항\n4. 신호방법 및 요령에 관한 사항\n5. 이상 발생 시 응급조치에 관한 사항\n6. 그 밖에 안전·보건관리에 필요한 사항"], ["게이지압력이 매제곱센티미터당 1킬로그램 이상으로 사용하는 압력용기의 설치 및 취급작업", "1. 안전시설 및 안전기준에 관한 사항\n2. 압력용기의 위험성에 관한 사항\n3. 용기취급 및 설치기준에 관한 사항\n4. 작업안전점검방법 및 요령에 관한 사항\n5. 기타 안전보건관리에 필요한 사항"], ["맨홀작업", "1. 장비․설비 및 시설 등의 안전점검에 관한 사항\n2. 산소농도측정 및 작업환경에 관한 사항\n3. 작업내용별․안전작업방법 및 절차에 관한 사항\n4. 보호구 착용 및 보호장비 및 사용에 관한 사항\n5. 기타 안전보건관리에 필요한 사항"], ["밀폐공간에서의 작업", "1. 산소농도측정 및 작업환경에 관한 사항\n2. 사고시의 응급처치 및 비상시 구출에 관한 사항\n3. 보호구 착용 및 사용방법에 관한 사항\n4. 산소결핍작업의 안전작업방법에 관한 사항\n5. 기타 안전보건관리에 필요한 사항"], ["석면해체·제거작업", "1. 석면의 특성과 위험성\n2. 석면해체·제거의 작업방법에 관한 사항\n3. 장비 및 보호구 사용에 관한 사항\n4. 그 밖에 안전·보건관리에 필요한 사항"], ["차량계건설기계 신호수 교육", "1. 신호방법 및 요령에 관한 사항\n2. 차량계건설기계 협착, 충돌에 관한 사항\n3. 근로자 통제, 안전거리 및 반경에 관한 사항\n4. 작업계획서에 따른 작업내용에 관한 사항\n5. 그 밖에 안전·보건관리에 필요한 사항"], ["운반용 등 하역기계를 5대 이상 보유한 사업장에서의 해당 기계로 하는 작업 [전기설비렌탈]", "1. 운반하역기계 및 부속설비의 점검에 관한 사항\n2. 작업순서와 방법에 관한 사항\n3. 안전운전방법에 관한 사항\n4. 화물의 취급 및 작업신호에 관한 사항\n5. 그 밖에 안전·보건관리에 필요한 사항"], ["타워크레인을 사용하는 작업시 신호업무를 하는 작업", "1. 타워크레인의 기계적 특성 및 방호장치 등에 관한 사항\n2. 화물의 취급 및 안전작업방법에 관한 사항\n3. 신호방법 및 요령에 관한 사항\n4. 인양 물건의 위험성 및 낙하 · 비래 · 충돌재해 예방에 관한 사항\n5. 인양물이 적재될 지반의 조건, 인양하중, 풍압 등이 인양물과 타워크레인에 미치는 영향\n6. 그 밖에 안전·보건관리에 필요한 사항"], ["가연물이 있는 장소에서 하는 화재위험작업", "1. 작업준비 및 작업절차에 관한 사항\n2. 작업장 내 위험물, 가연물의 사용ㆍ보관ㆍ설치 현황에 관한 사항\n3. 화재위험작업에 따른 인근 인화성 액체에 대한 방호조치에 관한 사항 \n4. 화재위험작업으로 인한 불꽃, 불티 등의 비산(飛散)방지조치에 관한 사항\n5. 인화성 액체의 증기가 남아 있지 않도록 환기 등의 조치에 관한 사항\n6. 화재감시자의 직무 및 피난교육 등 비상조치에 관한 사항\n7. 그 밖에 안전ㆍ보건관리에 필요한 사항"], ["특수형태근로종사자", "1. 산업안전 및 산업재해 예방에 관한 사항\n2. 기계·기구의 위험성과 작업의 순서 및 동선에 관한 사항\n3. 작업 개시 전 점검에 관한 사항\n4. 사고 발생 시 긴급조치에 관한 사항\n5. 그 밖에 안전·보건관리에 필요한 사항"]], "common": "○ 산업안전 및 산업재해 예방에 관한 사항\n(화재ㆍ폭발사고 발생시 대피에 관한 사항을 포함한다)\n○ 산업보건 및 건강장해 예방에 관한 사항(혹서기, 혹한기 포함)\n○ 위험성평가에 관한 사항\n○ 산업안전보건법령 및 산업재해보상보험제도에 관한 사항\n○ 직무 스트레스예방 및 관리에 관한 사항\n○ 직장 내 괴롭힘,고객의 폭언 등으로 인한 건강장해예방 및 관리에 \n    관한 사항\n○ 기계ㆍ기구의 위험성과 작업의 순서 및 동선에 관한 사항\n○ 작업 개시 전 점검에 관한 사항\n○ 정리 정돈 및 청소에 관한 사항\n○ 사고 발생시 긴급조치에 관한 사항\n○ 물질안전보건자료에 관한 사항"};
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LKEY = 'spedu_list_v1', PKEY = id => 'spedu_ph_' + id;
+const rd = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
+const wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { alert('저장 공간이 부족해 저장하지 못했어요. 오래된 일지의 사진을 지워 주세요.'); return false; } };
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const NUM = ['①', '②', '③', '④', '⑤'];
+const blankRow = () => ({ cat: '특별교육', co: '', work: '', n: '', h: '2', st: '07:00', short: true, time: '', who: '' });
+const blankBlk = () => ({ key: '', title: '', body: '', mat: '' });
+const needMat = b => /유해물질/.test(b.title || '');
+const MSDS_NAMES = (() => { const r = rd('msds_reg', []); return Array.isArray(r) ? [...new Set(r.map(x => (x && (x.product || (x.parsed && x.parsed.product))) || '').map(v => String(v).trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko')) : []; })();
+const bodyOut = b => (b && b.title ? (b.body || '').replace(/\s+$/, '') + (needMat(b) && (b.mat || '').trim() ? '\n\n▶ 취급 물질명 : ' + b.mat.trim().replace(/\s*\n\s*/g, ', ').replace(/,\s*,/g, ',') : '') : '');
+const fresh = () => ({ id: 's' + Date.now().toString(36), date: today(), weather: '', place: '안전교육장', attach: '1. 교육참석자 명단 2. 교육사진 3. 교육자료', ap: ['', '', ''], rows: [blankRow(), blankRow(), blankRow(), blankRow(), blankRow()], common: CODES.common, blks: [blankBlk(), blankBlk(), blankBlk(), blankBlk(), blankBlk()] });
+let LIST = rd(LKEY, []); if (!Array.isArray(LIST)) LIST = [];
+let J = fresh(), PH = [], dirty = false;
+
+/* ---------- 근로자 명단 ---------- */
+const WORKERS = (() => { const w = rd('workers_v1', []); return Array.isArray(w) ? w.filter(x => x && x.name && x.status !== '퇴사' && x.status !== 'out') : []; })();
+
+/* ---------- 목록 ---------- */
+function renderList() {
+  LIST.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  $('list').innerHTML = '<option value="">— 새 일지 (저장 전) —</option>' + LIST.map(x => `<option value="${x.id}"${x.id === J.id ? ' selected' : ''}>${esc(x.date)} · ${esc(x.rows.filter(r => r.co || r.work).map(r => [r.co, r.work].filter(Boolean).join(' ')).join(' / ') || '(내용 없음)').slice(0, 60)}</option>`).join('');
+  $('cnt').textContent = LIST.length ? `${LIST.length}건` : '';
+}
+/* ---------- 시간 문자열 ---------- */
+function timeText(r) {
+  if (!r.h) return r.time || '';
+  const [hh, mm] = (r.st || '07:00').split(':').map(Number); const end = hh * 60 + mm + Number(r.h) * 60;
+  const t = `${String(Math.floor(end / 60) % 24).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`;
+  return `${r.h}시간(${r.st}~${t})` + (r.short ? '\n(단기간헐적작업)' : '');
+}
+/* ---------- 폼 그리기 ---------- */
+function renderForm() {
+  $('date').value = J.date; $('weather').value = J.weather; $('place').value = J.place; $('attach').value = J.attach;
+  ['ap1', 'ap2', 'ap3'].forEach((k, i) => $(k).value = J.ap[i] || '');
+  $('common').value = J.common;
+  $('dlWork').innerHTML = (SITE.works || []).map(w => `<option value="${esc(w)}">`).join('');
+  const cos = [...new Set(WORKERS.map(w => w.company).filter(Boolean))];
+  $('dlCo').innerHTML = cos.map(c => `<option value="${esc(c)}">`).join('');
+  $('rows').innerHTML = J.rows.map((r, i) => `<tr data-i="${i}">
+    <td class="n">${i + 1}</td>
+    <td><input data-k="cat" list="dlCat" value="${esc(r.cat)}"></td>
+    <td><input data-k="co" list="dlCo" value="${esc(r.co)}" placeholder="업체명"></td>
+    <td><input data-k="work" list="dlWork" value="${esc(r.work)}" placeholder="공종 선택·입력"></td>
+    <td><input data-k="n" type="number" min="0" value="${esc(r.n)}" style="text-align:center"></td>
+    <td><div class="tm"><select data-k="h">${['', '1', '2', '4', '8', '16'].map(h => `<option value="${h}"${String(r.h) === h ? ' selected' : ''}>${h ? h + '시간' : '직접입력'}</option>`).join('')}</select>
+      <input data-k="st" type="time" value="${esc(r.st || '07:00')}"${r.h ? '' : ' hidden'}>
+      <label style="font-size:12.5px;display:${r.h ? 'flex' : 'none'};gap:3px;align-items:center"><input data-k="short" type="checkbox"${r.short ? ' checked' : ''} style="min-height:auto">단기간헐</label>
+      ${r.h ? `<span class="out">${esc(timeText(r)).replace('\n', ' ')}</span>` : `<input data-k="time" value="${esc(r.time)}" placeholder="예) 2시간(07:00~09:00)" style="flex:1;width:100%!important">`}</div></td>
+    <td><input data-k="who" value="${esc(r.who)}" placeholder="예) 관리감독자 홍길동"></td></tr>`).join('');
+  sum();
+  $('blks').innerHTML = J.blks.map((b, i) => `<div class="blk" data-b="${i}">
+    <div class="hd"><span class="no">${i + 1}</span>${NUM[i]} 특별 교육 내용</div>
+    <select data-bk="key"><option value="">— 특별교육 대상 작업 선택 —</option>${CODES.items.map((it, k) => `<option value="${k}"${String(b.key) === String(k) ? ' selected' : ''}>${esc(it[0].length > 70 ? it[0].slice(0, 70) + '…' : it[0])}</option>`).join('')}</select>
+    <input data-bk="title" value="${esc(b.title)}" placeholder="작업명 (출력 제목)">
+    <textarea data-bk="body" rows="6" placeholder="교육내용">${esc(b.body)}</textarea>
+    <div class="mat" style="display:${needMat(b) ? 'flex' : 'none'};flex-direction:column;gap:4px;background:#fff7e6;border:1px solid #f1c77a;border-radius:8px;padding:8px"><b style="font-size:13.5px;color:#8a5a00">취급 물질명 <span style="font-weight:500;color:#9a7a3a">(교육내용 아래에 출력돼요 · 쉼표나 줄바꿈으로 여러 개)</span></b><textarea data-bk="mat" rows="3" placeholder="예) 톨루엔, 자일렌, 에틸벤젠&#10;초산부틸, 이소시아네이트">${esc(b.mat || '')}</textarea><div style="display:flex;gap:6px"><input data-mi list="msdsNames" placeholder="MSDS 관리대장 제품명에서 골라 추가" style="flex:1"><button class="btn sm" type="button" data-madd>+ 추가</button></div></div></div>`).join('') + `<datalist id="msdsNames">${MSDS_NAMES.map(n => `<option value="${esc(n)}">`).join('')}</datalist>`;
+  renderPhotos(); preview();
+}
+function sum() { $('sum').textContent = J.rows.reduce((s, r) => s + (Number(r.n) || 0), 0) || ''; }
+function mark() { dirty = true; $('saveMsg').textContent = '저장하지 않은 변경 사항이 있어요.'; clearTimeout(mark.t); mark.t = setTimeout(preview, 250); }
+
+/* ---------- 입력 이벤트 ---------- */
+['date', 'weather', 'place', 'attach', 'common'].forEach(k => $(k).addEventListener('input', e => { J[k] = e.target.value; mark(); }));
+['ap1', 'ap2', 'ap3'].forEach((k, i) => $(k).addEventListener('input', e => { J.ap[i] = e.target.value; mark(); }));
+$('rows').addEventListener('input', e => {
+  const tr = e.target.closest('tr'), k = e.target.dataset.k; if (!tr || !k) return; const r = J.rows[+tr.dataset.i];
+  r[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  if (k === 'n') sum();
+  if (k === 'st' || k === 'short') { const o = tr.querySelector('.out'); if (o) o.textContent = timeText(r).replace('\n', ' '); }
+  mark();
+});
+$('rows').addEventListener('change', e => { if (e.target.dataset.k === 'h') { const sc = window.scrollY; renderForm(); window.scrollTo(0, sc); } });
+$('blks').addEventListener('input', e => {
+  const bx = e.target.closest('.blk'), k = e.target.dataset.bk; if (!bx || !k) return; const b = J.blks[+bx.dataset.b];
+  if (k === 'key') {
+    b.key = e.target.value; const it = CODES.items[b.key];
+    if (it) { b.title = it[0]; b.body = it[1]; } else { b.title = ''; b.body = ''; }
+    bx.querySelector('[data-bk=title]').value = b.title; bx.querySelector('[data-bk=body]').value = b.body;
+  } else b[k] = e.target.value;
+  if (k === 'key' || k === 'title') { const m = bx.querySelector('.mat'); m.style.display = needMat(b) ? 'flex' : 'none'; if (k === 'key' && needMat(b)) setTimeout(() => m.querySelector('textarea').focus(), 0); }
+  mark();
+});
+$('blks').addEventListener('click', e => {
+  if (!e.target.matches('[data-madd]')) return; const bx = e.target.closest('.blk'), b = J.blks[+bx.dataset.b], inp = bx.querySelector('[data-mi]'), v = inp.value.trim(); if (!v) return;
+  b.mat = (b.mat || '').trim() ? b.mat.replace(/[\s,]+$/, '') + ', ' + v : v; bx.querySelector('[data-bk=mat]').value = b.mat; inp.value = ''; mark();
+});
+$('bCommon').onclick = () => { J.common = CODES.common; $('common').value = J.common; mark(); };
+
+/* ---------- 날씨 자동 ---------- */
+const WX = c => c === 0 ? '맑음' : c <= 2 ? '구름조금' : c === 3 ? '흐림' : c <= 48 ? '안개' : c <= 57 ? '이슬비' : c <= 67 ? '비' : c <= 77 ? '눈' : c <= 82 ? '소나기' : c <= 86 ? '눈' : '뇌우';
+$('bWx').onclick = async () => {
+  const b = $('bWx'); b.textContent = '…'; b.disabled = true;
+  try {
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${SITE.lat}&longitude=${SITE.lon}&daily=weather_code&timezone=Asia%2FSeoul&start_date=${J.date}&end_date=${J.date}`;
+    const r = await fetch(u); const j = await r.json(); const c = j.daily && j.daily.weather_code && j.daily.weather_code[0];
+    if (c == null) throw 0; J.weather = WX(c); $('weather').value = J.weather; mark();
+  } catch (e) { alert('그 날짜의 날씨를 가져오지 못했어요. 직접 입력해 주세요. (최근 3개월 안의 날짜만 자동으로 가져올 수 있어요)'); }
+  b.textContent = '자동'; b.disabled = false;
+};
+
+/* ---------- 사진 ---------- */
+function shrink(file) {
+  return new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => {
+    const M = 1200, s = Math.min(1, M / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', 0.7)); }; im.onerror = no; im.src = fr.result; }; fr.onerror = no; fr.readAsDataURL(file); });
+}
+$('phIn').onchange = async e => {
+  const fs = [...e.target.files]; e.target.value = '';
+  for (const f of fs) { if (PH.length >= 8) { alert('사진은 8장까지 넣을 수 있어요.'); break; }
+    try { const i = PH.length; PH.push({ src: await shrink(f), label: `${NUM[Math.min(Math.floor(i / 2), 4)]} 특별안전교육`, place: '' }); } catch (_) {} }
+  renderPhotos(); mark();
+};
+function renderPhotos() {
+  $('photos').innerHTML = PH.map((p, i) => `<div class="ph" data-p="${i}"><img src="${p.src}" alt="교육 사진 ${i + 1}">
+    <div class="meta"><input data-pk="label" value="${esc(p.label)}" placeholder="내용 (예: ① 특별안전교육)"><input data-pk="place" value="${esc(p.place)}" placeholder="장소 (비우면 기본 교육장소)">
+    <div class="bar"><button class="btn sm" data-mv="-1" type="button">◀</button><button class="btn sm" data-mv="1" type="button">▶</button><button class="btn sm del" data-rm type="button" style="margin-left:auto">삭제</button></div></div></div>`).join('') || '<div class="muted">아직 사진이 없어요.</div>';
+}
+$('photos').addEventListener('input', e => { const d = e.target.closest('.ph'); if (!d) return; PH[+d.dataset.p][e.target.dataset.pk] = e.target.value; mark(); });
+$('photos').addEventListener('click', e => {
+  const d = e.target.closest('.ph'); if (!d) return; const i = +d.dataset.p;
+  if (e.target.hasAttribute('data-rm')) { PH.splice(i, 1); renderPhotos(); mark(); }
+  const mv = e.target.dataset.mv; if (mv) { const j = i + Number(mv); if (j < 0 || j >= PH.length) return; [PH[i], PH[j]] = [PH[j], PH[i]]; renderPhotos(); mark(); }
+});
+
+
+/* ---------- 저장 / 불러오기 ---------- */
+function save() {
+  const i = LIST.findIndex(x => x.id === J.id); const copy = JSON.parse(JSON.stringify(J));
+  if (i >= 0) LIST[i] = copy; else LIST.push(copy);
+  if (!wr(LKEY, LIST)) return false;
+  if (PH.length) { if (!wr(PKEY(J.id), PH)) return false; } else localStorage.removeItem(PKEY(J.id));
+  dirty = false; $('saveMsg').textContent = '저장했어요 (' + new Date().toLocaleTimeString('ko-KR') + ')'; renderList(); return true;
+}
+function load(id) { const x = LIST.find(x => x.id === id); if (!x) return; J = JSON.parse(JSON.stringify(x)); PH = rd(PKEY(id), []); dirty = false; $('saveMsg').textContent = ''; renderList(); renderForm(); }
+const okLeave = () => !dirty || confirm('저장하지 않은 내용이 있어요. 저장하지 않고 넘어갈까요?');
+$('bSave').onclick = save;
+$('list').onchange = e => { if (!okLeave()) { renderList(); return; } if (e.target.value) load(e.target.value); else { J = fresh(); PH = []; renderForm(); } };
+$('bNew').onclick = () => { if (!okLeave()) return; J = fresh(); PH = []; dirty = false; $('saveMsg').textContent = ''; renderList(); renderForm(); };
+$('bCopy').onclick = () => { const c = JSON.parse(JSON.stringify(J)); c.id = 's' + Date.now().toString(36); c.date = today(); c.weather = ''; J = c; PH = []; dirty = true; $('saveMsg').textContent = '복사했어요. 날짜·인원을 확인하고 저장하세요.'; renderList(); renderForm(); };
+$('bDel').onclick = () => { if (!LIST.some(x => x.id === J.id)) { J = fresh(); PH = []; renderForm(); return; } if (!confirm('이 일지를 삭제할까요? 사진도 함께 지워져요.')) return; LIST = LIST.filter(x => x.id !== J.id); wr(LKEY, LIST); localStorage.removeItem(PKEY(J.id)); J = fresh(); PH = []; dirty = false; renderList(); renderForm(); };
+
+/* ---------- 출력 양식 ---------- */
+function dateK(s) { if (!s) return ''; const d = new Date(s + 'T00:00:00'); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`; }
+function page1() {
+  const W = [5.1, 9.9, 8.4, 7.5, 8.4, 8.4, 8.4, 8.4, 8.4, 8.4, 8.4, 8.4, 8.1, 8.4, 8.4, 8.4, 8.4, 8.4];
+  const tot = W.reduce((a, b) => a + b, 0), col = W.map(w => `<col style="width:${(w / tot * 100).toFixed(3)}%">`).join('');
+  const rows = J.rows.map((r, i) => `<tr style="height:9.2mm"><td>${i + 1}</td><td colspan="2">${esc(r.co || r.work || r.n ? r.cat : '')}</td><td colspan="3" class="pre">${esc(r.co)}</td><td colspan="3" class="pre">${esc(r.work)}</td><td colspan="3">${esc(r.n)}</td><td colspan="3" class="pre">${esc(r.co || r.work || r.n ? timeText(r) : '')}</td><td colspan="3" class="pre">${esc(r.who)}</td></tr>`).join('');
+  const tot2 = J.rows.reduce((s, r) => s + (Number(r.n) || 0), 0);
+  const B = J.blks, bt = i => esc(B[i] && B[i].title ? B[i].title : ''), bb = i => esc(bodyOut(B[i])).replace(/(▶ 취급 물질명 : [\s\S]*)$/, '<b>$1</b>');
+  return `<div class="pg"><table class="f1"><colgroup>${col}</colgroup>
+  <tr style="height:9mm"><td colspan="11" rowspan="2" class="ttl" style="border-bottom:0">특 별 안 전 교 육 일 지</td><td rowspan="3" style="font-weight:700">결<br>재</td><td colspan="2" class="hd">기 안</td><td colspan="2" class="hd">검 토</td><td colspan="2" class="hd">승 인</td></tr>
+  <tr style="height:9mm"><td colspan="2" rowspan="2" style="vertical-align:bottom;font-size:8.5pt">${esc(J.ap[0])}</td><td colspan="2" rowspan="2" style="vertical-align:bottom;font-size:8.5pt">${esc(J.ap[1])}</td><td colspan="2" rowspan="2" style="vertical-align:bottom;font-size:8.5pt">${esc(J.ap[2])}</td></tr>
+  <tr style="height:7mm"><td colspan="11" class="sub">&nbsp;&nbsp;${esc(dateK(J.date))}&nbsp;&nbsp;&nbsp;&nbsp;날씨 : ${esc(J.weather)}</td></tr>
+  <tr style="height:8mm" class="hd"><td colspan="3" class="hd">교육의 구분</td><td colspan="3" class="hd">업체명</td><td colspan="3" class="hd">공종(작업명)</td><td colspan="3" class="hd">인원(명)</td><td colspan="3" class="hd">교육시간</td><td colspan="3" class="hd">교육실시자</td></tr>
+  ${rows}
+  <tr style="height:7mm"><td colspan="9" style="font-weight:700">합 계</td><td colspan="3" style="font-weight:700">${tot2 || ''}</td><td colspan="6"></td></tr>
+  <tr style="height:7mm"><td colspan="9" class="hd">공통사항 교육내용</td><td colspan="9" class="hd">① 특별 교육 내용</td></tr>
+  <tr style="height:7mm"><td colspan="9" class="wt">공통사항 교육내용</td><td colspan="9" class="wt">${bt(0)}</td></tr>
+  <tr style="height:52mm"><td colspan="9" class="lt fit">${esc(J.common)}</td><td colspan="9" class="lt fit">${bb(0)}</td></tr>
+  <tr style="height:7mm"><td colspan="9" class="hd">② 특별 교육 내용</td><td colspan="9" class="hd">③ 특별 교육 내용</td></tr>
+  <tr style="height:7mm"><td colspan="9" class="wt">${bt(1)}</td><td colspan="9" class="wt">${bt(2)}</td></tr>
+  <tr style="height:36mm"><td colspan="9" class="lt fit">${bb(1)}</td><td colspan="9" class="lt fit">${bb(2)}</td></tr>
+  <tr style="height:7mm"><td colspan="9" class="hd">④ 특별 교육 내용</td><td colspan="9" class="hd">⑤ 특별 교육 내용</td></tr>
+  <tr style="height:7mm"><td colspan="9" class="wt">${bt(3)}</td><td colspan="9" class="wt">${bt(4)}</td></tr>
+  <tr style="height:36mm"><td colspan="9" class="lt fit">${bb(3)}</td><td colspan="9" class="lt fit">${bb(4)}</td></tr>
+  <tr style="height:8mm"><td colspan="3"></td><td colspan="6"></td><td colspan="2" style="font-weight:700">첨 부</td><td colspan="7" style="text-align:left;font-size:8.8pt">${esc(J.attach)}</td></tr>
+  </table></div>`;
+}
+function photoPages() {
+  if (!PH.length) return '';
+  const out = [];
+  for (let i = 0; i < PH.length; i += 2) {
+    const box = p => p ? `<div class="pbox"><div class="pimg"><img src="${p.src}"></div><table class="pcap"><col style="width:16%"><col style="width:38%"><col style="width:12%"><col style="width:34%">
+      <tr><td>내 용</td><td colspan="3">${esc(p.label)}</td></tr><tr><td>일 자</td><td>${esc(J.date)}</td><td>장 소</td><td>${esc(p.place || J.place)}</td></tr></table></div>` : '';
+    out.push(`<div class="pg"><div class="pt">사 진 대 지</div>${box(PH[i])}${box(PH[i + 1])}</div>`);
+  }
+  return out.join('');
+}
+function fitAll(root) {
+  root.querySelectorAll('td.fit').forEach(td => {
+    td.style.fontSize = ''; let fs = 8.6;
+    const lim = td.parentElement.getBoundingClientRect().height;
+    const inner = document.createElement('div'); inner.style.whiteSpace = 'pre-wrap'; inner.innerHTML = td.innerHTML; td.innerHTML = ''; td.appendChild(inner);
+    while (inner.scrollHeight > td.clientHeight - 4 && fs > 6) { fs -= 0.3; inner.style.fontSize = fs + 'pt'; inner.style.lineHeight = fs < 7.5 ? '1.3' : '1.45'; }
+  });
+}
+function html() { return page1() + photoPages(); }
+function preview() {
+  const P = $('preview'); P.innerHTML = html(); fitAll(P);
+  const w = $('previewWrap').clientWidth - 32, s = Math.min(1, w / (210 * 3.78));
+  P.querySelectorAll('.pg').forEach(pg => { pg.style.transform = s < 1 ? `scale(${s})` : ''; pg.style.marginBottom = s < 1 ? `${-296 * 3.78 * (1 - s) + 18}px` : '18px'; });
+}
+window.addEventListener('resize', () => { clearTimeout(preview.t); preview.t = setTimeout(preview, 200); });
+$('bPrint').onclick = () => { const A = $('printArea'); A.innerHTML = html(); A.style.display = 'block'; fitAll(A); A.style.display = ''; setTimeout(() => window.print(), 100); };
+window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+renderList(); renderForm();
+if (LIST.length) load(LIST[0].id);
+</script>
+</body></html>

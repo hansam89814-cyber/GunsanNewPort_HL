@@ -103,22 +103,23 @@
       ['workers.html', '근로자 이력관리', 'people', '재직·고령자·취약근로자·건강진단 이력'],
       ['aftercare.html', '건강상담 및 사후관리', 'care', '상담 기록·사후관리·보호구 교육'],
       ['cardio.html', '뇌심혈관 위험평가', 'cardio', '검진 수치로 발병위험도 자동 계산'],
-      ['stress.html', '직무스트레스 평가', 'stress', 'KOSS 단축형 · 근로자 QR 설문'],
-      ['health.html', '보건일지', 'log', '하루 보건업무 기록·출력']] },
+      ['stress.html', '직무스트레스 평가', 'stress', 'KOSS 단축형 · 근로자 QR 설문']] },
     { g: '위험성평가', items: [
       ['risk.html', '보건 위험성평가', 'risk', '공종별 보건 위험성평가표'],
       ['charm.html', '화학물질 위험성평가', 'charm', 'CHARM 방식 위험성 추정·결정']] },
     { g: '화학물질', items: [
       ['msds.html', 'MSDS 관리대장', 'msds', 'MSDS 등록·관리대장 출력'],
-      ['warning.html', '경고표지 · 관리요령', 'warn', 'GHS 경고표지·작업공정별 관리요령'],
-      ['edu.html', 'MSDS 교육일지', 'edu', '물질별 교육일지 작성·출력']] },
+      ['warning.html', '경고표지 · 관리요령', 'warn', 'GHS 경고표지·작업공정별 관리요령']] },
+    { g: '교육일지', hub: ['eduhub.html', '교육일지', 'edu', '특별안전교육일지 · MSDS 교육일지'], items: [
+      ['spedu.html', '특별안전교육일지', 'log', '작업별 특별교육 내용 자동 입력·사진대지'],
+      ['edu.html', 'MSDS 교육일지', 'edu', '물질별 MSDS 교육일지 작성·출력']] },
     { g: '작업환경', items: [['workenv.html', '작업환경측정', 'env', '결과표 첨부·초과 판정·다음 측정일']] },
     { g: '자료', items: [['rules.html', '보건기준 핵심정리', 'rules', '산업보건기준 요약']] }
   ];
   var svg = W.siteIcon = function (n, sz) {
     return '<svg aria-hidden="true" width="' + (sz || 19) + '" height="' + (sz || 19) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + (I[n] || I.rules) + '</svg>';
   };
-  var SHORT = W.SITE_SHORT = {"index.html": "대시보드", "aftercare.html": "건강상담·사후관리", "cardio.html": "뇌심혈관 위험평가", "stress.html": "직무스트레스 평가", "health.html": "보건일지", "risk.html": "보건 위험성평가", "charm.html": "화학물질 위험성평가", "msds.html": "MSDS 관리대장", "warning.html": "경고표지·관리요령", "edu.html": "MSDS 교육일지", "rules.html": "보건기준 핵심정리", "workenv.html": "작업환경측정", "workers.html": "근로자 이력관리"};
+  var SHORT = W.SITE_SHORT = {"index.html": "대시보드", "aftercare.html": "건강상담·사후관리", "cardio.html": "뇌심혈관 위험평가", "stress.html": "직무스트레스 평가", "health.html": "보건일지", "risk.html": "보건 위험성평가", "charm.html": "화학물질 위험성평가", "msds.html": "MSDS 관리대장", "warning.html": "경고표지·관리요령", "edu.html": "MSDS 교육일지", "spedu.html": "특별안전교육일지", "eduhub.html": "교육일지", "rules.html": "보건기준 핵심정리", "workenv.html": "작업환경측정", "workers.html": "근로자 이력관리"};
   W.siteNav = function () {
     if (D.getElementById('snTop') || D.getElementById('madeBy') || !D.body) return;
     var mb = D.createElement('div'); mb.id = 'madeBy'; mb.className = 'made-by'; mb.textContent = 'Made by 한샘';
@@ -126,7 +127,7 @@
     var page = (W.location.pathname.split('/').pop() || 'index.html').toLowerCase();
     if (page === 'index.html' || page === '') return;          // 대시보드에서는 메뉴 없음
     var cur = '';
-    MENU.forEach(function (g) { g.items.forEach(function (it) { if (it[0] === page) cur = it[1]; }); });
+    MENU.forEach(function (g) { if (g.hub && g.hub[0] === page) cur = g.hub[1]; g.items.forEach(function (it) { if (it[0] === page) cur = it[1]; }); });
     var h = '<div class="sn-bar" id="snTop" role="navigation" aria-label="대시보드로 이동"><div class="sn-in">' +
       '<a class="sn-home" href="index.html">' + svg('home', 17) + '<span>대시보드</span></a>' +
       '<div class="sn-menu" id="snMenu"><button type="button" class="sn-mbtn" id="snMbtn" aria-haspopup="true" aria-expanded="false">' +
@@ -141,6 +142,15 @@
       '<span class="sn-site">' + SITE.name + '</span></div></div>';
     var box = D.createElement('div'); box.className = 'sn-root'; box.innerHTML = h;
     D.body.insertBefore(box, D.body.firstChild);
+    // 교육일지 묶음 탭 (같은 묶음 페이지끼리 바로 이동)
+    MENU.forEach(function (g) {
+      if (g.g !== '교육일지' || !g.items.some(function (it) { return it[0] === page; })) return;
+      var tb = D.createElement('div'); tb.className = 'sn-tabs'; tb.setAttribute('role', 'tablist');
+      tb.innerHTML = (g.hub ? '<a class="sn-tl" href="' + g.hub[0] + '">교육일지 ›</a>' : '<span class="sn-tl">교육일지</span>') + g.items.map(function (it) {
+        return '<a role="tab" href="' + it[0] + '"' + (it[0] === page ? ' class="on" aria-selected="true"' : '') + '>' + svg(it[2], 16) + '<span>' + it[1] + '</span></a>';
+      }).join('');
+      box.appendChild(tb);
+    });
     // 바로가기 메뉴 열고 닫기
     var menu = D.getElementById('snMenu'), btn = D.getElementById('snMbtn');
     var setOpen = function (on) { menu.classList.toggle('open', on); btn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
