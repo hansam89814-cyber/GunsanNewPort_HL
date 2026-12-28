@@ -19,6 +19,18 @@ main{max-width:1200px;margin:0 auto;padding:20px 24px 70px;display:flex;flex-dir
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .btn{border:1px solid #d1d5db;background:#fff;color:#111827;border-radius:9px;padding:8px 14px;font:600 14px 'Noto Sans KR',sans-serif;cursor:pointer;min-height:40px}
 .btn:hover{background:#f3f4f6}
+.btn.xl{background:#1d6f42;border-color:#1d6f42;color:#fff}.btn.xl:hover{background:#17603a}
+.xdlg{position:fixed;inset:0;background:rgba(17,24,39,.45);display:none;align-items:center;justify-content:center;z-index:9000;padding:16px}
+.xdlg.on{display:flex}
+.xbox{background:#fff;border-radius:16px;max-width:520px;width:100%;padding:22px 22px 18px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.xbox h3{margin:0 0 4px;font-size:19px}.xbox>p{margin:0 0 14px;color:#6b7280;font-size:13.5px}
+.xbox select{width:100%;font-size:16px;min-height:44px}
+.xsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.xsum div{background:#f3f6f4;border-radius:10px;padding:10px;text-align:center}.xsum b{display:block;font-size:20px;color:#1d6f42}.xsum span{font-size:12.5px;color:#4b5563}
+.xchk{font-size:13.5px;line-height:1.6;background:#fff8e6;border:1px solid #f1d28a;border-radius:10px;padding:9px 11px;max-height:150px;overflow:auto}
+.xchk .ok{color:#15803d;font-weight:700}.xchk .ng{color:#b91c1c;font-weight:700}.xchk .ing{color:#b45309;font-weight:700}
+.xbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+
 .btn.pri{background:var(--c1,#34434f);border-color:var(--c1,#34434f);color:#fff}
 .btn.pri:hover{background:var(--c1d,#1f2a33)}
 .btn.del{color:#b42318;border-color:#f3c3be}
@@ -97,6 +109,7 @@ table.ed td.n{text-align:center;color:#6b7280;width:34px}
       <button class="btn pri" id="bSave" type="button">저장</button>
       <button class="btn del" id="bDel" type="button">삭제</button>
       <button class="btn pri" id="bPrint" type="button">🖨 인쇄</button>
+      <button class="btn xl" id="bXls" type="button">📊 월별 엑셀</button>
     </div>
     <div class="muted" id="saveMsg" style="margin-top:8px"></div>
   </section>
@@ -352,5 +365,259 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
 
 renderList(); renderForm();
 if (LIST.length) load(LIST[0].id);
+</script>
+
+<div class="xdlg" id="xdlg" role="dialog" aria-modal="true" aria-labelledby="xT"><div class="xbox">
+  <h3 id="xT">월별 엑셀 내보내기</h3>
+  <p>고른 달의 일지를 기존 엑셀 양식 그대로 날짜별 시트로 내보내요. 사진이 있으면 사진대지 시트도 만들고, 맨 마지막 시트에 월간 집계와 3개월 이수 확인이 들어가요.</p>
+  <select id="xMon"></select>
+  <div class="xsum" id="xSum"></div>
+  <div class="xchk" id="xChk"></div>
+  <div class="xbtns"><button class="btn" type="button" id="xNo">닫기</button><button class="btn xl" type="button" id="xGo">엑셀 내려받기</button></div>
+</div></div>
+<script>
+{
+  const $x = i => document.getElementById(i);
+  const DOWK = ['일', '월', '화', '수', '목', '금', '토'];
+  const pd = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+  const fd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const add3m = s => { const d = pd(s); const t = new Date(d.getFullYear(), d.getMonth() + 3, d.getDate() - 1); return fd(t); };
+  const num = v => Number(v) || 0;
+  const used = r => r && (String(r.co || '').trim() || String(r.work || '').trim() || num(r.n));
+  const endT = r => { if (!r.st || !r.h) return ''; const [a, b] = r.st.split(':').map(Number); const m = a * 60 + b + num(r.h) * 60; return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  const all = () => { const L = rd(LKEY, []); return (Array.isArray(L) ? L : []).filter(j => j && j.date).slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0); };
+  const titles = j => (j.blks || []).filter(b => b && b.title).map(b => b.title);
+  const mats = j => (j.blks || []).filter(b => b && b.title && /유해물질/.test(b.title) && String(b.mat || '').trim()).map(b => String(b.mat).trim().replace(/\s*\n\s*/g, ', '));
+
+  /* ---- 집계 ---- */
+  function calc(ym) {
+    const L = all(), M = L.filter(j => j.date.slice(0, 7) === ym);
+    const mEnd = fd(new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0)), mStart = ym + '-01';
+    const rows = []; M.forEach(j => (j.rows || []).filter(used).forEach(r => rows.push({ j, r })));
+    const days = new Set(M.map(j => j.date)).size;
+    const S = { days, docs: M.length, cnt: rows.length, ppl: rows.reduce((a, x) => a + num(x.r.n), 0), hrs: rows.reduce((a, x) => a + num(x.r.h), 0), ph: rows.reduce((a, x) => a + num(x.r.n) * num(x.r.h), 0) };
+    const by = (f) => { const m = new Map(); rows.forEach(x => { const k = f(x) || '(미기재)'; const o = m.get(k) || { k, c: 0, n: 0, h: 0, ph: 0 }; o.c++; o.n += num(x.r.n); o.h += num(x.r.h); o.ph += num(x.r.n) * num(x.r.h); m.set(k, o); }); return [...m.values()].sort((a, b) => b.n - a.n); };
+    const byCo = by(x => String(x.r.co || '').trim()), byWork = by(x => String(x.r.work || '').trim());
+    const tm = new Map(); M.forEach(j => titles(j).forEach(t => tm.set(t, (tm.get(t) || 0) + 1)));
+    const byTitle = [...tm.entries()].map(([k, c]) => ({ k, c })).sort((a, b) => b.c - a.c);
+    /* 3개월 이수 (16시간 대상 = 단기간헐 체크 안 한 줄) : 업체+공종 단위 */
+    const G = new Map();
+    L.filter(j => j.date <= mEnd).forEach(j => (j.rows || []).filter(r => used(r) && !r.short).forEach(r => {
+      const k = (String(r.co || '').trim() || '(업체 미기재)') + '|' + (String(r.work || '').trim() || '(공종 미기재)');
+      (G.get(k) || G.set(k, []).get(k)).push({ d: j.date, h: num(r.h), n: num(r.n) });
+    }));
+    const chk = [];
+    G.forEach((ss, k) => {
+      let cyc = null; const C = [];
+      ss.forEach(x => { if (!cyc || x.d > cyc.due) { cyc = { start: x.d, due: add3m(x.d), first: x.h, tot: 0, ses: 0, n: 0 }; C.push(cyc); } cyc.tot += x.h; cyc.ses++; cyc.n = Math.max(cyc.n, x.n); });
+      C.filter(c => c.due >= mStart).forEach(c => {
+        const [co, work] = k.split('|');
+        const st = c.tot >= 16 ? 'ok' : (c.due < mEnd ? 'ng' : 'ing');
+        chk.push({ co, work, ...c, left: Math.max(0, 16 - c.tot), st, f4: c.first >= 4 });
+      });
+    });
+    chk.sort((a, b) => a.due < b.due ? -1 : 1);
+    const two = rows.filter(x => x.r.short).map(x => ({ d: x.j.date, co: x.r.co, work: x.r.work, n: num(x.r.n), h: num(x.r.h), ok: num(x.r.h) >= 2 }));
+    return { ym, M, rows, S, byCo, byWork, byTitle, chk, two, mEnd };
+  }
+  const STL = { ok: '이수 완료', ing: '진행 중', ng: '기한 초과' };
+
+  /* ---- 대화상자 ---- */
+  function openDlg() {
+    const L = all(); const ms = [...new Set(L.map(j => j.date.slice(0, 7)))].sort().reverse();
+    if (!ms.length) { $x('xMon').innerHTML = '<option>저장된 일지가 없어요</option>'; $x('xSum').innerHTML = ''; $x('xChk').textContent = '일지를 먼저 저장해 주세요.'; $x('xGo').disabled = true; }
+    else { $x('xGo').disabled = false; $x('xMon').innerHTML = ms.map(m => `<option value="${m}">${m.slice(0, 4)}년 ${+m.slice(5)}월 (${L.filter(j => j.date.slice(0, 7) === m).length}건)</option>`).join(''); fillDlg(); }
+    $x('xdlg').classList.add('on'); $x('xMon').focus();
+  }
+  function fillDlg() {
+    const R = calc($x('xMon').value);
+    $x('xSum').innerHTML = `<div><b>${R.S.docs}</b><span>일지</span></div><div><b>${R.S.ppl}명</b><span>교육 인원(연인원)</span></div><div><b>${R.S.hrs}시간</b><span>교육 실시 시간</span></div>`;
+    $x('xChk').innerHTML = '<b>3개월 이수 확인 (16시간 대상)</b><br>' + (R.chk.length ? R.chk.map(c => `${esc(c.co)} · ${esc(c.work)} — ${c.tot}/16시간 <span class="${c.st}">${STL[c.st]}</span>${c.st === 'ok' ? '' : ` (남은 ${c.left}시간, 기한 ${c.due})`}`).join('<br>') : '16시간 대상 교육(단기간헐 아님)이 없어요.');
+  }
+  $x('bXls').onclick = openDlg;
+  $x('xNo').onclick = () => $x('xdlg').classList.remove('on');
+  $x('xdlg').addEventListener('click', e => { if (e.target.id === 'xdlg') $x('xdlg').classList.remove('on'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $x('xdlg').classList.remove('on'); });
+  $x('xMon').onchange = fillDlg;
+
+  /* ---- 엑셀 (사용자 양식 spedu_form.xlsx 그대로 복사해서 채움) ---- */
+  const libs = {};
+  const loadLib = (url, g) => libs[g] || (libs[g] = new Promise((ok, no) => { if (window[g]) return ok(window[g]); const sc = document.createElement('script'); sc.src = url; sc.onload = () => ok(window[g]); sc.onerror = () => { delete libs[g]; no(new Error('엑셀 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')); }; document.head.appendChild(sc); }));
+  const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', XNS = 'http://www.w3.org/XML/1998/namespace';
+  const colN = s => [...s].reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0);
+  const colA = n => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+  const xesc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  const serial = s => { const [y, m, d] = s.split('-').map(Number); return (Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 86400000; };
+  function sheetDoc(xml) {
+    const doc = new DOMParser().parseFromString(xml, 'application/xml'); const C = {};
+    [...doc.getElementsByTagNameNS(NS, 'c')].forEach(c => C[c.getAttribute('r')] = c);
+    const rowsEl = {}; [...doc.getElementsByTagNameNS(NS, 'row')].forEach(r => rowsEl[r.getAttribute('r')] = r);
+    const cell = ref => {
+      if (C[ref]) return C[ref];
+      const [, col, rn] = ref.match(/([A-Z]+)(\d+)/); const row = rowsEl[rn]; if (!row) return null;
+      const c = doc.createElementNS(NS, 'c'); c.setAttribute('r', ref);
+      const nx = [...row.getElementsByTagNameNS(NS, 'c')].find(e => colN(e.getAttribute('r').replace(/\d+/, '')) > colN(col));
+      row.insertBefore(c, nx || null); return C[ref] = c;
+    };
+    const set = (ref, v) => {
+      const c = cell(ref); if (!c) return; while (c.firstChild) c.removeChild(c.firstChild); c.removeAttribute('t');
+      if (v == null || v === '') return;
+      if (typeof v === 'number') { const e = doc.createElementNS(NS, 'v'); e.textContent = String(v); c.appendChild(e); return; }
+      if (typeof v === 'object' && v.f) { const f = doc.createElementNS(NS, 'f'); f.textContent = v.f; c.appendChild(f); if (v.v != null) { const e = doc.createElementNS(NS, 'v'); e.textContent = String(v.v); c.appendChild(e); } return; }
+      c.setAttribute('t', 'inlineStr'); const is = doc.createElementNS(NS, 'is'), t = doc.createElementNS(NS, 't'); t.setAttributeNS(XNS, 'xml:space', 'preserve'); t.textContent = String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ''); is.appendChild(t); c.appendChild(is);
+    };
+    const out = () => { const w = doc.documentElement; w.removeAttribute('xr:uid'); [...doc.getElementsByTagNameNS(NS, 'sheetView')].forEach(v => v.removeAttribute('tabSelected')); return new XMLSerializer().serializeToString(doc); };
+    return { doc, set, out };
+  }
+  const bodyWithMat = b => (b.body || '').replace(/\s+$/, '') + (/유해물질/.test(b.title || '') && String(b.mat || '').trim() ? '\n\n▶ 취급 물질명 : ' + String(b.mat).trim().replace(/\s*\n\s*/g, ', ') : '');
+  function fillForm(tplXml, j) {
+    const D = sheetDoc(tplXml), s = D.set;
+    s('C3', serial(j.date)); s('H3', j.weather || '');
+    const ap = j.ap || []; s('M2', ap[0] || ''); s('O2', ap[1] || ''); s('Q2', ap[2] || '');
+    const rows = (j.rows || []).filter(used).slice(0, 5); let tot = 0;
+    rows.forEach((r, i) => { const n = 6 + i; s('B' + n, r.cat || '특별교육'); s('D' + n, r.co || ''); s('G' + n, r.work || ''); if (num(r.n)) { s('J' + n, num(r.n)); tot += num(r.n); } s('M' + n, typeof timeText === 'function' ? timeText(r) : (r.h ? r.h + '시간' : '')); s('P' + n, r.who || ''); });
+    s('J11', { f: 'SUM(J6:L10)', v: tot });
+    s('A14', j.common || '');
+    const B = j.blks || [], at = [['J13', 'J14'], ['A16', 'A17'], ['J16', 'J17'], ['A20', 'A21'], ['J20', 'J21']];
+    at.forEach(([t, b], i) => { const k = B[i]; s(t, k && k.title ? k.title : ''); s(b, k && k.title ? bodyWithMat(k) : ''); });
+    s('L22', j.attach || '');
+    return D.out();
+  }
+  /* 사진대지: 칸 크기 계산 */
+  function geo(xml) {
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
+    const fmt = doc.getElementsByTagNameNS(NS, 'sheetFormatPr')[0]; const dW = +(fmt && fmt.getAttribute('defaultColWidth')) || 8.43, dH = +(fmt && fmt.getAttribute('defaultRowHeight')) || 15;
+    const W = {}; [...doc.getElementsByTagNameNS(NS, 'col')].forEach(c => { for (let i = +c.getAttribute('min'); i <= Math.min(+c.getAttribute('max'), 60); i++) W[i] = +c.getAttribute('width'); });
+    const H = {}; [...doc.getElementsByTagNameNS(NS, 'row')].forEach(r => { if (r.getAttribute('ht')) H[+r.getAttribute('r')] = +r.getAttribute('ht'); });
+    const cw = i => Math.trunc(((256 * (W[i] || dW) + Math.trunc(128 / 7)) / 256) * 7) * 9525, rh = i => (H[i] || dH) * 12700;
+    const x = (c) => { let s = 0; for (let i = 1; i < c; i++) s += cw(i); return s; }, y = (r) => { let s = 0; for (let i = 1; i < r; i++) s += rh(i); return s; };
+    const at = (ax, ay) => { let c = 1, s = 0; while (s + cw(c) <= ax) { s += cw(c); c++; } let r = 1, t = 0; while (t + rh(r) <= ay) { t += rh(r); r++; } return { col: c - 1, colOff: Math.round(ax - s), row: r - 1, rowOff: Math.round(ay - t) }; };
+    const box = (c1, r1, c2, r2) => ({ x: x(c1), y: y(r1), w: x(c2 + 1) - x(c1), h: y(r2 + 1) - y(r1) });
+    return { at, box };
+  }
+  /* 사진을 칸 비율에 맞춰 흰 여백으로 감싸기 (사진 비율 유지, 칸에 꼭 맞게) */
+  const boxed = (src, ratio) => new Promise(ok => { const im = new Image(); im.onload = () => { const W = 1600, H = Math.round(W / ratio), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); const r = Math.min(W / im.naturalWidth, H / im.naturalHeight); const w = im.naturalWidth * r, h = im.naturalHeight * r; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); ok(cv.toDataURL('image/jpeg', 0.85)); }; im.onerror = () => ok(src); im.src = src; });
+  const imgSize = src => new Promise(ok => { const im = new Image(); im.onload = () => ok([im.naturalWidth || 4, im.naturalHeight || 3]); im.onerror = () => ok([4, 3]); im.src = src; });
+  function anchorBox(c1, r1, c2, r2, id) {
+    const pad = 76200; // 약 8px 안쪽 여백
+    return `<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>${c1 - 1}</xdr:col><xdr:colOff>${pad}</xdr:colOff><xdr:row>${r1 - 1}</xdr:row><xdr:rowOff>${pad}</xdr:rowOff></xdr:from><xdr:to><xdr:col>${c2}</xdr:col><xdr:colOff>-${pad}</xdr:colOff><xdr:row>${r2}</xdr:row><xdr:rowOff>-${pad}</xdr:rowOff></xdr:to><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${id + 1}" name="사진 ${id}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${id}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:twoCellAnchor>`;
+  }
+  function anchorXml(G, bx, wh, id) {
+    const pad = 0.94, r = Math.min(bx.w * pad / wh[0], bx.h * pad / wh[1]); const cx = Math.round(wh[0] * r), cy = Math.round(wh[1] * r);
+    const f = G.at(bx.x + (bx.w - cx) / 2, bx.y + (bx.h - cy) / 2);
+    return `<xdr:oneCellAnchor><xdr:from><xdr:col>${f.col}</xdr:col><xdr:colOff>${f.colOff}</xdr:colOff><xdr:row>${f.row}</xdr:row><xdr:rowOff>${f.rowOff}</xdr:rowOff></xdr:from><xdr:ext cx="${cx}" cy="${cy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${id + 1}" name="사진 ${id}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${id}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`;
+  }
+
+  /* 월간 집계 시트용 서식 (styles.xml에 추가) */
+  function styleKit(stylesXml) {
+    const doc = new DOMParser().parseFromString(stylesXml, 'application/xml');
+    const grp = n => doc.getElementsByTagNameNS(NS, n)[0];
+    const add = (g, xml) => { const el = grp(g); const frag = new DOMParser().parseFromString(`<x xmlns="${NS}">${xml}</x>`, 'application/xml').documentElement.firstChild; el.appendChild(doc.importNode(frag, true)); const n = el.getElementsByTagNameNS(NS, frag.localName).length; el.setAttribute('count', n); return n - 1; };
+    const font = (sz, b, rgb) => add('fonts', `<font>${b ? '<b/>' : ''}<sz val="${sz}"/><color rgb="FF${rgb || '111827'}"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font>`);
+    const fill = rgb => add('fills', `<fill><patternFill patternType="solid"><fgColor rgb="FF${rgb}"/><bgColor indexed="64"/></patternFill></fill>`);
+    const bd = add('borders', '<border><left style="thin"><color rgb="FF9CA3AF"/></left><right style="thin"><color rgb="FF9CA3AF"/></right><top style="thin"><color rgb="FF9CA3AF"/></top><bottom style="thin"><color rgb="FF9CA3AF"/></bottom><diagonal/></border>');
+    const F = { n: font(10), b: font(10, 1), w: font(10, 1, 'FFFFFF'), t: font(15, 1), h: font(12, 1), s: font(9, 0, '4B5563') };
+    const FL = { head: fill('34434F'), sub: fill('E5E9EE'), ok: fill('DCFCE7'), ing: fill('FEF3C7'), ng: fill('FEE2E2') };
+    const cache = {};
+    const xf = (f, fl, border, h, v = 'center') => { const k = [f, fl, border, h, v].join(); if (cache[k] != null) return cache[k]; return cache[k] = add('cellXfs', `<xf numFmtId="0" fontId="${F[f]}" fillId="${fl ? FL[fl] : 0}" borderId="${border ? bd : 0}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${h}" vertical="${v}" wrapText="1"/></xf>`); };
+    return { xf, out: () => new XMLSerializer().serializeToString(doc) };
+  }
+  function sumSheet(R, K) {
+    const rows = {}, merges = [], hts = {};
+    const put = (r, c, v, s) => { (rows[r] = rows[r] || []).push({ c, v, s }); };
+    const mergeRow = (r, c1, c2) => merges.push(`${colA(c1)}${r}:${colA(c2)}${r}`);
+    const S = { th: K.xf('w', 'head', 1, 'center'), td: K.xf('n', null, 1, 'center'), tl: K.xf('n', null, 1, 'left'), tb: K.xf('b', 'sub', 1, 'center'), title: K.xf('t', null, 0, 'left'), h: K.xf('h', null, 0, 'left'), note: K.xf('s', null, 1, 'left', 'top'), ok: K.xf('b', 'ok', 1, 'center'), ing: K.xf('b', 'ing', 1, 'center'), ng: K.xf('b', 'ng', 1, 'center') };
+    let r = 1;
+    put(r, 1, `${R.ym.slice(0, 4)}년 ${+R.ym.slice(5)}월 특별안전교육 월간 집계`, S.title); mergeRow(r, 1, 8); hts[r] = 30; r += 2;
+    const sec = t => { put(r, 1, t, S.h); mergeRow(r, 1, 8); hts[r] = 22; r++; };
+    const head = cols => { cols.forEach((t, i) => put(r, i + 1, t, S.th)); hts[r] = 22; r++; };
+    const line = (vals, st) => { vals.forEach((v, i) => put(r, i + 1, v, (st && st[i]) || (i === 0 ? S.tl : S.td))); hts[r] = 20; r++; };
+    sec('1. 월간 합계'); head(['교육 실시일(일)', '일지 수', '교육 건수', '연인원(명)', '실시시간(h)', '인·시간']); line([R.S.days, R.S.docs, R.S.cnt, R.S.ppl, R.S.hrs, R.S.ph], [S.td]); r++;
+    sec('2. 업체별'); head(['업체명', '교육 건수', '인원(명)', '실시시간(h)', '인·시간']); R.byCo.forEach(o => line([o.k, o.c, o.n, o.h, o.ph])); r++;
+    sec('3. 공종(작업명)별'); head(['공종', '교육 건수', '인원(명)', '실시시간(h)', '인·시간']); R.byWork.forEach(o => line([o.k, o.c, o.n, o.h, o.ph])); r++;
+    sec('4. 특별교육 대상작업별 실시 횟수'); put(r, 1, '대상작업', S.th); for (let c = 2; c <= 7; c++) put(r, c, '', S.th); mergeRow(r, 1, 7); put(r, 8, '횟수', S.th); hts[r] = 22; r++;
+    R.byTitle.forEach(o => { put(r, 1, o.k, S.tl); for (let c = 2; c <= 7; c++) put(r, c, '', S.tl); mergeRow(r, 1, 7); put(r, 8, o.c, S.td); hts[r] = o.k.length > 60 ? 32 : 20; r++; }); r++;
+    sec('5. 3개월 이수 확인 — 16시간 대상 (최초 작업 전 4시간 이상, 나머지 12시간은 3개월 이내 분할)');
+    head(['업체 · 공종', '최초 교육일', '이수 기한', '누적(h)', '남은(h)', '최초 4h', '횟수', '상태']);
+    if (R.chk.length) R.chk.forEach(c => line([`${c.co} · ${c.work}`, c.start, c.due, c.tot, c.left, c.f4 ? '충족' : '미달', c.ses, STL[c.st]], [S.tl, S.td, S.td, S.td, S.td, c.f4 ? S.td : S.ng, S.td, S[c.st]]));
+    else { put(r, 1, '이 달에 해당하는 16시간 대상 교육이 없어요.', S.tl); for (let c = 2; c <= 8; c++) put(r, c, '', S.tl); mergeRow(r, 1, 8); r++; }
+    r++;
+    sec('6. 2시간 대상 (단기간·간헐적 작업, 일용근로자 등) 확인'); head(['업체 · 공종', '교육일', '인원(명)', '시간(h)', '판정']);
+    R.two.forEach(t => line([`${t.co || ''} · ${t.work || ''}`, t.d, t.n, t.h, t.ok ? '적합' : '2시간 미만'], [S.tl, S.td, S.td, S.td, t.ok ? S.ok : S.ng])); r++;
+    put(r, 1, '※ 기준: 산업안전보건법 시행규칙 [별표 4] 특별교육 — 일반 근로자 16시간 이상(최초 작업 전 4시간 이상, 12시간은 3개월 이내 분할 가능), 단기간·간헐적 작업 및 일용근로자 등은 2시간 이상.\n※ 참석자 명단을 따로 관리하지 않아 "업체·공종" 단위로 같은 인원이 계속 교육받는다고 보고 계산했어요. 실제 이수 여부는 근로자별 서명 명단으로 꼭 확인하세요.\n※ 이수 기한 = 최초 교육일로부터 3개월. 기한이 지나 다시 교육하면 새로 계산해요.', S.note);
+    for (let c = 2; c <= 8; c++) put(r, c, '', S.note); merges.push(`A${r}:H${r + 2}`); for (let k = r + 1; k <= r + 2; k++) for (let c = 1; c <= 8; c++) put(k, c, '', S.note); hts[r] = hts[r + 1] = hts[r + 2] = 24; r += 3;
+    const cx = (c, v, s) => { const ref = colA(c.c) + c.r; if (typeof v === 'number') return `<c r="${ref}" s="${s}"><v>${v}</v></c>`; if (v === '' || v == null) return `<c r="${ref}" s="${s}"/>`; return `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`; };
+    const sd = Object.keys(rows).map(Number).sort((a, b) => a - b).map(rn => `<row r="${rn}"${hts[rn] ? ` ht="${hts[rn]}" customHeight="1"` : ''}>${rows[rn].sort((a, b) => a.c - b.c).map(o => cx({ c: o.c, r: rn }, o.v, o.s)).join('')}</row>`).join('');
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="${NS}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><tabColor rgb="FF1D6F42"/><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="16.5"/><cols>${[22, 14, 13, 13, 13, 12, 12, 13].map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData><mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+  }
+
+  async function exportX() {
+    const ym = $x('xMon').value; const go = $x('xGo'); const t0 = go.textContent;
+    try {
+      go.disabled = true; go.textContent = '만드는 중…';
+      const JSZip = await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', 'JSZip');
+      const res = await fetch('spedu_form.xlsx', { cache: 'no-cache' }); if (!res.ok) throw new Error('엑셀 양식 파일(spedu_form.xlsx)을 찾지 못했어요.');
+      const zip = await JSZip.loadAsync(await res.arrayBuffer());
+      const rdz = p => zip.file(p).async('string');
+      const formX = await rdz('xl/worksheets/sheet1.xml'), photoX = await rdz('xl/worksheets/sheet2.xml');
+      const formRel = await rdz('xl/worksheets/_rels/sheet1.xml.rels'), photoRel = await rdz('xl/worksheets/_rels/sheet2.xml.rels');
+      const K = styleKit(await rdz('xl/styles.xml'));
+      const R = calc(ym), G = geo(photoX), SH = [], seen = {};
+      const uniq = b => { seen[b] = (seen[b] || 0) + 1; return seen[b] > 1 ? `${b}(${seen[b]})` : b; };
+      let dn = 0, mn = 0;
+      for (const j of R.M) {
+        const base = uniq(j.date.slice(5).replace('-', '.'));
+        SH.push({ name: base, xml: fillForm(formX, j), rels: formRel, area: '$A$1:$R$22' });
+        const P = rd(PKEY(j.id), []); const ph = Array.isArray(P) ? P.filter(p => p && p.src) : [];
+        for (let i = 0; i < ph.length; i += 2) {
+          const D = sheetDoc(photoX), pair = ph.slice(i, i + 2), imgs = [];
+          [['F18', 'F19', 'U19', [2, 4, 31, 16]], ['F36', 'F37', 'U37', [2, 22, 31, 34]]].forEach(([c1, c2, c3], k) => { const p = pair[k]; D.set(c1, p ? (p.label || '') : ''); D.set(c2, p ? serial(j.date) : ''); D.set(c3, p ? (p.place || j.place || '') : ''); });
+          let anc = '';
+          for (let k = 0; k < pair.length; k++) {
+            const b = k === 0 ? [2, 4, 31, 16] : [2, 22, 31, 34], bx = G.box(b[0], b[1], b[2], b[3]);
+            const m = (await boxed(pair[k].src, bx.w / bx.h)).match(/^data:image\/(jpeg|jpg|png);base64,(.+)$/); if (!m) continue;
+            mn++; const ext = m[1] === 'png' ? 'png' : 'jpeg'; const path = `xl/media/spedu${mn}.${ext}`; zip.file(path, m[2], { base64: true });
+            imgs.push(`../media/spedu${mn}.${ext}`);
+            anc += anchorBox(b[0], b[1], b[2], b[3], imgs.length);
+          }
+          let xml = D.out(), rels = photoRel;
+          if (anc) {
+            dn++; zip.file(`xl/drawings/drawing${dn}.xml`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${anc}</xdr:wsDr>`);
+            zip.file(`xl/drawings/_rels/drawing${dn}.xml.rels`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${imgs.map((t, q) => `<Relationship Id="rId${q + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${t}"/>`).join('')}</Relationships>`);
+            xml = xml.replace('</worksheet>', '<drawing r:id="rIdDr1"/></worksheet>');
+            rels = rels.replace('</Relationships>', `<Relationship Id="rIdDr1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${dn}.xml"/></Relationships>`);
+          }
+          SH.push({ name: uniq(base + ' 사진'), xml, rels, area: '$A$1:$AF$38', dr: anc ? dn : 0 });
+        }
+      }
+      SH.push({ name: '월간 집계', xml: sumSheet(R, K), rels: null });
+      zip.file('xl/styles.xml', K.out());
+      // 원래 양식 시트 자리 비우기
+      ['xl/worksheets/sheet1.xml', 'xl/worksheets/sheet2.xml', 'xl/worksheets/_rels/sheet1.xml.rels', 'xl/worksheets/_rels/sheet2.xml.rels'].forEach(p => zip.remove(p));
+      SH.forEach((s, i) => { zip.file(`xl/worksheets/sheet${i + 1}.xml`, s.xml); if (s.rels) zip.file(`xl/worksheets/_rels/sheet${i + 1}.xml.rels`, s.rels); });
+      let wb = await rdz('xl/workbook.xml');
+      const qn = n => `'${n.replace(/'/g, "''")}'`;
+      wb = wb.replace(/<sheets>[\s\S]*?<\/sheets>/, '<sheets>' + SH.map((s, i) => `<sheet name="${xesc(s.name)}" sheetId="${i + 1}" r:id="rIdS${i + 1}"/>`).join('') + '</sheets>');
+      wb = wb.replace(/<definedNames>[\s\S]*?<\/definedNames>/, '<definedNames>' + SH.map((s, i) => s.area ? `<definedName name="_xlnm.Print_Area" localSheetId="${i}">${xesc(qn(s.name))}!${s.area}</definedName>` : '').join('') + '</definedNames>');
+      wb = wb.replace(/activeTab="\d+"/, 'activeTab="0"').replace(/<calcPr([^>]*)\/>/, (m, a) => `<calcPr${a.replace(/\s*fullCalcOnLoad="[^"]*"/, '')} fullCalcOnLoad="1"/>`);
+      zip.file('xl/workbook.xml', wb);
+      let wr = await rdz('xl/_rels/workbook.xml.rels');
+      wr = wr.replace(/<Relationship [^>]*relationships\/worksheet"[^>]*\/>/g, '').replace('</Relationships>', SH.map((s, i) => `<Relationship Id="rIdS${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') + '</Relationships>');
+      zip.file('xl/_rels/workbook.xml.rels', wr);
+      let ct = await rdz('[Content_Types].xml');
+      ct = ct.replace(/<Override PartName="\/xl\/worksheets\/[^"]*"[^>]*\/>/g, '').replace(/<Override PartName="\/xl\/drawings\/[^"]*"[^>]*\/>/g, '');
+      if (!/Extension="png"/.test(ct)) ct = ct.replace('<Default Extension="rels"', '<Default Extension="png" ContentType="image/png"/><Default Extension="rels"');
+      if (!/Extension="jpeg"/.test(ct)) ct = ct.replace('<Default Extension="rels"', '<Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="rels"');
+      ct = ct.replace('</Types>', SH.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + Array.from({ length: dn }, (_, i) => `<Override PartName="/xl/drawings/drawing${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`).join('') + '</Types>');
+      zip.file('[Content_Types].xml', ct);
+      const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', compression: 'DEFLATE' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `특별안전교육일지_${ym.replace('-', '년')}월.xlsx`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      go.textContent = '내려받았어요 ✓'; setTimeout(() => { go.textContent = t0; go.disabled = false; }, 1800);
+    } catch (e) { console.error(e); go.textContent = t0; go.disabled = false; $x('xChk').innerHTML = `<span class="ng">${esc(e.message || e)}</span>`; }
+  }
+  $x('xGo').onclick = exportX;
+  window.__speduCalc = calc;
+}
 </script>
 </body></html>
