@@ -4247,8 +4247,9 @@ function makePad(id){
   const cx = cv.getContext("2d");
   const st = { inked:false, drawing:false, last:null };
   function fit(){
-    const w = wrap.clientWidth, h = Math.round(w / (+wrap.dataset.ratio || 3));
-    if(!w) return;
+    const w = wrap.clientWidth; if(!w) return;
+    // CSS 최소 높이(170px 등)보다 작게 잡으면 그림판이 세로로 늘어나 손가락과 선이 어긋난다 → 최소 높이에 맞춤
+    const minH = parseFloat(getComputedStyle(cv).minHeight) || 0, h = Math.max(Math.round(w / (+wrap.dataset.ratio || 3)), Math.round(minH));
     const dpr = window.devicePixelRatio || 1;
     if(cv.width === Math.round(w*dpr) && cv.height === Math.round(h*dpr)) return;
     const keep = st.inked ? cv.toDataURL() : null;
@@ -4258,7 +4259,7 @@ function makePad(id){
     cx.lineWidth = Math.max(2.2, w/150); cx.lineCap="round"; cx.lineJoin="round"; cx.strokeStyle="#111";
     if(keep){ const im = new Image(); im.onload = () => cx.drawImage(im,0,0,w,h); im.src = keep; }
   }
-  const pt = e => { const r = cv.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; };
+  const pt = e => { const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1, sx = r.width ? (cv.width/d)/r.width : 1, sy = r.height ? (cv.height/d)/r.height : 1; return {x:(e.clientX-r.left)*sx, y:(e.clientY-r.top)*sy}; };
   cv.addEventListener("pointerdown", e => {
     e.preventDefault(); st.drawing = true; try{ cv.setPointerCapture(e.pointerId); }catch(_){}
     const p = pt(e); st.last = p; st.mid = p; cx.beginPath(); cx.moveTo(p.x,p.y); cx.lineTo(p.x+.1,p.y); cx.stroke();
@@ -4287,7 +4288,7 @@ function makePad(id){
       const im = new Image();
       im.onload = () => {
         fit();
-        const w = wrap.clientWidth, h = Math.round(w / (+wrap.dataset.ratio || 3));
+        const d = window.devicePixelRatio || 1, w = cv.width / d, h = cv.height / d;
         const r = Math.min(w/im.width, h/im.height, 1);
         cx.drawImage(im, 4, (h-im.height*r)/2, im.width*r, im.height*r);
         st.inked = true; wrap.classList.add("inked");
