@@ -1755,7 +1755,7 @@ body.kiosk .brand::after{background:var(--hl)}
       <div class="opts grid2" data-pick="hqAsthma"><button class="opt neg" type="button" data-v="예">예</button><button class="opt" type="button" data-v="아니오">아니오</button></div><div class="err">선택해 주세요.</div></div>
     <div class="f" style="margin-bottom:0"><label>귀에서 소리(이명)가 나는 경우가 있습니까? <span class="req">*</span></label>
       <div class="opts grid2" data-pick="hqTinnitus"><button class="opt neg" type="button" data-v="예">예</button><button class="opt" type="button" data-v="아니오">아니오</button></div><div class="err">선택해 주세요.</div></div></div>
-  <div class="card" style="border-left:4px solid #e8590c"><h3>폭염 관련</h3>
+  <div class="card" id="heatCard" style="border-left:4px solid #e8590c"><h3>폭염 관련</h3>
     <div class="f"><label>온열질환으로 병원에서 치료받은 적이 있습니까? <span class="req">*</span></label>
       <div class="opts grid2" data-pick="hqHeat"><button class="opt neg" type="button" data-v="예">예</button><button class="opt" type="button" data-v="아니오">아니오</button></div>
       <div class="when" id="wHqHeat"><div class="f" style="margin:0"><label>치료받은 해</label><input type="number" id="hqHeatYear" inputmode="numeric" placeholder="예) 2024"></div></div>
@@ -3410,6 +3410,7 @@ function paint(){
   $("#btnNext").classList.toggle("danger", step===8);
   if(step===6) PADS.padSign.fit();
   if(step===7){ syncPpeSigns(); try{ PADS.sPpePad.fit(); }catch(e){} }
+  if(step===11) syncHeatCard();
   if(step===8) renderReview();
   if(step===10) refreshCold();
   window.scrollTo({top:0,behavior:"instant"});
@@ -3880,6 +3881,9 @@ const MK_PARTS=[["neck","목"],["shoulder","어깨"],["arm","팔/팔꿈치"],["h
 const MK_Q={q2:["1일 미만","1일 - 1주일 미만","1주일 - 1달 미만","1달 - 6개월 미만","6개월 이상"],q3:["약한 통증","중간 통증","심한 통증","매우 심한 통증"],q4:["6개월에 1번","2-3달에 1번","1달에 1번","1주일에 1번","매일"],q5:["아니오","예"],q6:["병원·한의원 치료","약국치료","병가, 산재","작업 전환","해당사항 없음","기타"]};
 const MK_QT={q2:"2. 한번 아프면 얼마 동안 계속됩니까?",q3:"3. 그때 아픈 정도는?",q4:"4. 지난 1년 동안 얼마나 자주 아팠습니까?",q5:"5. 지난 1주일 동안에도 아팠습니까?",q6:"6. 지난 1년 동안 이 통증 때문에 있었던 일 (여러 개 선택)"};
 const MK_ETC={};
+/* 폭염 문항은 폭염 대비 기간(5월 20일 ~ 9월 30일)에만 묻는다 */
+const heatActive = () => { const d = new Date(), md = (d.getMonth()+1)*100 + d.getDate(); return md >= 520 && md <= 930; };
+function syncHeatCard(){ const c=document.getElementById("heatCard"); if(c) c.classList.toggle("hidden", !heatActive()); }
 function mkOpts(key, arr, isMulti){
   const cols = arr.length===2?2:(arr.length===4?2:3);
   return '<div class="opts grid'+cols+' sm" data-'+(isMulti?'multi':'pick')+'="'+key+'">'+arr.map(v=>'<button class="opt" type="button" data-v="'+v+'" aria-pressed="'+(isMulti?(multi[key]||[]).includes(v):pick[key]===v)+'">'+v+'</button>').join('')+'</div>';
@@ -3899,7 +3903,7 @@ document.addEventListener("input", e => { if(e.target.classList && e.target.clas
 function gsHq(){
   return { meds:(multi.hqMeds||[]).slice(), medsEtc:val("hqMedsEtc"), famHx:pick.hqFam||"", famHxList:(multi.hqFamList||[]).slice(), diag:pick.hqDiag||"", diagText:val("hqDiagText"),
     chest:pick.hqChest||"", stroke:pick.hqStroke||"", mskTx:pick.hqMsk||"", mskPartList:(multi.hqMskParts||[]).slice(), mskEtc:val("hqMskEtc"), asthma:pick.hqAsthma||"", tinnitus:pick.hqTinnitus||"",
-    heatIll:pick.hqHeat||"", heatYear:val("hqHeatYear"), rest7:pick.hqRest7||"", mskNotify:pick.hqNotify==="동의",
+    heatIll:heatActive()?(pick.hqHeat||""):"", heatYear:heatActive()?val("hqHeatYear"):"", rest7:heatActive()?(pick.hqRest7||""):"", mskNotify:pick.hqNotify==="동의",
     cPersonal:pick.hqC1||"", cExam:pick.hqC2||"", cThird:pick.hqC3||"", cSensitive:pick.hqC4||"" };
 }
 function gsMsk(){
@@ -3911,7 +3915,7 @@ function gsMsk(){
 function gsValidate(fail, setErr){
   const P=(k)=>{ const w=document.querySelector('[data-pick="'+k+'"]'); if(!w) return; const f=w.closest(".f"); pick[k]?setErr(f,false):fail(f); };
   const M=(k)=>{ const w=document.querySelector('[data-multi="'+k+'"]'); if(!w) return; const f=w.closest(".f"); (multi[k]||[]).length?setErr(f,false):fail(f); };
-  if(step===11){ M("hqMeds"); ["hqFam","hqDiag","hqChest","hqStroke","hqMsk","hqAsthma","hqTinnitus","hqHeat","hqRest7","hqNotify","hqC1","hqC2","hqC3","hqC4"].forEach(P); }
+  if(step===11){ M("hqMeds"); ["hqFam","hqDiag","hqChest","hqStroke","hqMsk","hqAsthma","hqTinnitus","hqNotify","hqC1","hqC2","hqC3","hqC4"].concat(heatActive()?["hqHeat","hqRest7"]:[]).forEach(P); }
   if(step===12){ ["mkMarried","mkHouse","mkDx","mkInj","mkBurden","mkPain"].forEach(P); M("mkHobby");
     if(pick.mkPain==="예"){ M("mkParts"); (multi.mkParts||[]).forEach(k=>{ if(k!=="neck"&&k!=="waist") P("mk_"+k+"_side"); ["q2","q3","q4","q5"].forEach(q=>P("mk_"+k+"_"+q)); M("mk_"+k+"_q6"); }); } }
 }
