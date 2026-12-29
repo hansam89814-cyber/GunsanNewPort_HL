@@ -3057,7 +3057,7 @@ const Store = (() => {
   const hasCloud = typeof window.storage !== "undefined" && window.storage;
   let hasLocal = false;
   try{ localStorage.setItem("__t","1"); localStorage.removeItem("__t"); hasLocal = true; }catch(e){ hasLocal = false; }
-  const LKEY = k => "hd4_"+k;
+  const LKEY = k => "gsn_nw_"+k;
   return {
     hasBackend: hasCloud, hasLocal,
     lastError: null,
@@ -3236,7 +3236,7 @@ const Store = (() => {
           }
           const commit = batch.commit();
           // 서버 확인이 늦게 오는 경우를 대비해, 결과는 따로 기록해 둔다
-          const pendKey = "hd4_pending_" + docId(rec);
+          const pendKey = "gsn_nw_pending_" + docId(rec);
           commit.then(() => { try{ localStorage.setItem(pendKey, JSON.stringify({ state:"ok", at:Date.now() })); }catch(e){} })
                 .catch(e => { try{ localStorage.setItem(pendKey, JSON.stringify({ state:"fail", at:Date.now(), why:String((e&&e.code)||"")+" "+String((e&&e.message)||"") })); }catch(e2){} });
           try{
@@ -4410,7 +4410,7 @@ function qty(k){ return +document.querySelector('[data-num="'+k+'"] input').valu
 function hasLocalStorage(){
   try{ localStorage.setItem("__t","1"); localStorage.removeItem("__t"); return true; }catch(e){ return false; }
 }
-const DRAFT_KEY = "hd4_draft";
+const DRAFT_KEY = "gsn_nw_draft";
 const DRAFT_FIELDS = ["company","name","birth","phone","guardian","address","trade","tradeEtc","checkupUrl","preCheckupUrl","genDate","preChkDate",
   "carY","carM","eduOrg","eduDate","prevSite","prevWork","etcName","nationEtc","nationEtc2","visa","visaEtc","nameEn",
   "smokeY","smokeD","hqMedsEtc","hqDiagText","hqMskEtc","hqHeatYear","mkCurY","mkCurM","mkJobNow","mkJobNowY","mkJobNowM","mkHours","mkRestMin","mkRestCnt","mkJobPrev","mkJobPrevY","mkJobPrevM","smoke_cigarette_y","smoke_cigarette_d","smoke_heated_y","smoke_heated_d","smoke_liquid_y","smoke_liquid_d"];
@@ -4728,7 +4728,7 @@ function showSendState(state, uid, why){
   }
 }
 async function checkSendState(uid, manual){
-  const key = "hd4_pending_" + uid;
+  const key = "gsn_nw_pending_" + uid;
   let rec = null; try{ rec = JSON.parse(localStorage.getItem(key) || "null"); }catch(e){}
   if(!rec){ showSendState("ok", uid); return "ok"; }       // 기록이 없다 = 확인 끝
   if(rec.state === "ok"){ showSendState("ok", uid); try{ localStorage.removeItem(key); }catch(e){} return "ok"; }
@@ -5453,7 +5453,7 @@ async function saveCompanies(){
         : ((e&&e.message)||String(e)) };
     }
   } else {
-    try{ localStorage.setItem("hd4_cocodes", JSON.stringify(COMPANIES.map(c => ({name:c.name, code:c.code})))); }catch(e){}
+    try{ localStorage.setItem("gsn_nw_cocodes", JSON.stringify(COMPANIES.map(c => ({name:c.name, code:c.code})))); }catch(e){}
   }
   return { ok:true };
 }
@@ -5468,7 +5468,7 @@ async function loadCompaniesAdmin(){
       const snap = await db.collection("cocodes").get();
       snap.forEach(d => { const v = d.data()||{}; codes[v.name || d.id] = v.code || ""; });
     } else {
-      (JSON.parse(localStorage.getItem("hd4_cocodes")||"[]")).forEach(x => codes[x.name] = x.code);
+      (JSON.parse(localStorage.getItem("gsn_nw_cocodes")||"[]")).forEach(x => codes[x.name] = x.code);
     }
     COMPANIES.forEach(c => { if(codes[c.name] != null) c.code = codes[c.name]; });
   }catch(e){ console.warn("고유번호 읽기 실패:", e); }
@@ -6632,7 +6632,7 @@ async function doSignup(email, pw, company, name, code){
    30분 안이면 그대로 이어서 쓰고, 30분 넘게 손을 안 대면 자동으로 나간다.
    (현장 태블릿은 여러 사람이 만지므로 "쓰지 않으면 잠긴다"가 맞다) ══ */
 const SESSION_MS = 30 * 60 * 1000;
-const SESS_KEY = "hd4_sess";
+const SESS_KEY = "gsn_nw_sess";
 function sessTouch(){ try{ localStorage.setItem(SESS_KEY, String(Date.now())); }catch(e){} }
 function sessClear(){ try{ localStorage.removeItem(SESS_KEY); }catch(e){} }
 function sessAlive(){
@@ -7264,7 +7264,7 @@ async function reloadSubmissions(){
   if(btn){ btn.disabled = true; btn.textContent = "불러오는 중…"; }
   try{
     let list = await Store.load("submissions", []);
-    if((!list || !list.length) && !fbEnabled()){ try{ list = JSON.parse(localStorage.getItem("hd4_submissions") || "[]"); }catch(e){} }   // Firebase 없이 쓸 때: 이 기기에 저장된 목록
+    if((!list || !list.length) && !fbEnabled()){ try{ list = JSON.parse(localStorage.getItem("gsn_nw_submissions") || "[]"); }catch(e){} }   // Firebase 없이 쓸 때: 이 기기에 저장된 목록
     submissions = Array.isArray(list) ? list : [];
     if(Store.source === "server"){
       showToast("서버에서 "+submissions.length+"건을 불러왔습니다");
@@ -7731,7 +7731,7 @@ function rosterMatch(item){
 }
 async function loadRoster(){
   ROSTER = [];
-  if(!fbEnabled()){ try{ ROSTER = JSON.parse(localStorage.getItem("hd4_roster")||"[]"); }catch(e){} return; }
+  if(!fbEnabled()){ try{ ROSTER = JSON.parse(localStorage.getItem("gsn_nw_roster")||"[]"); }catch(e){} return; }
   try{
     const db = await loadFirebase();
     const base = db.collection("roster");
@@ -7778,7 +7778,7 @@ async function renderRoster(){
 async function rosterSave(items){
   if(!fbEnabled()){
     ROSTER = ROSTER.concat(items.map((x,i) => Object.assign({ id:"L"+Date.now()+i }, x)));
-    localStorage.setItem("hd4_roster", JSON.stringify(ROSTER)); return { ok:true };
+    localStorage.setItem("gsn_nw_roster", JSON.stringify(ROSTER)); return { ok:true };
   }
   try{
     const db = await loadFirebase();
@@ -7792,7 +7792,7 @@ async function rosterSave(items){
   }catch(e){ return { ok:false, message:(e&&e.message)||String(e) }; }
 }
 async function rosterRemove(ids){
-  if(!fbEnabled()){ ROSTER = ROSTER.filter(x => !ids.includes(x.id)); localStorage.setItem("hd4_roster", JSON.stringify(ROSTER)); return; }
+  if(!fbEnabled()){ ROSTER = ROSTER.filter(x => !ids.includes(x.id)); localStorage.setItem("gsn_nw_roster", JSON.stringify(ROSTER)); return; }
   try{
     const db = await loadFirebase(); const batch = db.batch();
     ids.forEach(id => batch.delete(db.collection("roster").doc(id)));
@@ -8301,7 +8301,7 @@ async function ensureSubmissionsLoaded(){
   setBusy(true, "목록을 불러오는 중입니다…");
   try{
     let list = await Store.load("submissions", []);
-    if((!list || !list.length) && !fbEnabled()){ try{ list = JSON.parse(localStorage.getItem("hd4_submissions") || "[]"); }catch(e){} }   // Firebase 없이 쓸 때: 이 기기에 저장된 목록
+    if((!list || !list.length) && !fbEnabled()){ try{ list = JSON.parse(localStorage.getItem("gsn_nw_submissions") || "[]"); }catch(e){} }   // Firebase 없이 쓸 때: 이 기기에 저장된 목록
     submissions = Array.isArray(list) ? list : [];
     submissionsLoaded = true;
     startLiveSync();     // 관리자 화면에서만 실시간 수신을 켠다
@@ -8321,13 +8321,13 @@ async function ensureSubmissionsLoaded(){
    · 담당자 로그인이 살아 있어 근로자가 [관리자]로 들어가면 안 되고
    · 앞사람 언어가 다음 사람에게 남으면 안 된다.
    이 모드를 켜면 사람이 바뀔 때마다 깨끗이 비운다. ══ */
-const KIOSK_KEY = "hd4_kiosk";
+const KIOSK_KEY = "gsn_nw_kiosk";
 function isKiosk(){ try{ return localStorage.getItem(KIOSK_KEY) === "1"; }catch(e){ return false; } }
 function kioskWipe(){
   // 사람이 바뀌었다 — 이 기기에 남은 개인 자료를 전부 지운다
   try{
     [DRAFT_KEY, MINE_KEY, LAST_KEY].forEach(k => localStorage.removeItem(k));
-    Object.keys(localStorage).filter(k => k.startsWith("hd4_pending_")).forEach(k => localStorage.removeItem(k));
+    Object.keys(localStorage).filter(k => k.startsWith("gsn_nw_pending_")).forEach(k => localStorage.removeItem(k));
     localStorage.removeItem(SESS_KEY);   // 담당자 세션도 끊는다
   }catch(e){}
 }
@@ -8342,8 +8342,8 @@ function kioskArm(){
   reset();
   document.body.classList.add("kiosk");
 }
-const MINE_KEY = "hd4_mine";
-const LAST_KEY = "hd4_last";           // 마지막 제출 직전 화면 상태 (재제출용)
+const MINE_KEY = "gsn_nw_mine";
+const LAST_KEY = "gsn_nw_last";           // 마지막 제출 직전 화면 상태 (재제출용)
 let RESUBMIT_PREV = null;              // 재제출이면 {code, company} — 새 기록에 "이전 제출" 표시
 function showStartNotices(){
   const d = readDraft();
@@ -8371,7 +8371,7 @@ function showStartNotices(){
     ab.classList.remove("hidden");
     // 지난번 전송이 확인되지 않은 채 닫혔으면 여기서 다시 확인한다
     if(mine.uid){
-      let pend = null; try{ pend = JSON.parse(localStorage.getItem("hd4_pending_" + mine.uid) || "null"); }catch(e){}
+      let pend = null; try{ pend = JSON.parse(localStorage.getItem("gsn_nw_pending_" + mine.uid) || "null"); }catch(e){}
       if(pend){
         const host = document.createElement("div"); host.id = "sendState"; host.className = "sendState wait";
         ab.insertBefore(host, ab.firstChild);
