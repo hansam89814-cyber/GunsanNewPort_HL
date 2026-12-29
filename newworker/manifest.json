@@ -1,0 +1,32 @@
+{
+  "name": "신규채용자 준수사항 · 새만금항 신항 방파제(연장) 축조공사",
+  "short_name": "신규채용서류",
+  "description": "HL D&I Halla 새만금항 신항 방파제(연장) 축조공사 신규채용자 준수사항 온라인 작성",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -278,5 +278,49 @@ $('certAdd').onclick=()=>{const r=certRow();$('certBox').appendChild(r);r.queryS
 })();
 
 </script>
+<script>
+/* ── 신규채용자 준수사항(newworker) 서류 → 근로자 이력관리 자동 추가 ──
+   같은 Firebase(gunsannewport-hl)의 records 에서 아직 안 가져온 서류를 읽어
+   이름·생년월일·회사가 같은 사람이 없으면 새로 추가한다. 가져온 서류 번호는
+   nw_imported_v1 에 기록해 두 번 넣지 않는다(현장 계정으로 다른 기기와 공유). */
+(function(){
+  const IMP='nw_imported_v1';
+  const DZMAP={'고혈압':'고혈압','당뇨':'당뇨','심장질환':'심혈관계질환','뇌혈관':'심혈관계질환','간질환':'간장질환'};
+  const b8=b=>{ b=String(b||'').replace(/\D/g,''); if(b.length===8) return b.slice(0,4)+'-'+b.slice(4,6)+'-'+b.slice(6); if(b.length!==6) return ''; let y=+b.slice(0,2); y+= y>(new Date().getFullYear()%100)?1900:2000; return y+'-'+b.slice(2,4)+'-'+b.slice(4,6); };
+  const k3=(n,b,c)=>String(n||'').trim()+'|'+(b||'')+'|'+String(c||'').trim();
+  function banner(list){
+    const m=document.querySelector('main.wrap'); if(!m) return; const d=document.createElement('div');
+    d.style.cssText='background:#ecfdf3;border:1px solid #86efac;border-radius:12px;padding:12px 16px;margin:0 0 14px;font-size:15px;color:#14532d;display:flex;gap:12px;align-items:center;flex-wrap:wrap';
+    const b=document.createElement('b'); b.textContent='📝 신규채용자 서류에서 '+list.length+'명이 자동으로 추가됐어요'; d.appendChild(b);
+    const sp=document.createElement('span'); sp.textContent=list.map(o=>o.name+'('+o.company+')').join(' · '); d.appendChild(sp);
+    const x=document.createElement('button'); x.textContent='닫기'; x.className='btn'; x.style.marginLeft='auto'; x.onclick=()=>d.remove(); d.appendChild(x);
+    m.insertBefore(d,m.firstChild);
+  }
+  let ran=false;
+  async function run(){
+    if(ran) return; ran=true;
+    let snap; try{ snap=await firebase.firestore().collection('records').get(); }catch(e){ console.warn('[신규채용자 서류] 읽기 실패 — Firestore 규칙 확인', e); return; }
+    let done; try{ done=new Set(JSON.parse(localStorage.getItem(IMP)||'[]')); }catch(e){ done=new Set(); }
+    const added=[];
+    snap.forEach(doc=>{ const r=doc.data()||{}; if(done.has(doc.id)) return; done.add(doc.id); if(!r.name || r.deleted) return;
+      const birth=b8(r.birth), key=k3(r.name,birth,r.company);
+      if(W.some(w=>k3(w.name,w.birth,w.company)===key)) return;
+      const dz=r.hasDisease==='유'?(r.diseases||[]):[], tags=[...new Set(dz.map(x=>DZMAP[x]).filter(Boolean))], etc=dz.filter(x=>!DZMAP[x]).join(', ');
+      const o={id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), status:'재직', no:String(Math.max(0,...W.map(w=>+w.no||0))+1),
+        company:r.company||'', work:r.trade==='기타'?(r.tradeEtc||'기타'):(r.trade||''), name:String(r.name).trim(), sex:r.gender||'', birth, phone:r.phone||'', nation:r.nation||'',
+        eduDate:r.eduDate||'', certs:'', certList:[], hireDate:String(r.submittedAt||'').slice(0,10), pre_date:r.preChkDate||'', gen_date:r.genDate||'', diseases:tags, diseaseEtc:etc,
+        note:'신규채용자 서류'+(r.code?' '+r.code:'')+'에서 자동 추가', src:'newworker', updatedAt:new Date().toISOString()};
+      W.push(o); added.push(o); });
+    try{ localStorage.setItem(IMP, JSON.stringify([...done])); }catch(e){}
+    if(added.length){ save(); render(); banner(added); }
+  }
+  function wait(){
+    let n=0; const t=setInterval(()=>{ n++;
+      const ok=window.firebase && firebase.apps && firebase.apps.length && firebase.auth().currentUser && !document.documentElement.classList.contains('sync-lock');
+      if(ok){ clearInterval(t); setTimeout(run, 800); } else if(n>120) clearInterval(t); }, 500);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', wait); else wait();
+})();
+</script>
 </body>
 </html>

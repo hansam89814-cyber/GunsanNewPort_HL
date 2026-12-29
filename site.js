@@ -99,8 +99,10 @@
   };
   var MENU = W.SITE_MENU = [
     { g: '', items: [['index.html', '대시보드', 'home']] },
-    { g: '건강관리', items: [
+    { g: '근로자', hub: ['workerhub.html', '근로자 관리', 'people', '근로자 이력관리 · 신규채용자 준수사항'], items: [
       ['workers.html', '근로자 이력관리', 'people', '재직·고령자·취약근로자·건강진단 이력'],
+      ['newworker/', '신규채용자 준수사항', 'log', '근로자 핸드폰 서류 작성 · 출력 · 이력관리 자동 추가']] },
+    { g: '건강관리', items: [
       ['aftercare.html', '건강상담 및 사후관리', 'care', '상담 기록·사후관리·보호구 교육'],
       ['cardio.html', '뇌심혈관 위험평가', 'cardio', '검진 수치로 발병위험도 자동 계산'],
       ['stress.html', '직무스트레스 평가', 'stress', 'KOSS 단축형 · 근로자 QR 설문']] },
@@ -119,7 +121,7 @@
   var svg = W.siteIcon = function (n, sz) {
     return '<svg aria-hidden="true" width="' + (sz || 19) + '" height="' + (sz || 19) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + (I[n] || I.rules) + '</svg>';
   };
-  var SHORT = W.SITE_SHORT = {"index.html": "대시보드", "aftercare.html": "건강상담·사후관리", "cardio.html": "뇌심혈관 위험평가", "stress.html": "직무스트레스 평가", "health.html": "보건일지", "risk.html": "보건 위험성평가", "charm.html": "화학물질 위험성평가", "msds.html": "MSDS 관리대장", "warning.html": "경고표지·관리요령", "edu.html": "MSDS 교육일지", "spedu.html": "특별안전교육일지", "eduhub.html": "교육일지", "riskhub.html": "위험성평가", "rules.html": "보건기준 핵심정리", "workenv.html": "작업환경측정", "workers.html": "근로자 이력관리"};
+  var SHORT = W.SITE_SHORT = {"index.html": "대시보드", "aftercare.html": "건강상담·사후관리", "cardio.html": "뇌심혈관 위험평가", "stress.html": "직무스트레스 평가", "health.html": "보건일지", "risk.html": "보건 위험성평가", "charm.html": "화학물질 위험성평가", "msds.html": "MSDS 관리대장", "warning.html": "경고표지·관리요령", "edu.html": "MSDS 교육일지", "spedu.html": "특별안전교육일지", "eduhub.html": "교육일지", "riskhub.html": "위험성평가", "workerhub.html": "근로자 관리", "rules.html": "보건기준 핵심정리", "workenv.html": "작업환경측정", "workers.html": "근로자 이력관리"};
   W.siteNav = function () {
     if (D.getElementById('snTop') || D.getElementById('madeBy') || !D.body) return;
     var mb = D.createElement('div'); mb.id = 'madeBy'; mb.className = 'made-by'; mb.textContent = 'Made by 한샘';

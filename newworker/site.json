@@ -1,0 +1,14 @@
+{
+  "name": "새만금항 신항 방파제(연장) 축조공사",
+  "codePrefix": "GSN",
+  "idDomain": "hl-gunsan.site",
+  "firebase": {
+    "apiKey": "AIzaSyCuOzDYaQ51XTDuforSvCgxw_91iKbmNOQ",
+    "authDomain": "gunsannewport-hl.firebaseapp.com",
+    "projectId": "gunsannewport-hl",
+    "storageBucket": "gunsannewport-hl.firebasestorage.app",
+    "messagingSenderId": "242455036389",
+    "appId": "1:242455036389:web:0ed7f2d9d083bcbbf8af0c"
+  },
+  "companies": []
+}
